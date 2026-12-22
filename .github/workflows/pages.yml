@@ -1,0 +1,57 @@
+name: Deploy Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Manual browser discovery, Weekly signal]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Load the latest unexpired manual collection
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          artifact=$(gh api "repos/$GH_REPO/actions/artifacts?name=manual-discovery-latest&per_page=5" --jq '.artifacts | map(select(.expired == false)) | .[0].id // empty')
+          if [ -n "$artifact" ]; then
+            gh api "repos/$GH_REPO/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/manual.zip"
+            mkdir -p reports/manual
+            unzip -p "$RUNNER_TEMP/manual.zip" latest.json > reports/manual/latest.json
+            node scripts/prepare-manual-snapshot.mjs
+          fi
+      - run: npm run build:pages
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+          retention-days: 1
+      - uses: actions/deploy-pages@v4
+        id: deploy

@@ -74,8 +74,3 @@ jobs:
             git commit -m "Update weekly SRE signal"
             git push origin HEAD:main
           fi
-      - name: Request Pages build for the updated docs directory
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: gh api --method POST "repos/$GH_REPO/pages/builds"

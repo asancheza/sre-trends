@@ -8,8 +8,10 @@ import {
 } from 'lucide-react';
 import { reportSchema } from '../lib/schema.mjs';
 import { redditResearchLinks } from '../lib/research.mjs';
+import { manualReportSchema } from '../lib/manual-schema.mjs';
 import { createDemo } from './demo';
 import Home from './Home';
+import ManualDiscovery, { type ManualReport } from './ManualDiscovery';
 import type { Item, Report, Source, View } from './types';
 
 const sourceNames: Record<Source, string> = { youtube: 'YouTube', x: 'X', hackernews: 'Hacker News' };
@@ -52,6 +54,9 @@ function App() {
   const [mobileNav, setMobileNav] = useState(false);
   const [toast, setToast] = useState('');
   const [saved, setSaved] = useState<Item[]>([]);
+  const [manualReport, setManualReport] = useState<ManualReport | null>(null);
+  const [publishedManual, setPublishedManual] = useState<ManualReport | null>(null);
+  const [manualError, setManualError] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
   const detailRef = useRef<HTMLElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
@@ -84,6 +89,34 @@ function App() {
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
+  }, [reload]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let expires: ReturnType<typeof setTimeout> | undefined;
+    setManualError('');
+    fetch(`${import.meta.env.BASE_URL}data/manual-latest.json`, { signal: controller.signal, cache: 'no-store' })
+      .then(async (response) => {
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error(`Manual collection unavailable (HTTP ${response.status}).`);
+        const snapshot = manualReportSchema.parse(await response.json());
+        const remaining = Date.parse(snapshot.generatedAt) + 86_400_000 - Date.now();
+        if (remaining <= 0) throw new Error('The published browser collection has expired. Run the manual workflow to refresh it.');
+        if (remaining > 86_700_000) throw new Error('The browser collection timestamp is in the future.');
+        expires = setTimeout(() => {
+          setPublishedManual(null);
+          setManualError('The published browser collection has expired. Run the manual workflow to refresh it.');
+        }, remaining);
+        return snapshot;
+      })
+      .then(setPublishedManual)
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted) {
+          setPublishedManual(null);
+          setManualError(cause instanceof Error ? cause.message : 'Manual collection could not be loaded.');
+        }
+      });
+    return () => { controller.abort(); clearTimeout(expires); };
   }, [reload]);
 
   useEffect(() => {
@@ -190,7 +223,7 @@ function App() {
         <NavButton active={view === 'weekly'} onClick={() => navigate('weekly')} icon={<FileText size={16} />} label="Weekly digest" badge="W" />
         <NavButton active={view === 'ads'} onClick={() => navigate('ads')} icon={<Target size={17} />} label="Ad libraries" badge="NEW" />
       </nav>
-      <div className="nav-caption sources-caption">YOUR SOURCES <span>{connected}/3</span></div>
+      <div className="nav-caption sources-caption">API SOURCES <span>{connected}/3</span></div>
       <div className="sidebar-sources">
         {(['youtube', 'x', 'hackernews'] as const).map((source) => <button key={source} onClick={() => { navigate('discover'); setPlatform(source); }}>
           <SourceIcon source={source} small /><span>{sourceNames[source]}</span>
@@ -238,13 +271,14 @@ function App() {
 
         {view === 'discover' || view === 'saved' ? <>
           <div className="overview">
-            <Stat label="Signals collected" value={report?.items.length ?? '—'} icon={<Radio size={15} />} note={`Across the last ${report?.windowDays || 7} days`} />
+            <Stat label="API signals collected" value={report?.items.length ?? '—'} icon={<Radio size={15} />} note={demo ? 'Illustrative API sample' : 'Browser results appear below'} />
             <Stat label="Topics in focus" value={topicCounts.filter((entry) => entry.count > 0).length} icon={<Layers3 size={15} />} note={`${report?.topics.length || 0} topics being tracked`} />
-            <Stat label="Sources available" value={`${connected} / 3`} icon={<Globe2 size={15} />} note={report?.status === 'partial' ? 'Partial coverage · see setup' : demo ? 'Illustrative sources' : 'See source coverage'} />
+            <Stat label="API sources available" value={`${connected} / 3`} icon={<Globe2 size={15} />} note={report?.status === 'partial' ? 'Partial coverage · see setup' : demo ? 'Illustrative sources' : 'See source coverage'} />
             <Stat label="Latest collection" value={report ? displayDate(report.generatedAt) : '—'} icon={<RefreshCw size={15} />} note={demo ? 'Illustrative preview' : report ? `${age(report.generatedAt)} · snapshot, not live traffic` : 'Waiting for first report'} />
           </div>
           <div className="content-grid">
             <section className="feed-column" aria-label="Content feed">
+              {view === 'discover' && !demo && <ManualDiscovery report={manualReport || publishedManual} onChange={setManualReport} published={!manualReport && !!publishedManual} publishedError={manualError} />}
               {view === 'discover' && <RedditResearch links={report?.researchLinks} />}
               <div className="feed-tabs" role="group" aria-label="Filter by platform">
                 <button className={platform === 'all' ? 'selected' : ''} onClick={() => setPlatform('all')}><Layers3 size={14} />All signals <span>{(view === 'saved' ? saved : report?.items || []).length}</span></button>
@@ -281,6 +315,7 @@ function App() {
             <h2>A little perspective<br />on a noisy industry.</h2>
             <p className="document-intro">The most popular items in our bounded SRE sample. Curated by transparent rules, linked to the original source.</p>
             <div className="digest-meta"><span><Radio size={14} />{report?.items.length || 0} signals</span><span><Globe2 size={14} />{connected} sources</span><span><ShieldCheck size={14} />{demo ? 'Demo data' : report?.status || 'No report'}</span></div>
+            {!demo && <ManualDiscovery report={manualReport || publishedManual} onChange={setManualReport} published={!manualReport && !!publishedManual} publishedError={manualError} />}
             <RedditResearch links={report?.researchLinks} />
             {report?.sources.map((source) => <section className="digest-source" key={source.id}><h3><SourceIcon source={source.id} small />{source.label}<span>{source.count} signals</span></h3><p>{source.message}</p>{report.items.filter((item) => item.source === source.id).slice(0, 5).map((item) => <button className="digest-item" key={item.id} onClick={() => setSelected(item)}><span>{String(item.rank).padStart(2, '0')}</span><strong>{item.title}</strong><ArrowUpRight size={15} /></button>)}</section>)}
           </div>

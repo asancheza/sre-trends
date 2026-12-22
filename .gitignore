@@ -6,3 +6,6 @@ dist/
 *.tsbuildinfo
 .DS_Store
 coverage/
+reports/manual/
+public/data/manual-latest.json
+docs/data/manual-latest.json

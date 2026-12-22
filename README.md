@@ -67,12 +67,63 @@ including on mobile, as well as on Sources & setup. Open
 Reddit itself to view the current posts and counts. These links always cover Reddit's
 week view, independently of the collector's configured lookback.
 
-No Reddit user content or metrics are scraped, archived in Git, or included in
-release assets. Automatic Reddit collection is **not implemented**: its Data API
+The weekly API collector does not scrape Reddit user content or metrics, archive
+them in Git, or include them in releases. Its Reddit API connector is **not implemented**: the Data API
 requires approved access and OAuth, and deleted content must be removed from any
 stored copies. Immutable public weekly snapshots cannot meet that deletion
 requirement without a different storage and retention design.
 See the [Reddit Data API rules](https://support.reddithelp.com/hc/en-us/articles/16160319875092-Reddit-Data-API-Wiki).
+
+### Manual discovery without API keys
+
+The **Manual browser discovery** Actions workflow downloads YouTube search HTML
+and uses ordinary headless Chromium for Reddit and TikTok. Run it manually with
+a query, platforms, up to three Reddit communities and a requested window.
+YouTube falls back to Chromium when its HTML cannot be parsed. TikTok is
+experimental and frequently requires login; failures remain visible. There is
+no stealth mode, CAPTCHA solving, cookie import, proxy rotation or login bypass.
+This is not a universal scraper, and it does not collect X or ad-library results.
+
+After each manual run, **Deploy Pages** publishes the available results in
+**Discover without API keys**, automatically visible in Discover and Weekly digest.
+Source errors remain visible alongside successful results. The browser hides
+published snapshots after 24 hours; run the workflow again to refresh them.
+
+Alternatively, download and unzip the workflow artifact, then import `latest.json`
+in either view. Both views share the imported results while the app remains open.
+Reload or **Clear import** removes imported data. Importing does not upload data
+or write to browser storage.
+Saved, fully rendered Reddit `.html` pages can also be imported; scripts and
+page markup are never attached to the live document.
+
+Results contain titles, authors, canonical links and public counts when available,
+not full post bodies or videos. Relative publication labels stay relative and
+missing counts remain null. YouTube search requests an `after:` date, but relative
+or unavailable dates are not treated as verified timestamps. Reddit uses week or
+month community top posts rather than keyword matching; TikTok has no date filter.
+Ordering is by available views or Reddit points within a bounded source sample,
+not global traffic, growth, ad conversions or ROAS.
+
+The JSON is gitignored under `reports/manual/`, `public/data/manual-latest.json`
+and `docs/data/manual-latest.json`: it is not committed to Git or added to releases.
+The scraper has read-only repository permissions and retains its downloadable
+artifact for one day. A separate Pages workflow validates and deploys a fresh
+snapshot; its deployment artifact also has one-day retention. Published metadata
+is public. UI expiry does not guarantee deletion from CDN caches or previous
+deployment storage; this is not a deletion-synchronized Reddit API integration.
+User-downloaded copies remain under the user's control. Partial results are preserved even when
+another platform fails; those failures make the workflow fail visibly.
+
+Local equivalent:
+
+```sh
+npx playwright install chromium
+npm run discover:browser -- --query "site reliability engineering" --sources youtube,reddit,tiktok --communities sre --days 30
+```
+
+The original weekly API collection remains separate. GitHub Pages displays
+workflow-generated snapshots; it cannot run Chromium or credentialed requests
+inside a static browser tab.
 
 ## Weekly GitHub Actions
 
@@ -89,7 +140,8 @@ disabled after inactivity.
 Every successful run publishes a unique release. Reports include source status and
 timestamps. Provider failures preserve diagnostics as artifacts, fail the run, and
 do not publish a success-shaped release. A successful run commits only `docs/`,
-`public/data/`, and `reports/` back to `main`, and explicitly requests a Pages build.
+`public/data/`, and `reports/` back to `main`. Completion triggers **Deploy Pages**,
+including for GitHub-token commits that do not trigger ordinary push workflows.
 No credentials are uploaded. Report artifacts are retained
 for 90 days; releases persist until deleted. Unzip the website and serve it over HTTP
 (for example `python3 -m http.server 8080` from the extracted directory).
@@ -99,22 +151,24 @@ checked-in data and the public Pages website together.
 
 ### GitHub Pages
 
-The repository is public by the owner's explicit choice. Like
-[kube-commander](https://github.com/asancheza/kube-commander), its static site lives
-in **`main /docs`**.
+The repository is public by the owner's explicit choice. The site still builds
+into `docs/`, but Pages uses **GitHub Actions deployment** so browser-discovery
+metadata can be published without committing it to Git.
 
 ```sh
 npm run build:pages
 ```
 
-Enable **Settings → Pages → Deploy from a branch → main → /docs**.
+Select **Settings → Pages → Source → GitHub Actions**.
 The build is configured for the `/sre-trends/` project path and also works under
 an account-level custom domain. No project CNAME file is added.
 
-The collector needs `contents: write` to persist snapshots and `pages: write` to
-request a build. An explicit build request is necessary because commits made with
-`GITHUB_TOKEN` do not automatically trigger a Pages build. The website and its
-source-backed reports are public; only credentials remain in Secrets.
+The weekly collector needs `contents: write` to persist API snapshots. The separate
+Pages workflow has `actions: read` to read the latest manual artifact, plus
+`pages: write` and `id-token: write` to deploy. It runs on pushes, manual dispatch,
+and completion of either collection workflow. It always checks out `main`, never
+executes artifact content, and publishes only schema-validated manual metadata.
+The website and its source-backed reports are public; credentials remain in Secrets.
 
 The bundled Inter font is redistributed under its SIL Open Font License, included
 in `public/fonts/Inter-LICENSE.txt`. No external font CDN or analytics is used.

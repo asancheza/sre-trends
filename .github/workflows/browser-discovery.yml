@@ -1,0 +1,61 @@
+name: Manual browser discovery
+run-name: Browser discovery · ${{ inputs.query }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      query:
+        description: YouTube / TikTok search
+        required: true
+        default: site reliability engineering
+      sources:
+        description: Platforms
+        type: choice
+        options:
+          - youtube,reddit,tiktok
+          - youtube,reddit
+          - youtube
+          - reddit
+          - tiktok
+        default: youtube,reddit,tiktok
+      communities:
+        description: Reddit communities (up to three, comma-separated)
+        default: sre,devops,kubernetes
+        required: true
+      days:
+        description: Requested window (Reddit uses week or month; YouTube uses an after date; TikTok is unfiltered)
+        type: choice
+        options: ['7', '30']
+        default: '7'
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test && npm run test:browser
+      - name: Fetch and render public results
+        env:
+          SEARCH_QUERY: ${{ inputs.query }}
+          SOURCES: ${{ inputs.sources }}
+          COMMUNITIES: ${{ inputs.communities }}
+          DAYS: ${{ inputs.days }}
+        run: npm run discover:browser -- --query "$SEARCH_QUERY" --sources "$SOURCES" --communities "$COMMUNITIES" --days "$DAYS"
+      - name: Downloadable results and source failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: manual-discovery-latest
+          path: reports/manual/latest.json
+          retention-days: 1
+          if-no-files-found: warn
