@@ -37,7 +37,7 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
         id: 'youtube:abcdefghijk', source: 'youtube', title: 'Fixture published video',
         author: 'Fixture channel', url: 'https://www.youtube.com/watch?v=abcdefghijk',
         publishedAt: null, publishedLabel: '2 days ago',
-        topics: ['site reliability engineering', 'devops tools', 'cncf', 'kubecon'],
+        topics: ['site reliability engineering', 'devops tools', 'cncf', 'kubecon', 'devsecops'],
         metrics: { views: 12345, likes: null, comments: null, shares: null, points: null },
       }],
     } }));
@@ -54,13 +54,14 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
     assert.equal(await page.getByRole('button', { name: 'Export report', exact: true }).isVisible(), true);
     assert.equal(await page.getByRole('button', { name: 'Empty fixture topic', exact: true }).count(), 0);
     await page.locator('.feed-tabs button').filter({ hasText: 'YouTube' }).click();
-    assert.equal(await page.locator('.topic-filters button').count(), 5);
+    assert.equal(await page.locator('.topic-filters button').count(), 6);
     await page.getByRole('button', { name: 'Site Reliability Engineering', exact: true }).click();
     assert.equal(await page.locator('.signal-row').count(), 1);
     assert.equal(await page.getByRole('button', { name: 'DevOps tools', exact: true }).count(), 1);
     await page.getByRole('button', { name: 'CNCF', exact: true }).click();
     assert.equal(await page.locator('.signal-row').count(), 1);
     assert.equal(await page.getByRole('button', { name: 'KubeCon', exact: true }).count(), 1);
+    assert.equal(await page.getByRole('button', { name: 'DevSecOps', exact: true }).count(), 1);
     await page.locator('.feed-tabs button').filter({ hasText: 'Hacker News' }).click();
     assert.equal(await page.locator('.topic-filters .selected').innerText(), 'All topics');
     assert.equal(await page.getByRole('button', { name: 'CNCF', exact: true }).count(), 0);

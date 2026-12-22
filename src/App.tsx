@@ -29,6 +29,7 @@ const topicNames: Record<string, string> = {
   'kubernetes troubleshooting': 'Kubernetes troubleshooting',
   'terraform tutorial': 'Terraform tutorials', 'opentelemetry tutorial': 'OpenTelemetry tutorials',
   cncf: 'CNCF', kubecon: 'KubeCon',
+  devsecops: 'DevSecOps',
 };
 const number = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 const displayCount = (value: number | null) => value === null ? '—' : number.format(value);

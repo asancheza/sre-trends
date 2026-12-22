@@ -6,7 +6,7 @@ import { manualSourceSchema } from '../lib/manual-schema.mjs';
 
 try {
   const { values } = parseArgs({ options: {
-    query: { type: 'string', default: 'site reliability engineering,kubernetes,observability,platform engineering,cloud engineering,ai engineering,llm engineering,cloud costs,software engineer career,staff engineer career,system design interview,sre tools,devops tools,kubernetes troubleshooting,terraform tutorial,opentelemetry tutorial,cncf,kubecon' },
+    query: { type: 'string', default: 'site reliability engineering,kubernetes,observability,platform engineering,cloud engineering,ai engineering,llm engineering,cloud costs,software engineer career,staff engineer career,system design interview,sre tools,devops tools,kubernetes troubleshooting,terraform tutorial,opentelemetry tutorial,cncf,kubecon,devsecops' },
     sources: { type: 'string', default: 'youtube,reddit,tiktok' },
     communities: { type: 'string', default: 'sre,devops,kubernetes' },
     days: { type: 'string', default: '7' },

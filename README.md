@@ -83,7 +83,7 @@ and a requested window. The default topics include cloud, AI engineering and LLM
 engineering alongside SRE, Kubernetes, observability, platform engineering,
 developer careers, Staff engineering, system design interviews, SRE tools,
 DevOps tools, Kubernetes troubleshooting, Terraform tutorials and OpenTelemetry
-tutorials, CNCF and KubeCon. Tooling queries emphasize practical technical content; search matches
+tutorials, CNCF, KubeCon and DevSecOps. Tooling queries emphasize practical technical content; search matches
 are not an independently verified relevance score.
 Each topic samples up to 20 results (configurable to 25); matches are deduplicated
 with their matching topics preserved and up to 200 items retained per platform.
