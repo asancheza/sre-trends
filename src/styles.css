@@ -4,6 +4,8 @@
 .content-grid.feed-only{grid-template-columns:minmax(0,1fr)}
 .feed-header{display:flex;align-items:flex-start;gap:14px;min-width:0}
 .feed-header .feed-tabs{flex:1;min-width:0}
+.feed-only .topic-filters{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain}
+.feed-only .topic-filters>button{flex-shrink:0;white-space:nowrap}
 .snapshot-actions{display:flex;gap:4px;flex-shrink:0}
 .feed-header .mobile-menu{margin-left:0;flex-shrink:0}
 .overview-panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start;margin-bottom:24px}

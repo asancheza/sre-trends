@@ -123,10 +123,11 @@ test('multiple topic searches retain more than 20 eligible videos and preserve d
       new Set(['cloud engineering', 'ai engineering']));
   });
 
-test('career topics extend existing searches without losing overlapping topic matches', async () => {
+test('career and tooling topics extend existing searches without losing overlapping matches', async () => {
   const topics = ['site reliability engineering', 'kubernetes', 'observability', 'platform engineering',
     'cloud engineering', 'ai engineering', 'llm engineering', 'cloud costs',
-    'software engineer career', 'staff engineer career', 'system design interview'];
+    'software engineer career', 'staff engineer career', 'system design interview',
+    'sre tools', 'devops tools', 'kubernetes troubleshooting', 'terraform tutorial', 'opentelemetry tutorial'];
   const report = await browserDiscover({
     query: topics.join(','), sources: ['youtube'], communities: ['sre'],
     days: 30, limit: 200, perTopic: 20, minViews: 1001,

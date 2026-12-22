@@ -18,12 +18,16 @@ import type { Item, Report, Source, View } from './types';
 const sourceIds = ['youtube', 'x', 'hackernews', 'reddit', 'tiktok'] as const;
 const sourceNames: Record<Source, string> = { youtube: 'YouTube', x: 'X', hackernews: 'Hacker News', reddit: 'Reddit', tiktok: 'TikTok' };
 const topicNames: Record<string, string> = {
-  'site reliability': 'Reliability', kubernetes: 'Kubernetes', observability: 'Observability',
+  'site reliability': 'Reliability', 'site reliability engineering': 'Site Reliability Engineering',
+  kubernetes: 'Kubernetes', observability: 'Observability',
   'incident management': 'Incidents', 'platform engineering': 'Platform engineering',
   'cloud costs': 'Cloud costs', opentelemetry: 'OpenTelemetry',
   'cloud engineering': 'Cloud engineering', 'ai engineering': 'AI engineering', 'llm engineering': 'LLM engineering',
   'software engineer career': 'Developer careers', 'staff engineer career': 'Staff engineering',
   'system design interview': 'System design interviews',
+  'sre tools': 'SRE tools', 'devops tools': 'DevOps tools',
+  'kubernetes troubleshooting': 'Kubernetes troubleshooting',
+  'terraform tutorial': 'Terraform tutorials', 'opentelemetry tutorial': 'OpenTelemetry tutorials',
 };
 const number = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 const displayCount = (value: number | null) => value === null ? '—' : number.format(value);

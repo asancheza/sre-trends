@@ -32,6 +32,7 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
         id: 'youtube:abcdefghijk', source: 'youtube', title: 'Fixture published video',
         author: 'Fixture channel', url: 'https://www.youtube.com/watch?v=abcdefghijk',
         publishedAt: null, publishedLabel: '2 days ago',
+        topics: ['site reliability engineering', 'devops tools'],
         metrics: { views: 12345, likes: null, comments: null, shares: null, points: null },
       }],
     } }));
@@ -46,6 +47,9 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
     assert.ok((await page.getByRole('group', { name: 'Filter by platform' }).boundingBox()).y < 80);
     assert.equal(await page.getByRole('button', { name: 'Reload collected report' }).isVisible(), true);
     assert.equal(await page.getByRole('button', { name: 'Export report', exact: true }).isVisible(), true);
+    await page.getByRole('button', { name: 'Site Reliability Engineering', exact: true }).click();
+    assert.equal(await page.locator('.signal-row').count(), 1);
+    assert.equal(await page.getByRole('button', { name: 'DevOps tools', exact: true }).count(), 1);
     await page.getByRole('button', { name: 'Overview', exact: true }).click();
     assert.equal(await page.locator('.overview .stat').count(), 4);
     assert.equal(await page.getByRole('region', { name: 'Snapshot metadata' }).isVisible(), true);
@@ -75,6 +79,7 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
     await page.getByText('Fixture published video', { exact: true }).waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    assert.ok((await page.locator('.topic-filters').boundingBox()).height < 60);
     assert.ok((await page.getByRole('group', { name: 'Filter by platform' }).boundingBox()).y < 80);
     await page.getByRole('button', { name: 'Open navigation' }).click();
     await page.getByRole('button', { name: 'Overview', exact: true }).click();
