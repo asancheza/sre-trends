@@ -1,6 +1,6 @@
 # sre-trends / Weekly signal
 
-Collected: 2026-12-22T22:17:27.124Z · Window: 7 days · Status: **partial**
+Collected: 2026-12-22T22:18:24.151Z · Window: 7 days · Status: **partial**
 
 Within-source sample percentile. YouTube: views; X: likes + replies + reposts + quotes; Hacker News: points. Scores are not comparable traffic measurements, growth rates, or proof of virality.
 
