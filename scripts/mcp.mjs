@@ -8,7 +8,7 @@ const defaults = configSchema.parse(JSON.parse(await readFile(new URL('../config
 const server = new McpServer({ name: 'sre-trends', version: '0.1.0' });
 
 server.registerTool('discover_sre_content', {
-  description: 'Find recent SRE content from YouTube, X and Hacker News. Returns actual metrics, source failures and within-source rankings, not verified virality. Bounded external API reads; X may incur charges.',
+  description: 'Find recent SRE content from YouTube, X and Hacker News, plus manual Reddit weekly-top research links. Reddit posts and metrics are not collected. Returns actual metrics, source failures and within-source rankings, not verified virality. Bounded external API reads; X may incur charges.',
   inputSchema: {
     topics: configSchema.shape.topics.optional(),
     days: configSchema.shape.days.optional(),

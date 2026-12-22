@@ -73,7 +73,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="source-strip" id="sources"><p>One radar. More perspective.</p><div><span><span className="strip-youtube">▶</span>YouTube</span><span className="strip-x">𝕏</span><span><span className="strip-hn">Y</span>Hacker News</span><span><span className="strip-linkedin">in</span>LinkedIn<small>Research</small></span><span><Globe2 size={22} />Ad libraries<small>Research</small></span></div><small>YouTube & X require API credentials. LinkedIn, Instagram, TikTok and ad libraries are manual research links.</small></section>
+      <section className="source-strip" id="sources"><p>One radar. More perspective.</p><div><span><span className="strip-youtube">▶</span>YouTube</span><span className="strip-x">𝕏</span><span><span className="strip-hn">Y</span>Hacker News</span><a href="#/app/sources" className="strip-reddit"><MessageCircle size={20} />Reddit<small>Research</small></a><span><span className="strip-linkedin">in</span>LinkedIn<small>Research</small></span><span><Globe2 size={22} />Ad libraries<small>Research</small></span></div><small>YouTube & X require API credentials. Reddit, LinkedIn, Instagram, TikTok and ad libraries are manual research links.</small></section>
 
       <section className="landing-section principles-section">
         <div className="section-lead"><div><span className="section-eyebrow"><span className="section-dot green" />BUILT FOR YOUR CURIOSITY</span><h2>Keep up.<br /><span>Without the catch-up.</span></h2></div><p>Good ideas are scattered across feeds, videos, and discussions. Bring the relevant ones into a single, deliberate workspace. Built for engineers, not engagement algorithms.</p></div>

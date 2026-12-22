@@ -1,4 +1,5 @@
 import type { Item, Report, Source } from './types';
+import { redditResearchLinks } from '../lib/research.mjs';
 
 const seeds: { source: Source; title: string; topic: string; author: string; count: number; comments: number }[] = [
   { source: 'youtube', title: 'Your Kubernetes cluster is healthy. Your users disagree.', topic: 'kubernetes', author: 'The Reliability Lab', count: 48200, comments: 186 },
@@ -40,6 +41,7 @@ export function createDemo(): Report {
     generatedAt: now.toISOString(), windowDays: 7,
     topics: [...new Set(seeds.map((seed) => seed.topic))],
     ranking: 'Demo data. Illustrative counts only; no real-world popularity or growth claims.',
+    researchLinks: redditResearchLinks,
     sources: (['youtube', 'x', 'hackernews'] as const).map((id) => ({
       id, label: id === 'youtube' ? 'YouTube' : id === 'x' ? 'X' : 'Hacker News',
       status: 'ok', message: 'Illustrative demo source, not a live connection.',

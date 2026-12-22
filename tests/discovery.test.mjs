@@ -149,3 +149,32 @@ test('Markdown escapes untrusted titles and mentions incomplete coverage', async
   assert.ok(markdown.includes('\\<script\\>'));
   assert.ok(markdown.includes('not_configured'));
 });
+
+test('Reddit research links are separate from collected and ranked content', async () => {
+  const calls = [];
+  const report = await discover(hnOnly, {
+    env: {}, now,
+    fetchImpl: async (url) => { calls.push(new URL(url)); return json({ hits: [] }); },
+  });
+  assert.equal(report.items.length, 0);
+  assert.equal(report.sources.some((source) => source.id === 'reddit'), false);
+  assert.equal(report.researchLinks.length, 3);
+  for (const link of report.researchLinks) {
+    const url = new URL(link.url);
+    assert.equal(link.platform, 'Reddit');
+    assert.equal(url.hostname, 'www.reddit.com');
+    assert.equal(url.searchParams.get('t'), 'week');
+    assert.match(url.pathname, /^\/r\/(sre|devops|kubernetes)\/top\/$/);
+  }
+  assert.ok(calls.every((url) => url.hostname === 'hn.algolia.com'));
+  const markdown = renderMarkdown(report);
+  assert.match(markdown, /Reddit \/ manual research/);
+  assert.match(markdown, /No Reddit posts, votes, or comments were collected/);
+});
+
+test('existing snapshots without research links remain readable', async () => {
+  const report = await discover(hnOnly, { env: {}, now, fetchImpl: async () => json({ hits: [] }) });
+  const { researchLinks, ...legacy } = report;
+  assert.equal(researchLinks.length, 3);
+  assert.deepEqual(reportSchema.parse(legacy).researchLinks, []);
+});

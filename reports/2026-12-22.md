@@ -1,6 +1,6 @@
 # sre-trends / Weekly signal
 
-Collected: 2026-12-22T22:18:24.151Z · Window: 7 days · Status: **partial**
+Collected: 2026-12-22T22:28:47.330Z · Window: 7 days · Status: **partial**
 
 Within-source sample percentile. YouTube: views; X: likes + replies + reposts + quotes; Hacker News: points. Scores are not comparable traffic measurements, growth rates, or proof of virality.
 
@@ -8,9 +8,25 @@ Within-source sample percentile. YouTube: views; X: likes + replies + reposts + 
 
 **not_configured** — Set YOUTUBE\_API\_KEY as a repository Actions secret to enable this source.
 
+## Reddit / manual research
+
+These links open Reddit itself. No Reddit posts, votes, or comments were collected or ranked.
+
+- [r/sre · weekly top](https://www.reddit.com/r/sre/top/?t=week)
+- [r/devops · weekly top](https://www.reddit.com/r/devops/top/?t=week)
+- [r/kubernetes · weekly top](https://www.reddit.com/r/kubernetes/top/?t=week)
+
 ## X
 
 **not_configured** — Set X\_BEARER\_TOKEN as a repository Actions secret to enable this source.
+
+## Reddit / manual research
+
+These links open Reddit itself. No Reddit posts, votes, or comments were collected or ranked.
+
+- [r/sre · weekly top](https://www.reddit.com/r/sre/top/?t=week)
+- [r/devops · weekly top](https://www.reddit.com/r/devops/top/?t=week)
+- [r/kubernetes · weekly top](https://www.reddit.com/r/kubernetes/top/?t=week)
 
 ## Hacker News
 
@@ -135,3 +151,11 @@ futurecat · 2026-12-21 · 0 comments · 1 points
 sluca · 2026-12-21 · 0 comments · 1 points
 
 #20 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+## Reddit / manual research
+
+These links open Reddit itself. No Reddit posts, votes, or comments were collected or ranked.
+
+- [r/sre · weekly top](https://www.reddit.com/r/sre/top/?t=week)
+- [r/devops · weekly top](https://www.reddit.com/r/devops/top/?t=week)
+- [r/kubernetes · weekly top](https://www.reddit.com/r/kubernetes/top/?t=week)

@@ -17,6 +17,7 @@ hash routes so refreshes work on static GitHub Pages without server rewrites.
 | Hacker News | Recent stories, points, comments, source links | Public Algolia API |
 | YouTube | Topic searches ordered by views, then video statistics | `YOUTUBE_API_KEY` with YouTube Data API v3 enabled |
 | X | Recent matching posts and available public metrics | `X_BEARER_TOKEN` with recent-search access; API reads may be billable |
+| Reddit | Manual weekly-top links for r/sre, r/devops and r/kubernetes | No posts or metrics imported; no API credential required for links |
 | LinkedIn, Instagram, TikTok | Clearly labeled manual research links | Platform sign-in or separate API approval may be required |
 | Ads | Official Meta, Google, LinkedIn and TikTok library links | Research only; no ads or performance metrics are imported |
 
@@ -56,6 +57,20 @@ search results per topic, 50 HN results per topic, and one 100-post X search.
 Pagination is intentionally not exhaustive. YouTube quotas and X charges depend
 on the account and API access in effect; there are no automatic paid retries.
 X lookback is capped at seven days with a one-minute boundary allowance.
+
+### Reddit research
+
+The dashboard, generated reports and MCP response include Reddit weekly-top research
+links (`researchLinks`), separate from connected sources and their rankings. Open
+Reddit itself to view the current posts and counts. These links always cover Reddit's
+week view, independently of the collector's configured lookback.
+
+No Reddit user content or metrics are scraped, archived in Git, or included in
+release assets. Automatic Reddit collection is **not implemented**: its Data API
+requires approved access and OAuth, and deleted content must be removed from any
+stored copies. Immutable public weekly snapshots cannot meet that deletion
+requirement without a different storage and retention design.
+See the [Reddit Data API rules](https://support.reddithelp.com/hc/en-us/articles/16160319875092-Reddit-Data-API-Wiki).
 
 ## Weekly GitHub Actions
 
