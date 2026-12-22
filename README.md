@@ -78,21 +78,31 @@ See the [Reddit Data API rules](https://support.reddithelp.com/hc/en-us/articles
 
 The **Manual browser discovery** Actions workflow downloads YouTube search HTML
 and uses ordinary headless Chromium for Reddit and TikTok. Run it manually with
-a query, platforms, up to three Reddit communities and a requested window.
+up to eight comma-separated topics, platforms, up to three Reddit communities
+and a requested window. The default topics include cloud, AI engineering and LLM
+engineering alongside SRE, Kubernetes, observability and platform engineering.
+Each topic samples up to 20 results (configurable to 25); matches are deduplicated
+with their matching topics preserved and up to 200 items retained per platform.
+YouTube and TikTok videos must have **more than 1,000 known views** (minimum 1,001).
+Exactly 1,000 views, fewer views and unavailable counts are excluded. The minimum
+can be raised through the workflow input; it does not apply to Reddit points.
 YouTube falls back to Chromium when its HTML cannot be parsed. TikTok is
 experimental and frequently requires login; failures remain visible. There is
 no stealth mode, CAPTCHA solving, cookie import, proxy rotation or login bypass.
 This is not a universal scraper, and it does not collect X or ad-library results.
 
 After each manual run, **Deploy Pages** publishes the available results in
-**Discover without API keys**, automatically visible in Discover and Weekly digest.
-Source errors remain visible alongside successful results. The browser hides
+the normal platform tabs in **Discover** and source sections in **Weekly digest**.
+API results are preferred per platform; public-page results fill platforms with
+no eligible API results. Collection methods and failures are shown in details
+and the **Collection status** panel, not as a separate video feed. The browser hides
 published snapshots after 24 hours; run the workflow again to refresh them.
 
 Alternatively, download and unzip the workflow artifact, then import `latest.json`
 in either view. Both views share the imported results while the app remains open.
 Reload or **Clear import** removes imported data. Importing does not upload data
-or write to browser storage.
+or write to browser storage; explicitly bookmarked items are saved in the existing
+browser-local reading list.
 Saved, fully rendered Reddit `.html` pages can also be imported; scripts and
 page markup are never attached to the live document.
 
@@ -103,6 +113,13 @@ or unavailable dates are not treated as verified timestamps. Reddit uses week or
 month community top posts rather than keyword matching; TikTok has no date filter.
 Ordering is by available views or Reddit points within a bounded source sample,
 not global traffic, growth, ad conversions or ROAS.
+
+Sources & setup separates platforms from providers: official APIs, public HTML /
+Chromium, and unconfigured future providers. Apify actors are **not integrated** or
+run; they require a verified actor mapping, token and approved spending limit.
+Substack / Medium feeds are **not connected**. Ad libraries are listed in the
+source catalog as research-only; competitors' clicks and conversions are not
+assumed public, and reach or impressions must not be relabeled as clicks.
 
 The JSON is gitignored under `reports/manual/`, `public/data/manual-latest.json`
 and `docs/data/manual-latest.json`: it is not committed to Git or added to releases.
@@ -118,7 +135,7 @@ Local equivalent:
 
 ```sh
 npx playwright install chromium
-npm run discover:browser -- --query "site reliability engineering" --sources youtube,reddit,tiktok --communities sre --days 30
+npm run discover:browser -- --query "cloud engineering,ai engineering,kubernetes" --sources youtube,reddit,tiktok --communities sre --days 30 --per-topic 20 --limit 200 --min-views 1001
 ```
 
 The original weekly API collection remains separate. GitHub Pages displays

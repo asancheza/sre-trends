@@ -5,9 +5,21 @@ on:
   workflow_dispatch:
     inputs:
       query:
-        description: YouTube / TikTok search
+        description: YouTube / TikTok topics (comma-separated, up to eight)
         required: true
-        default: site reliability engineering
+        default: site reliability engineering,kubernetes,observability,platform engineering,cloud engineering,ai engineering,llm engineering,cloud costs
+      per_topic:
+        description: Results sampled per topic (1–25, before deduplication and views filtering)
+        default: '20'
+        required: true
+      limit:
+        description: Maximum retained per platform (1–200, after deduplication)
+        default: '200'
+        required: true
+      min_views:
+        description: Minimum video views (1001 or more; does not apply to Reddit)
+        default: '1001'
+        required: true
       sources:
         description: Platforms
         type: choice
@@ -50,7 +62,10 @@ jobs:
           SOURCES: ${{ inputs.sources }}
           COMMUNITIES: ${{ inputs.communities }}
           DAYS: ${{ inputs.days }}
-        run: npm run discover:browser -- --query "$SEARCH_QUERY" --sources "$SOURCES" --communities "$COMMUNITIES" --days "$DAYS"
+          PER_TOPIC: ${{ inputs.per_topic }}
+          LIMIT: ${{ inputs.limit }}
+          MIN_VIEWS: ${{ inputs.min_views }}
+        run: npm run discover:browser -- --query "$SEARCH_QUERY" --sources "$SOURCES" --communities "$COMMUNITIES" --days "$DAYS" --per-topic "$PER_TOPIC" --limit "$LIMIT" --min-views "$MIN_VIEWS"
       - name: Downloadable results and source failures
         if: always()
         uses: actions/upload-artifact@v4

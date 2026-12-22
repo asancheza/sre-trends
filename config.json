@@ -3,12 +3,13 @@
     "site reliability",
     "kubernetes",
     "observability",
-    "incident management",
     "platform engineering",
     "cloud costs",
-    "opentelemetry"
+    "cloud engineering",
+    "ai engineering",
+    "llm engineering"
   ],
   "days": 7,
-  "limitPerSource": 20,
+  "limitPerSource": 200,
   "sources": ["youtube", "x", "hackernews"]
 }

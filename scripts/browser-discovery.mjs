@@ -6,29 +6,37 @@ import { manualSourceSchema } from '../lib/manual-schema.mjs';
 
 try {
   const { values } = parseArgs({ options: {
-    query: { type: 'string', default: 'site reliability engineering' },
+    query: { type: 'string', default: 'site reliability engineering,kubernetes,observability,platform engineering,cloud engineering,ai engineering,llm engineering,cloud costs' },
     sources: { type: 'string', default: 'youtube,reddit,tiktok' },
     communities: { type: 'string', default: 'sre,devops,kubernetes' },
     days: { type: 'string', default: '7' },
-    limit: { type: 'string', default: '20' },
+    limit: { type: 'string', default: '200' },
+    'per-topic': { type: 'string', default: '20' },
+    'min-views': { type: 'string', default: '1001' },
   } });
   const options = z.object({
-    query: z.string().trim().min(2).max(200),
+    query: z.string().trim().min(2).max(600).refine((value) => {
+      const topics = value.split(',').map((topic) => topic.trim());
+      return topics.length <= 8 && topics.every((topic) => topic.length >= 2 && topic.length <= 64);
+    }, 'Use one to eight comma-separated topics, each 2–64 characters'),
     sources: z.array(manualSourceSchema).min(1).max(3)
       .refine((sources) => new Set(sources).size === sources.length, 'Sources must be unique'),
     communities: z.array(z.string().regex(/^[a-zA-Z0-9_]{2,30}$/)).min(1).max(3),
     days: z.coerce.number().int().min(1).max(30),
-    limit: z.coerce.number().int().min(1).max(30),
+    limit: z.coerce.number().int().min(1).max(200),
+    perTopic: z.coerce.number().int().min(1).max(25),
+    minViews: z.coerce.number().int().min(1001),
   }).parse({
     ...values, sources: values.sources.split(',').map((value) => value.trim()),
     communities: values.communities.split(',').map((value) => value.trim()),
+    perTopic: values['per-topic'], minViews: values['min-views'],
   });
   const report = await browserDiscover(options);
   await mkdir(new URL('../reports/manual/', import.meta.url), { recursive: true });
   await writeFile(new URL('../reports/manual/latest.json', import.meta.url), `${JSON.stringify(report, null, 2)}\n`);
   for (const source of report.sources) console.log(`${source.id}: ${source.status} (${source.count}) — ${source.message}`);
-  console.log('Saved reports/manual/latest.json. Import it in Discover or Weekly digest. This file is not committed or published.');
-  if (report.sources.some((source) => source.status === 'error')) process.exitCode = 1;
+  console.log('Saved reports/manual/latest.json. The Actions workflow publishes it to Discover and Weekly without committing scraped data to Git. Local files can also be imported.');
+  if (report.sources.some((source) => source.status !== 'ok')) process.exitCode = 1;
 } catch (error) {
   console.error(error instanceof Error ? error.message : 'Manual browser discovery failed.');
   process.exitCode = 1;

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { assignedJson, parseYouTubeHtml, parseTikTokHtml, redditPostFromAttributes, rankManualItems } from '../lib/public-html.mjs';
 import { manualReportSchema } from '../lib/manual-schema.mjs';
 import { browserDiscover, fetchPublicHtml } from '../lib/browser-discovery.mjs';
+import { mergeCollectedItems } from '../lib/merge-discovery.mjs';
 
 const video = (id = 'abcdefghijk', views = '1,234 views') => ({
   videoRenderer: {
@@ -88,6 +89,7 @@ test('browser collection uses HTML without Chromium when available and exposes p
       close: async () => { browserClosed = true; },
     }),
   });
+
   assert.equal(report.sources[0].method, 'html');
   assert.equal(report.sources[0].status, 'ok');
   assert.equal(report.sources[1].status, 'error');
@@ -98,3 +100,49 @@ test('browser collection uses HTML without Chromium when available and exposes p
   report.items[0].url = 'https://evil.example/';
   assert.equal(manualReportSchema.safeParse(report).success, false);
 });
+
+test('multiple topic searches retain more than 20 eligible videos and preserve deduplicated topic matches', async () => {
+    let requests = 0;
+    const report = await browserDiscover({
+      query: 'cloud engineering,ai engineering', sources: ['youtube'], communities: ['sre'],
+      days: 30, limit: 200, perTopic: 20, minViews: 1001,
+    }, {
+      fetchImpl: async (url) => {
+        requests += 1;
+        const offset = url.searchParams.get('search_query').startsWith('cloud') ? 0 : 15;
+        const data = { contents: Array.from({ length: 16 }, (_, index) =>
+          video(String(index + offset).padStart(11, '0'), index + offset === 0 ? '1,000 views' : '1,001 views')) };
+        return new Response(html(data), { headers: { 'Content-Type': 'text/html' } });
+      },
+      launch: async () => { throw new Error('Chromium should not be needed'); },
+    });
+    assert.equal(requests, 2);
+    assert.equal(report.items.length, 30);
+    assert.ok(report.items.every((item) => item.metrics.views > 1000));
+    assert.deepEqual(new Set(report.items.find((item) => item.id === 'youtube:00000000015').topics),
+      new Set(['cloud engineering', 'ai engineering']));
+  });
+
+  test('the normal feed falls back per source, excludes unknown or low views and keeps Reddit points independent', () => {
+    const [boundary] = parseYouTubeHtml(html({ contents: [video('00000000000', '1,000 views')] }));
+    const [eligible] = parseYouTubeHtml(html({ contents: [video('00000000001', '1,001 views')] }));
+    const [unknown] = parseYouTubeHtml(html({ contents: [video('00000000002', '1.2M views')] }));
+    const browserReport = manualReportSchema.parse({
+      version: 1, mode: 'manual-discovery', generatedAt: '2026-12-22T12:00:00Z',
+      query: 'cloud engineering', windowDays: 30,
+      sources: [
+        { id: 'youtube', method: 'html', status: 'ok', message: 'Public results.', count: 3 },
+        { id: 'reddit', method: 'chromium', status: 'ok', message: 'Public results.', count: 1 },
+      ],
+      items: [boundary, eligible, unknown, redditPostFromAttributes(reddit())],
+    });
+    const collected = mergeCollectedItems(null, browserReport);
+    assert.deepEqual(collected.map((item) => item.source), ['youtube', 'reddit']);
+    assert.equal(collected[0].publishedAt, null);
+    assert.equal(collected[0].publishedLabel, '2 days ago');
+    assert.equal(collected[0].origin, 'html');
+    const apiItem = { ...collected[0], title: 'API result', origin: undefined };
+    const preferred = mergeCollectedItems({ items: [apiItem] }, browserReport);
+    assert.equal(preferred.filter((item) => item.source === 'youtube').length, 1);
+    assert.equal(preferred[0].title, 'API result');
+  });

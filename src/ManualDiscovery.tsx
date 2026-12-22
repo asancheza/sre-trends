@@ -28,9 +28,10 @@ export function importManualContent(content: string): ManualReport {
   });
 }
 
-export default function ManualDiscovery({ report, onChange, published = false, publishedError = '' }: {
+export default function ManualDiscovery({ report, onChange, published = false, publishedError = '', showItems = true }: {
   report: ManualReport | null; onChange: (report: ManualReport | null) => void;
   published?: boolean; publishedError?: string;
+  showItems?: boolean;
 }) {
   const inputId = useId();
   const [error, setError] = useState('');
@@ -39,7 +40,7 @@ export default function ManualDiscovery({ report, onChange, published = false, p
   const items = report?.items.filter((item) => source === 'all' || item.source === source) || [];
   return <section className="manual-discovery" aria-label="Manual discovery">
     <div className="manual-heading">
-      <div><h2><Globe2 size={16} />Discover without API keys</h2><p>Actual results from public HTML and Chromium, published automatically by the manual workflow.</p></div>
+      <div><h2><Globe2 size={16} />Collection status</h2><p>Public-page results appear in the normal platform feeds when API results are unavailable. Videos require more than 1,000 known views.</p></div>
       <span className="manual-badge">{published ? 'PUBLISHED COLLECTION' : 'MANUAL DISCOVERY'}</span>
     </div>
     <div className="manual-controls">
@@ -65,9 +66,9 @@ export default function ManualDiscovery({ report, onChange, published = false, p
     {error && <p className="manual-error" role="alert">{error}</p>}
     {publishedError && <p className="manual-error" role="status">{publishedError}</p>}
     {!report ? <p className="manual-help">Run the manual workflow to collect and publish results here automatically. You can also import its JSON or saved Reddit HTML for this browser session. Imported files are not uploaded or saved in browser storage.</p> : <>
-      <p className="manual-help">{report.query} · Collected {new Date(report.generatedAt).toLocaleString('en')} · {report.items.length} {published ? 'published' : 'imported'} items. {published ? 'Published snapshots are shown for up to 24 hours.' : 'Reloading clears this import.'} Ads and X are not supported by this scraper.</p>
-      <div className="manual-source-status">{report.sources.map((entry) => <details key={entry.id}><summary>{names[entry.id]} · {entry.status === 'ok' ? `${entry.count} items` : 'Extraction failed'} · {entry.method}</summary><p>{entry.message}</p></details>)}</div>
-      <div className="manual-filters" role="group" aria-label="Filter imported results">
+      <p className="manual-help">{report.query} · Collected {new Date(report.generatedAt).toLocaleString('en')} · {report.items.length} {published ? 'published' : 'imported'} candidates. {published ? 'Published snapshots are shown for up to 24 hours.' : 'Reloading clears this import.'} Ads and X are not supported by this scraper.</p>
+      <div className="manual-source-status">{report.sources.map((entry) => <details key={entry.id}><summary>{names[entry.id]} · {entry.status === 'error' ? 'Extraction failed' : `${entry.status === 'partial' ? 'Partial · ' : ''}${entry.count} items`} · {entry.method}</summary><p>{entry.message}</p></details>)}</div>
+      {showItems && <><div className="manual-filters" role="group" aria-label="Filter imported results">
         <button className={source === 'all' ? 'selected' : ''} onClick={() => setSource('all')}>All results</button>
         {report.sources.map((entry) => <button key={entry.id} className={source === entry.id ? 'selected' : ''} onClick={() => setSource(entry.id)}>{names[entry.id]}</button>)}
       </div>
@@ -76,7 +77,7 @@ export default function ManualDiscovery({ report, onChange, published = false, p
         <div className="manual-item-meta">{names[item.source]} · {item.author || 'Author unavailable'} · {item.publishedAt ? new Date(item.publishedAt).toLocaleDateString('en') : item.publishedLabel || 'Publish date unavailable'}</div>
         <a href={item.url} target="_blank" rel="noreferrer">{item.title}<ArrowUpRight size={13} /></a>
         <div className="manual-item-metrics">{Object.entries(item.metrics).filter(([, value]) => value !== null).map(([name, value]) => <span key={name}>{count.format(value!)} {name}</span>)}{Object.values(item.metrics).every((value) => value === null) && <span>Public metrics unavailable</span>}</div>
-      </article>)}</div>
+      </article>)}</div></>}
       <small className="manual-help">Imported data is not independently verified. Items are ordered within each source by available views or Reddit points, not conversions, growth or guaranteed virality. A requested time window is not verified for relative or missing dates; TikTok search has no date filter.</small>
     </>}
   </section>;

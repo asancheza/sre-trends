@@ -32,7 +32,7 @@ test('published results, safe HTML imports and Weekly share the correct data', {
         id: 'youtube:abcdefghijk', source: 'youtube', title: 'Fixture published video',
         author: 'Fixture channel', url: 'https://www.youtube.com/watch?v=abcdefghijk',
         publishedAt: null, publishedLabel: '2 days ago',
-        metrics: { views: 123, likes: null, comments: null, shares: null, points: null },
+        metrics: { views: 12345, likes: null, comments: null, shares: null, points: null },
       }],
     } }));
     let importedImageRequests = 0;
@@ -43,7 +43,7 @@ test('published results, safe HTML imports and Weekly share the correct data', {
     await page.goto(`${process.env.UI_BASE_URL}/#/app`);
     await page.getByText('Fixture published video', { exact: true }).waitFor();
     await page.getByRole('button', { name: /^Weekly digest/ }).click();
-    assert.equal(await page.locator('.digest-document .manual-item').count(), 1);
+    assert.equal(await page.locator('.digest-document .digest-item').filter({ hasText: 'Fixture published video' }).count(), 1);
     await page.getByLabel('Import discovery results').setInputFiles({
       name: 'reddit-fixture.html', mimeType: 'text/html',
       buffer: Buffer.from(`<script>window.__importScriptRan=true</script><img src="/should-not-load-imported-image"><shreddit-post post-title="Fixture imported post" permalink="/r/sre/comments/abc123/example/" score="4" comment-count="2"></shreddit-post>`),

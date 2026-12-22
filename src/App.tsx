@@ -9,28 +9,32 @@ import {
 import { reportSchema } from '../lib/schema.mjs';
 import { redditResearchLinks } from '../lib/research.mjs';
 import { manualReportSchema } from '../lib/manual-schema.mjs';
+import { mergeCollectedItems } from '../lib/merge-discovery.mjs';
 import { createDemo } from './demo';
 import Home from './Home';
 import ManualDiscovery, { type ManualReport } from './ManualDiscovery';
 import type { Item, Report, Source, View } from './types';
 
-const sourceNames: Record<Source, string> = { youtube: 'YouTube', x: 'X', hackernews: 'Hacker News' };
+const sourceIds = ['youtube', 'x', 'hackernews', 'reddit', 'tiktok'] as const;
+const sourceNames: Record<Source, string> = { youtube: 'YouTube', x: 'X', hackernews: 'Hacker News', reddit: 'Reddit', tiktok: 'TikTok' };
 const topicNames: Record<string, string> = {
   'site reliability': 'Reliability', kubernetes: 'Kubernetes', observability: 'Observability',
   'incident management': 'Incidents', 'platform engineering': 'Platform engineering',
   'cloud costs': 'Cloud costs', opentelemetry: 'OpenTelemetry',
+  'cloud engineering': 'Cloud engineering', 'ai engineering': 'AI engineering', 'llm engineering': 'LLM engineering',
 };
 const number = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 const displayCount = (value: number | null) => value === null ? '—' : number.format(value);
-const displayDate = (date: string) => new Date(date).toLocaleDateString('en', { month: 'short', day: 'numeric' });
-function age(date: string) {
+const displayDate = (date: string | null) => date ? new Date(date).toLocaleDateString('en', { month: 'short', day: 'numeric' }) : 'Date unavailable';
+function age(date: string | null, label?: string | null) {
+  if (!date) return label || 'Date unavailable';
   const hours = Math.max(0, Math.floor((Date.now() - Date.parse(date)) / 3_600_000));
   return hours < 1 ? 'Just now' : hours < 24 ? `${hours}h ago` : `${Math.floor(hours / 24)}d ago`;
 }
 
 function SourceIcon({ source, small = false }: { source: Source; small?: boolean }) {
   return <span aria-label={sourceNames[source]} className={`source-icon ${source} ${small ? 'small' : ''}`}>
-    {source === 'youtube' ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 7.1a2.8 2.8 0 0 0-2-2C17.8 4.6 12 4.6 12 4.6s-5.8 0-7.5.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .5 4.9 2.8 2.8 0 0 0 2 2c1.7.5 7.5.5 7.5.5s5.8 0 7.5-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.5-4.9ZM10 15.2V8.8l5.5 3.2-5.5 3.2Z"/></svg> : source === 'x' ? '𝕏' : 'Y'}
+    {source === 'youtube' ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 7.1a2.8 2.8 0 0 0-2-2C17.8 4.6 12 4.6 12 4.6s-5.8 0-7.5.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .5 4.9 2.8 2.8 0 0 0 2 2c1.7.5 7.5.5 7.5.5s5.8 0 7.5-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.5-4.9ZM10 15.2V8.8l5.5 3.2-5.5 3.2Z"/></svg> : source === 'x' ? '𝕏' : source === 'reddit' ? <MessageCircle size={14} /> : source === 'tiktok' ? '♪' : 'Y'}
   </span>;
 }
 
@@ -188,19 +192,33 @@ function App() {
     }
   }
 
+  const browserReport = demo ? null : manualReport || publishedManual;
+  const collected = useMemo(() => mergeCollectedItems(report, browserReport), [report, browserReport]);
+  const topics = useMemo(() => [...new Set([...(report?.topics || []), ...collected.flatMap((item) => item.topics)])], [report, collected]);
   const filtered = useMemo(() => {
-    const entries = view === 'saved' ? saved : report?.items || [];
+    const entries = view === 'saved' ? saved : collected;
     return entries.filter((item) =>
       (platform === 'all' || item.source === platform) &&
       (topic === 'all' || item.topics.includes(topic)) &&
       `${item.title} ${item.author} ${item.topics.join(' ')}`.toLowerCase().includes(query.toLowerCase()),
-    ).toSorted((a, b) => sort === 'newest' ? b.publishedAt.localeCompare(a.publishedAt)
-      : b.score - a.score || a.rank - b.rank || b.publishedAt.localeCompare(a.publishedAt));
-  }, [report, saved, platform, topic, query, sort, view]);
-  const topicCounts = useMemo(() => (report?.topics || []).map((name) => ({
-    name, count: report?.items.filter((item) => item.topics.includes(name)).length || 0,
-  })).toSorted((a, b) => b.count - a.count), [report]);
+    ).toSorted((a, b) => sort === 'newest' ? (b.publishedAt || '').localeCompare(a.publishedAt || '')
+      : b.score - a.score || a.rank - b.rank || (b.publishedAt || '').localeCompare(a.publishedAt || ''));
+  }, [collected, saved, platform, topic, query, sort, view]);
+  const topicCounts = useMemo(() => topics.map((name) => ({
+    name, count: collected.filter((item) => item.topics.includes(name)).length,
+  })).toSorted((a, b) => b.count - a.count), [topics, collected]);
   const connected = report?.sources.filter((source) => source.status === 'ok').length || 0;
+  const available = new Set(collected.map((item) => item.source)).size;
+  const sourceSummaries = sourceIds.map((id) => {
+    const api = report?.sources.find((entry) => entry.id === id);
+    const browser = browserReport?.sources.find((entry) => entry.id === id);
+    const entries = collected.filter((item) => item.source === id);
+    return {
+      id, label: sourceNames[id], count: entries.length,
+      enabled: !!api || !!browser,
+      message: entries.some((item) => item.origin) ? browser?.message : api?.message || browser?.message,
+    };
+  }).filter((entry) => entry.enabled);
   const savedIds = new Set(saved.map((item) => item.id));
   const stale = report && Date.now() - Date.parse(report.generatedAt) > 8 * 86_400_000;
   const pageTitle = { discover: 'Discover', saved: 'Reading list', weekly: 'Weekly digest', ads: 'Ad libraries', sources: 'Sources & setup' }[view];
@@ -218,18 +236,17 @@ function App() {
       </button>
       <div className="nav-caption">WORKSPACE</div>
       <nav aria-label="Main navigation">
-        <NavButton active={view === 'discover'} onClick={() => navigate('discover')} icon={<Compass size={17} />} label="Discover" count={report?.items.length} />
+        <NavButton active={view === 'discover'} onClick={() => navigate('discover')} icon={<Compass size={17} />} label="Discover" count={collected.length} />
         <NavButton active={view === 'saved'} onClick={() => navigate('saved')} icon={<Bookmark size={16} />} label="Reading list" count={saved.length} />
         <NavButton active={view === 'weekly'} onClick={() => navigate('weekly')} icon={<FileText size={16} />} label="Weekly digest" badge="W" />
         <NavButton active={view === 'ads'} onClick={() => navigate('ads')} icon={<Target size={17} />} label="Ad libraries" badge="NEW" />
       </nav>
-      <div className="nav-caption sources-caption">API SOURCES <span>{connected}/3</span></div>
+      <div className="nav-caption sources-caption">YOUR SOURCES <span>{available}/5</span></div>
       <div className="sidebar-sources">
-        {(['youtube', 'x', 'hackernews'] as const).map((source) => <button key={source} onClick={() => { navigate('discover'); setPlatform(source); }}>
+        {sourceIds.map((source) => <button key={source} onClick={() => { navigate('discover'); setPlatform(source); }}>
           <SourceIcon source={source} small /><span>{sourceNames[source]}</span>
-          <span className={`status-dot ${report?.sources.find((entry) => entry.id === source)?.status === 'ok' ? 'green' : ''}`} />
+          <span className={`status-dot ${collected.some((item) => item.source === source) ? 'green' : ''}`} />
         </button>)}
-        <button onClick={() => navigate('sources')}><MessageCircle size={14} /><span>Reddit</span><span className="reddit-research-label">Research</span></button>
         <button className="connect-source" onClick={() => navigate('sources')}><span className="plus">+</span> Manage sources</button>
       </div>
       <div className="sidebar-bottom">
@@ -271,37 +288,36 @@ function App() {
 
         {view === 'discover' || view === 'saved' ? <>
           <div className="overview">
-            <Stat label="API signals collected" value={report?.items.length ?? '—'} icon={<Radio size={15} />} note={demo ? 'Illustrative API sample' : 'Browser results appear below'} />
+            <Stat label="Signals collected" value={collected.length} icon={<Radio size={15} />} note={demo ? 'Illustrative sample' : 'API and public-page results'} />
             <Stat label="Topics in focus" value={topicCounts.filter((entry) => entry.count > 0).length} icon={<Layers3 size={15} />} note={`${report?.topics.length || 0} topics being tracked`} />
-            <Stat label="API sources available" value={`${connected} / 3`} icon={<Globe2 size={15} />} note={report?.status === 'partial' ? 'Partial coverage · see setup' : demo ? 'Illustrative sources' : 'See source coverage'} />
+            <Stat label="Sources with content" value={`${available} / 5`} icon={<Globe2 size={15} />} note={demo ? 'Illustrative sources' : 'See collection status below'} />
             <Stat label="Latest collection" value={report ? displayDate(report.generatedAt) : '—'} icon={<RefreshCw size={15} />} note={demo ? 'Illustrative preview' : report ? `${age(report.generatedAt)} · snapshot, not live traffic` : 'Waiting for first report'} />
           </div>
           <div className="content-grid">
             <section className="feed-column" aria-label="Content feed">
-              {view === 'discover' && !demo && <ManualDiscovery report={manualReport || publishedManual} onChange={setManualReport} published={!manualReport && !!publishedManual} publishedError={manualError} />}
-              {view === 'discover' && <RedditResearch links={report?.researchLinks} />}
               <div className="feed-tabs" role="group" aria-label="Filter by platform">
-                <button className={platform === 'all' ? 'selected' : ''} onClick={() => setPlatform('all')}><Layers3 size={14} />All signals <span>{(view === 'saved' ? saved : report?.items || []).length}</span></button>
-                {(['youtube', 'x', 'hackernews'] as const).map((source) => <button key={source} className={platform === source ? 'selected' : ''} onClick={() => setPlatform(source)}><SourceIcon source={source} small />{sourceNames[source]}</button>)}
+                <button className={platform === 'all' ? 'selected' : ''} onClick={() => setPlatform('all')}><Layers3 size={14} />All signals <span>{(view === 'saved' ? saved : collected).length}</span></button>
+                {sourceIds.map((source) => <button key={source} className={platform === source ? 'selected' : ''} onClick={() => setPlatform(source)}><SourceIcon source={source} small />{sourceNames[source]}</button>)}
               </div>
               <div className="feed-toolbar">
                 <div className="search-field"><Search size={15} /><input ref={searchRef} aria-label="Search signals" placeholder="Search signals, creators, topics..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>⌘ K</kbd></div>
                 <label className="sort-control"><ArrowDownUp size={13} /><select aria-label="Sort signals" value={sort} onChange={(event) => setSort(event.target.value)}><option value="score">Sample rank</option><option value="newest">Newest first</option></select></label>
               </div>
-              <div className="topic-filters" aria-label="Filter by topic"><button className={topic === 'all' ? 'selected' : ''} onClick={() => setTopic('all')}>All topics</button>{(report?.topics || []).map((name) => <button className={topic === name ? 'selected' : ''} key={name} onClick={() => setTopic(name)}>{topicNames[name] || name}</button>)}</div>
+              <div className="topic-filters" aria-label="Filter by topic"><button className={topic === 'all' ? 'selected' : ''} onClick={() => setTopic('all')}>All topics</button>{topics.map((name) => <button className={topic === name ? 'selected' : ''} key={name} onClick={() => setTopic(name)}>{topicNames[name] || name}</button>)}</div>
               <div className="feed-section-label"><span><span className="status-dot purple" />{view === 'saved' ? 'YOUR READING LIST' : 'ON YOUR RADAR'}<small>{filtered.length} signals</small></span><span title={report?.ranking}><ShieldCheck size={12} /> Source-backed metrics</span></div>
               <div className="signal-list">
-                {loading && !demo && !report ? <div className="empty-state"><RefreshCw className="spin" size={22} /><h3>Finding your signal...</h3><p>Loading the latest collected snapshot.</p></div> : !report && !demo ? <div className="empty-state"><Radio size={26} /><h3>No collected report yet</h3><p>Run the collector to see real data, or explicitly explore the demo.</p><button className="button primary" onClick={() => setDemo(true)}>Explore demo <ArrowRight size={14} /></button></div> : filtered.length === 0 ? <div className="empty-state"><Search size={25} /><h3>{view === 'saved' ? 'Your reading list starts here' : 'A quiet corner of the radar'}</h3><p>{view === 'saved' ? 'Bookmark a signal to keep it here for later.' : 'No results match these filters. A source may also need credentials.'}</p><button className="button secondary" onClick={() => { setQuery(''); setTopic('all'); setPlatform('all'); if (view === 'saved') navigate('discover'); }}>{view === 'saved' ? 'Discover signals' : 'Clear filters'}</button></div> : filtered.map((item, index) => <article className="signal-row" key={item.id}>
+                {loading && !demo && !report && !collected.length ? <div className="empty-state"><RefreshCw className="spin" size={22} /><h3>Finding your signal...</h3><p>Loading the latest collected snapshot.</p></div> : !report && !demo && !collected.length ? <div className="empty-state"><Radio size={26} /><h3>No collected report yet</h3><p>Run the collector to see real data, or explicitly explore the demo.</p><button className="button primary" onClick={() => setDemo(true)}>Explore demo <ArrowRight size={14} /></button></div> : filtered.length === 0 ? <div className="empty-state"><Search size={25} /><h3>{view === 'saved' ? 'Your reading list starts here' : 'A quiet corner of the radar'}</h3><p>{view === 'saved' ? 'Bookmark a signal to keep it here for later.' : 'No eligible results match these filters. Videos need more than 1,000 views; check collection status below for source failures.'}</p><button className="button secondary" onClick={() => { setQuery(''); setTopic('all'); setPlatform('all'); if (view === 'saved') navigate('discover'); }}>{view === 'saved' ? 'Discover signals' : 'Clear filters'}</button></div> : filtered.map((item, index) => <article className="signal-row" key={item.id}>
                   <div className="signal-rank">{String(index + 1).padStart(2, '0')}</div>
                   <div className="signal-main">
-                    <div className="signal-meta"><SourceIcon source={item.source} small /><span>{sourceNames[item.source]}</span><span className="meta-dot">·</span><span className="signal-author">{item.author}</span><span className="meta-dot">·</span><time dateTime={item.publishedAt}>{age(item.publishedAt)}</time>{item.id.startsWith('demo:') && <span className="mini-demo">DEMO</span>}</div>
+                    <div className="signal-meta"><SourceIcon source={item.source} small /><span>{sourceNames[item.source]}</span><span className="meta-dot">·</span><span className="signal-author">{item.author}</span><span className="meta-dot">·</span><time dateTime={item.publishedAt || undefined}>{age(item.publishedAt, item.publishedLabel)}</time>{item.id.startsWith('demo:') && <span className="mini-demo">DEMO</span>}</div>
                     <button className="signal-title" onClick={() => setSelected(item)}>{item.title}<ArrowUpRight size={14} /></button>
-                    <div className="signal-footer"><span className={`topic-tag topic-${item.topics[0]?.replace(/\s/g, '-')}`}>{topicNames[item.topics[0]] || item.topics[0] || 'SRE'}</span><span className="signal-metric"><Activity size={12} />{displayCount(item.source === 'youtube' ? item.metrics.views : item.source === 'hackernews' ? item.metrics.points : item.metrics.likes)} <span>{item.source === 'youtube' ? 'views' : item.source === 'hackernews' ? 'points' : 'likes'}</span></span>{item.metrics.comments !== null && <span className="signal-metric"><MessageCircle size={12} />{number.format(item.metrics.comments)}</span>}</div>
+                    <div className="signal-footer"><span className={`topic-tag topic-${item.topics[0]?.replace(/\s/g, '-')}`}>{topicNames[item.topics[0]] || item.topics[0] || 'SRE'}</span><span className="signal-metric"><Activity size={12} />{displayCount(item.source === 'youtube' || item.source === 'tiktok' ? item.metrics.views : item.source === 'hackernews' || item.source === 'reddit' ? item.metrics.points : item.metrics.likes)} <span>{item.source === 'youtube' || item.source === 'tiktok' ? 'views' : item.source === 'hackernews' || item.source === 'reddit' ? 'points' : 'likes'}</span></span>{item.metrics.comments !== null && <span className="signal-metric"><MessageCircle size={12} />{number.format(item.metrics.comments)}</span>}</div>
                   </div>
                   <div className="row-actions"><span className={`rank-badge ${item.rank === 1 ? 'top-rank' : ''}`} title={item.evidence}>{item.rank === 1 ? <Zap size={11} /> : <Activity size={11} />}#{item.rank}<small>in source</small></span><button className={`icon-button bookmark-button ${savedIds.has(item.id) ? 'bookmarked' : ''}`} aria-label={`${savedIds.has(item.id) ? 'Unsave' : 'Save'} ${item.title}`} onClick={() => toggleSaved(item)}><Bookmark size={15} fill={savedIds.has(item.id) ? 'currentColor' : 'none'} /></button></div>
                 </article>)}
               </div>
               <div className="feed-bottom"><ShieldCheck size={13} /><span>Popular in the collected sample. Not a guarantee of virality.</span><button onClick={() => navigate('sources')}>How it works <ArrowUpRight size={11} /></button></div>
+              {view === 'discover' && !demo && <ManualDiscovery report={manualReport || publishedManual} onChange={setManualReport} published={!manualReport && !!publishedManual} publishedError={manualError} showItems={false} />}
             </section>
             <aside className="insights-column">
               <section className="pulse-panel"><div className="panel-title"><span><Activity size={15} />Topic pulse</span><MoreHorizontal size={17} /></div><p>What’s showing up in this collection.</p><div className="pulse-list">{topicCounts.slice(0, 5).map((entry, index) => <button key={entry.name} onClick={() => setTopic(entry.name)}><span className="pulse-position">0{index + 1}</span><div><span>{topicNames[entry.name] || entry.name}</span><div className="pulse-track"><span style={{ width: `${entry.count / Math.max(1, topicCounts[0]?.count || 0) * 100}%` }} /></div></div><strong>{entry.count}</strong></button>)}</div><span className="panel-footnote">Counts within this sample, not growth.</span></section>
@@ -314,10 +330,10 @@ function App() {
             <div className="document-kicker"><FileText size={16} /> THE WEEKLY SIGNAL <span>{report ? displayDate(report.generatedAt) : 'Not collected'}</span></div>
             <h2>A little perspective<br />on a noisy industry.</h2>
             <p className="document-intro">The most popular items in our bounded SRE sample. Curated by transparent rules, linked to the original source.</p>
-            <div className="digest-meta"><span><Radio size={14} />{report?.items.length || 0} signals</span><span><Globe2 size={14} />{connected} sources</span><span><ShieldCheck size={14} />{demo ? 'Demo data' : report?.status || 'No report'}</span></div>
-            {!demo && <ManualDiscovery report={manualReport || publishedManual} onChange={setManualReport} published={!manualReport && !!publishedManual} publishedError={manualError} />}
+            <div className="digest-meta"><span><Radio size={14} />{collected.length} signals</span><span><Globe2 size={14} />{available} sources</span><span><ShieldCheck size={14} />{demo ? 'Demo data' : report?.status || 'No report'}</span></div>
             <RedditResearch links={report?.researchLinks} />
-            {report?.sources.map((source) => <section className="digest-source" key={source.id}><h3><SourceIcon source={source.id} small />{source.label}<span>{source.count} signals</span></h3><p>{source.message}</p>{report.items.filter((item) => item.source === source.id).slice(0, 5).map((item) => <button className="digest-item" key={item.id} onClick={() => setSelected(item)}><span>{String(item.rank).padStart(2, '0')}</span><strong>{item.title}</strong><ArrowUpRight size={15} /></button>)}</section>)}
+            {sourceSummaries.map((source) => <section className="digest-source" key={source.id}><h3><SourceIcon source={source.id} small />{source.label}<span>{source.count} signals</span></h3><p>{source.message}</p>{collected.filter((item) => item.source === source.id).slice(0, 5).map((item) => <button className="digest-item" key={item.id} onClick={() => setSelected(item)}><span>{String(item.rank).padStart(2, '0')}</span><strong>{item.title}</strong><ArrowUpRight size={15} /></button>)}</section>)}
+            {!demo && <ManualDiscovery report={manualReport || publishedManual} onChange={setManualReport} published={!manualReport && !!publishedManual} publishedError={manualError} showItems={false} />}
           </div>
           <aside className="digest-aside"><Zap size={22} /><h3>One workflow.<br />Every week.</h3><p>Monday at 08:17 UTC, GitHub Actions collects a fresh seven-day sample and publishes an immutable weekly release.</p><p>The run summary includes source status. JSON and Markdown reports, plus a built website, are attached to the release.</p><a className="button secondary" href="https://github.com/asancheza/sre-trends/actions" target="_blank" rel="noreferrer">Open GitHub Actions <ArrowUpRight size={14} /></a><button className="button secondary" onClick={download} disabled={!report}>Download this snapshot <Download size={14} /></button><small>Scheduled workflows can be delayed by GitHub. Missing credentials remain visible; API failures fail the run.</small></aside>
         </section>
@@ -364,10 +380,23 @@ function AdLibraries() {
 }
 
 function Sources({ report, demo }: { report: Report | null; demo: boolean }) {
-  return <section className="sources-page"><RedditResearch links={report?.researchLinks} /><div className="section-heading"><h2>Connected to evidence.</h2><p>Credentials stay in the collector. Your browser only receives the generated report.</p></div><div className="source-setup-list">{(['youtube', 'x', 'hackernews'] as const).map((id) => {
+  return <section className="sources-page"><SourceCatalog /><RedditResearch links={report?.researchLinks} /><div className="section-heading"><h2>Official API connections.</h2><p>These are API statuses, not public-page collection statuses. Credentials stay in the collector; browser results and failures appear below the normal feed.</p></div><div className="source-setup-list">{(['youtube', 'x', 'hackernews'] as const).map((id) => {
     const source = report?.sources.find((entry) => entry.id === id);
     return <article className="setup-card" key={id}><SourceIcon source={id} /><div><h3>{sourceNames[id]}<span className={`source-state ${source?.status === 'ok' ? 'ok' : ''}`}>{demo ? 'Demo only' : source?.status === 'ok' ? 'Collected' : source?.status?.replace('_', ' ') || 'Not collected'}</span></h3><p>{source?.message || 'Run collection to check source status.'}</p><code>{id === 'youtube' ? 'Secret: YOUTUBE_API_KEY' : id === 'x' ? 'Secret: X_BEARER_TOKEN · API access may be billable' : 'Public Algolia API · no credential required'}</code><small>{source?.requests || 0} requests in this snapshot · up to {source?.windowDays || 7} days · bounded sample</small></div></article>;
   })}</div><div className="setup-instructions"><Command size={20} /><div><h3>Run it locally. Schedule it on GitHub.</h3><p>Add credentials as repository Actions secrets, then run the Weekly signal workflow. For local collection, copy .env.example to .env and run:</p><pre>node --env-file=.env scripts/collect.mjs</pre><p>The browser cannot save credentials or run provider searches. Reload only fetches the latest JSON snapshot.</p></div></div><div className="section-heading"><h2>Beyond the connected sources</h2><p>Manual research links. No automated feeds or popularity metrics are claimed.</p></div><div className="research-links"><a href="https://www.linkedin.com/search/results/content/?keywords=site%20reliability%20engineering" target="_blank" rel="noreferrer"><span className="research-letter">in</span><div><strong>LinkedIn</strong><p>Professional SRE discussions. Search may require sign-in; API access is permission-dependent.</p></div><ExternalLink size={16} /></a><a href="https://www.instagram.com/" target="_blank" rel="noreferrer"><span className="research-letter instagram">◎</span><div><strong>Instagram</strong><p>Explore creators and hashtags manually. There is no connected global viral-content search here.</p></div><ExternalLink size={16} /></a><a href="https://ads.tiktok.com/business/creativecenter/" target="_blank" rel="noreferrer"><span className="research-letter tiktok">♪</span><div><strong>TikTok</strong><p>Use Creative Center for research. Research API eligibility is not assumed.</p></div><ExternalLink size={16} /></a></div><div className="methodology"><ShieldCheck size={20} /><div><h3>What “sample rank” actually means</h3><p>YouTube is ordered by views; X by likes + replies + reposts + quotes; Hacker News by points. Percentiles are calculated within each collected source sample, not across the whole platform. A rank of #1 does not prove a trend is viral.</p><p>Collection runs weekly. Growth and traffic velocity are not measured. Missing metrics stay unavailable instead of being invented. No LLM is required, and this version does not claim semantic AI analysis.</p></div></div></section>;
+}
+
+function SourceCatalog() {
+  return <section className="manual-discovery source-catalog" aria-label="Source catalog">
+    <div className="manual-heading"><div><h2><Globe2 size={16} />Platforms and collection methods</h2><p>A platform can have more than one collector. The active method is recorded in each item's evidence.</p></div></div>
+    <div className="manual-source-status">
+      <details><summary>Official APIs · YouTube, X, Hacker News</summary><p>Configured below. API results are preferred when eligible results exist. YouTube videos must have more than 1,000 known views.</p></details>
+      <details><summary>Public HTML / Chromium · YouTube, Reddit, TikTok</summary><p>The manual workflow publishes available results into normal source tabs. Reddit can be blocked on Actions, and TikTok may require login. Errors remain visible; no login checks are bypassed.</p></details>
+      <details><summary>Apify actors · Not integrated</summary><p>An actor can be another provider for a platform, but no actor or token is connected here. Integration needs a verified actor input/output mapping, an account token and an approved spending limit. No paid actors have been run.</p></details>
+      <details><summary>Substack / Medium · Not connected</summary><p>RSS or public-page metadata can supply article titles and links once feeds are configured. Read counts are generally unavailable; missing engagement must not become a fabricated viral score.</p></details>
+      <details><summary>Ad libraries · Research only</summary><p>Libraries are sources too, but competitors' clicks, CTR and conversions are generally private. Available public reach or impressions must be labeled as such. Actual clicks require access to your own ad account. No ad data has been imported.</p><AdLibraries /></details>
+    </div>
+  </section>;
 }
 
 function RedditResearch({ links }: { links?: Report['researchLinks'] }) {
