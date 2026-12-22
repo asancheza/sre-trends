@@ -1,0 +1,81 @@
+name: Weekly signal
+run-name: Weekly SRE signal · ${{ github.run_number }}
+
+on:
+  schedule:
+    - cron: '17 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-signal
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - name: Collect source-backed signals
+        id: collect
+        run: npm run collect
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+      - name: Build standalone website
+        run: npm run build
+        env:
+          BASE_PATH: ./
+      - name: Build GitHub Pages website
+        run: npm run build:pages
+      - name: Preserve reports, including source failures
+        if: ${{ always() && steps.collect.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sre-trends-report-${{ github.run_id }}
+          path: |
+            reports/
+            public/data/latest.json
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Archive website
+        run: cd dist && zip -qr ../website.zip .
+      - name: Publish weekly release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="weekly-$(date -u +%F)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" \
+            --target "$GITHUB_SHA" \
+            --title "Weekly signal · $(date -u +%F)" \
+            --notes-file reports/latest.md \
+            public/data/latest.json reports/latest.md website.zip
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Persist the weekly snapshot and static site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- docs public/data reports
+          if ! git diff --cached --quiet; then
+            git commit -m "Update weekly SRE signal"
+            git push origin HEAD:main
+          fi
+      - name: Request Pages build for the updated docs directory
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh api --method POST "repos/$GH_REPO/pages/builds"

@@ -1,0 +1,529 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-22T22:17:27.124Z",
+  "windowDays": 7,
+  "topics": [
+    "site reliability",
+    "kubernetes",
+    "observability",
+    "incident management",
+    "platform engineering",
+    "cloud costs",
+    "opentelemetry"
+  ],
+  "status": "partial",
+  "mode": "live",
+  "ranking": "Within-source sample percentile. YouTube: views; X: likes + replies + reposts + quotes; Hacker News: points. Scores are not comparable traffic measurements, growth rates, or proof of virality.",
+  "sources": [
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "status": "not_configured",
+      "message": "Set YOUTUBE_API_KEY as a repository Actions secret to enable this source.",
+      "count": 0,
+      "windowDays": 7,
+      "requests": 0
+    },
+    {
+      "id": "x",
+      "label": "X",
+      "status": "not_configured",
+      "message": "Set X_BEARER_TOKEN as a repository Actions secret to enable this source.",
+      "count": 0,
+      "windowDays": 7,
+      "requests": 0
+    },
+    {
+      "id": "hackernews",
+      "label": "Hacker News",
+      "status": "ok",
+      "message": "22 matching items sampled; 20 retained. Bounded search, not exhaustive.",
+      "count": 20,
+      "windowDays": 7,
+      "requests": 7
+    }
+  ],
+  "items": [
+    {
+      "id": "hackernews:50967147",
+      "source": "hackernews",
+      "title": "Google releases an open-source tool that reduces coding agent token usage",
+      "excerpt": "",
+      "author": "preethamrangu",
+      "url": "https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50967147",
+      "publishedAt": "2026-12-19T16:58:16Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "cloud costs"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 33,
+        "shares": null,
+        "points": 116
+      },
+      "score": 100,
+      "rank": 1,
+      "evidence": "#1 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50911750",
+      "source": "hackernews",
+      "title": "Ask HN: Who's hiring more due to AI?",
+      "excerpt": "",
+      "author": "nomilk",
+      "url": "https://news.ycombinator.com/item?id=50911750",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50911750",
+      "publishedAt": "2026-12-15T22:29:33Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "site reliability"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 7,
+        "shares": null,
+        "points": 9
+      },
+      "score": 95,
+      "rank": 2,
+      "evidence": "#2 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50964253",
+      "source": "hackernews",
+      "title": "Show HN: Sentinel – OSS Authorization Platform for Microservices and AI Agents",
+      "excerpt": "",
+      "author": "narioinc89",
+      "url": "https://narioinc.github.io/sentinel-v2/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50964253",
+      "publishedAt": "2026-12-19T12:10:23Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "platform engineering",
+        "opentelemetry"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 2,
+        "shares": null,
+        "points": 7
+      },
+      "score": 86,
+      "rank": 3,
+      "evidence": "#3 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50936318",
+      "source": "hackernews",
+      "title": "Show HN: OpenSpans – Open-source router for AI agent traces, in Rust",
+      "excerpt": "",
+      "author": "szemy2",
+      "url": "https://github.com/openspans/openspans",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50936318",
+      "publishedAt": "2026-12-17T14:33:08Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "observability"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 2,
+        "shares": null,
+        "points": 7
+      },
+      "score": 86,
+      "rank": 4,
+      "evidence": "#4 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50977707",
+      "source": "hackernews",
+      "title": "Show HN: Self-hosted alternative to Muse and Claude Cowork",
+      "excerpt": "",
+      "author": "L_i_m_n",
+      "url": "https://lilt.work/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50977707",
+      "publishedAt": "2026-12-20T15:12:17Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "platform engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 2,
+        "shares": null,
+        "points": 6
+      },
+      "score": 76,
+      "rank": 5,
+      "evidence": "#5 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50953543",
+      "source": "hackernews",
+      "title": "Show HN: Frostline – Run iOS Simulator Apps on ARM64 Linux",
+      "excerpt": "",
+      "author": "CaffeineDuck",
+      "url": "https://frostline.sh/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50953543",
+      "publishedAt": "2026-12-18T16:30:28Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "cloud costs"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 1,
+        "shares": null,
+        "points": 6
+      },
+      "score": 76,
+      "rank": 6,
+      "evidence": "#6 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50972380",
+      "source": "hackernews",
+      "title": "AI observability vs. evals: Why you need both (with real examples)",
+      "excerpt": "",
+      "author": "eigenBasis",
+      "url": "https://posthog.com/blog/ai-observability-vs-ai-evals",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50972380",
+      "publishedAt": "2026-12-20T01:26:10Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "observability"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 3
+      },
+      "score": 57,
+      "rank": 7,
+      "evidence": "#7 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50971304",
+      "source": "hackernews",
+      "title": "Kubernetes CAPZ flaws (CVSS 9.9) let tenants steal namespaces' Azure credentials",
+      "excerpt": "",
+      "author": "wondersky",
+      "url": "https://github.com/kubernetes-sigs/cluster-api-provider-azure/security/advisories/GHSA-hxf7-fh84-qwmh",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50971304",
+      "publishedAt": "2026-12-19T23:13:09Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "kubernetes"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 3
+      },
+      "score": 57,
+      "rank": 8,
+      "evidence": "#8 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50937555",
+      "source": "hackernews",
+      "title": "Shareable Kubernetes preview environments without a build",
+      "excerpt": "",
+      "author": "ioanarebeca",
+      "url": "https://metalbear.com/mirrord/docs/use-cases/preview-environments/preview-environments-code-sync",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50937555",
+      "publishedAt": "2026-12-17T15:43:54Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "kubernetes"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 3
+      },
+      "score": 57,
+      "rank": 9,
+      "evidence": "#9 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50922184",
+      "source": "hackernews",
+      "title": "Cost Comparison of Local AI vs. Cloud",
+      "excerpt": "",
+      "author": "lukehandcool",
+      "url": "https://privateai.solutions/blog/cost-comparison-local-ai-vs-cloud/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50922184",
+      "publishedAt": "2026-12-16T16:49:35Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "cloud costs"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 1,
+        "shares": null,
+        "points": 3
+      },
+      "score": 57,
+      "rank": 10,
+      "evidence": "#10 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51012662",
+      "source": "hackernews",
+      "title": "Show HN: omina: A Hosting service for selfhosted apps",
+      "excerpt": "",
+      "author": "mstruebing",
+      "url": "https://omina.sh/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51012662",
+      "publishedAt": "2026-12-22T20:16:02Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "kubernetes"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 1,
+        "shares": null,
+        "points": 2
+      },
+      "score": 29,
+      "rank": 11,
+      "evidence": "#11 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51007748",
+      "source": "hackernews",
+      "title": "Hardened Kubernetes Cluster Based on Leap Micro and RKE2",
+      "excerpt": "",
+      "author": "bovberr99",
+      "url": "https://github.com/bashilias/hkc",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51007748",
+      "publishedAt": "2026-12-22T15:06:14Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "kubernetes"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 2
+      },
+      "score": 29,
+      "rank": 12,
+      "evidence": "#12 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50982399",
+      "source": "hackernews",
+      "title": "Is it over for generic observability UIs?",
+      "excerpt": "",
+      "author": "johntasalio",
+      "url": "https://clickhouse.com/blog/is-it-over-for-generic-observability-uis",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50982399",
+      "publishedAt": "2026-12-20T22:11:41Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "observability"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 1,
+        "shares": null,
+        "points": 2
+      },
+      "score": 29,
+      "rank": 13,
+      "evidence": "#13 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50953248",
+      "source": "hackernews",
+      "title": "Kubernetes Pod Certificates: Mutual TLS Without a Service Mesh",
+      "excerpt": "",
+      "author": "pchico83",
+      "url": "https://www.okteto.com/blog/kubernetes-mutual-tls/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50953248",
+      "publishedAt": "2026-12-18T16:08:05Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "kubernetes"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 2
+      },
+      "score": 29,
+      "rank": 14,
+      "evidence": "#14 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50925894",
+      "source": "hackernews",
+      "title": "Kubernetes v1.38: The Lotus of the Heart",
+      "excerpt": "",
+      "author": "sdko",
+      "url": "https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50925894",
+      "publishedAt": "2026-12-16T20:50:30Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "kubernetes"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 2
+      },
+      "score": 29,
+      "rank": 15,
+      "evidence": "#15 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50918907",
+      "source": "hackernews",
+      "title": "Show HN: KubeMask – Debug Kubernetes selectors without sharing production YAML",
+      "excerpt": "",
+      "author": "smuggling",
+      "url": "https://github.com/wonderg/kubemask",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50918907",
+      "publishedAt": "2026-12-16T12:54:41Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "kubernetes"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 2
+      },
+      "score": 29,
+      "rank": 16,
+      "evidence": "#16 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51014371",
+      "source": "hackernews",
+      "title": "Observability Pipelines Benchmarks",
+      "excerpt": "",
+      "author": "ozifresh",
+      "url": "https://github.com/edgedelta/pipeline-performance-bench",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51014371",
+      "publishedAt": "2026-12-22T21:56:12Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "observability"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 17,
+      "evidence": "#17 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51009908",
+      "source": "hackernews",
+      "title": "Want to snoop on what your agent is doing?",
+      "excerpt": "",
+      "author": "SamInTheShell",
+      "url": "https://hyperkube.org/repos/container-observability-lab",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51009908",
+      "publishedAt": "2026-12-22T17:18:26Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "observability"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 1,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 18,
+      "evidence": "#18 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50996465",
+      "source": "hackernews",
+      "title": "Prompting Claude Opus 5.6",
+      "excerpt": "",
+      "author": "futurecat",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50996465",
+      "publishedAt": "2026-12-21T20:10:36Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "platform engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 19,
+      "evidence": "#19 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50991283",
+      "source": "hackernews",
+      "title": "Building Slxca/Cloud: Four Observability Tools, One Monorepo, Zero Bloat",
+      "excerpt": "",
+      "author": "sluca",
+      "url": "https://cloud.slxca.com/home",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50991283",
+      "publishedAt": "2026-12-21T14:43:32Z",
+      "collectedAt": "2026-12-22T22:17:27.124Z",
+      "topics": [
+        "observability"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 20,
+      "evidence": "#20 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    }
+  ]
+}

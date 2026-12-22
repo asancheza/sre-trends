@@ -1,0 +1,336 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Activity, ArrowDownUp, ArrowLeft, ArrowRight, ArrowUpRight,
+  AudioLines, Bookmark, Check, ChevronDown, ChevronRight, CircleHelp,
+  Command, Compass, Copy, Download, ExternalLink, FileText, Github,
+  Globe2, Layers3, Menu, MessageCircle, MoreHorizontal, Radio,
+  RefreshCw, Search, Settings2, ShieldCheck, Sparkles, Target, X, Zap,
+} from 'lucide-react';
+import { reportSchema } from '../lib/schema.mjs';
+import { createDemo } from './demo';
+import Home from './Home';
+import type { Item, Report, Source, View } from './types';
+
+const sourceNames: Record<Source, string> = { youtube: 'YouTube', x: 'X', hackernews: 'Hacker News' };
+const topicNames: Record<string, string> = {
+  'site reliability': 'Reliability', kubernetes: 'Kubernetes', observability: 'Observability',
+  'incident management': 'Incidents', 'platform engineering': 'Platform engineering',
+  'cloud costs': 'Cloud costs', opentelemetry: 'OpenTelemetry',
+};
+const number = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const displayCount = (value: number | null) => value === null ? '—' : number.format(value);
+const displayDate = (date: string) => new Date(date).toLocaleDateString('en', { month: 'short', day: 'numeric' });
+function age(date: string) {
+  const hours = Math.max(0, Math.floor((Date.now() - Date.parse(date)) / 3_600_000));
+  return hours < 1 ? 'Just now' : hours < 24 ? `${hours}h ago` : `${Math.floor(hours / 24)}d ago`;
+}
+
+function SourceIcon({ source, small = false }: { source: Source; small?: boolean }) {
+  return <span aria-label={sourceNames[source]} className={`source-icon ${source} ${small ? 'small' : ''}`}>
+    {source === 'youtube' ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 7.1a2.8 2.8 0 0 0-2-2C17.8 4.6 12 4.6 12 4.6s-5.8 0-7.5.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .5 4.9 2.8 2.8 0 0 0 2 2c1.7.5 7.5.5 7.5.5s5.8 0 7.5-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.5-4.9ZM10 15.2V8.8l5.5 3.2-5.5 3.2Z"/></svg> : source === 'x' ? '𝕏' : 'Y'}
+  </span>;
+}
+
+function App() {
+  const [live, setLive] = useState<Report | null>(null);
+  const [demo, setDemo] = useState(false);
+  const demoReport = useMemo(createDemo, []);
+  const report = demo ? demoReport : live;
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reload, setReload] = useState(0);
+  const [view, setView] = useState<View>(() => {
+    const route = location.hash.split('/')[2];
+    return route === 'weekly' || route === 'ads' || route === 'sources' || route === 'saved' ? route : 'discover';
+  });
+  const [platform, setPlatform] = useState<Source | 'all'>('all');
+  const [topic, setTopic] = useState('all');
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState('score');
+  const [selected, setSelected] = useState<Item | null>(null);
+  const [mobileNav, setMobileNav] = useState(false);
+  const [toast, setToast] = useState('');
+  const [saved, setSaved] = useState<Item[]>([]);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const detailRef = useRef<HTMLElement>(null);
+  const lastFocus = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('sre-trends:saved');
+      if (!stored) return;
+      const parsed: unknown = JSON.parse(stored);
+      setSaved(reportSchema.shape.items.parse(parsed));
+    } catch {
+      setToast('Saved items could not be read. You can still browse the feed.');
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+    fetch(`${import.meta.env.BASE_URL}data/latest.json`, { signal: controller.signal, cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Report unavailable (HTTP ${response.status}). Run npm run collect first.`);
+        const parsed = reportSchema.safeParse(await response.json());
+        if (!parsed.success) throw new Error('The collected report has an invalid format.');
+        return parsed.data;
+      })
+      .then(setLive)
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Unable to load the report.');
+      })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [reload]);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        focusSearch();
+      }
+      if (event.key === 'Escape') { setSelected(null); setMobileNav(false); }
+      if (event.key === 'Tab' && selected && detailRef.current) {
+        const elements = detailRef.current.querySelectorAll<HTMLElement>('button, a[href]');
+        const first = elements[0];
+        const last = elements[elements.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [selected, view]);
+
+  useEffect(() => {
+    if (selected) {
+      lastFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      detailRef.current?.querySelector('button')?.focus();
+    } else {
+      lastFocus.current?.focus();
+    }
+  }, [selected]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timeout = setTimeout(() => setToast(''), 5000);
+    return () => clearTimeout(timeout);
+  }, [toast]);
+
+  function navigate(next: View) { setView(next); setMobileNav(false); setQuery(''); setTopic('all'); setPlatform('all'); }
+  function focusSearch() {
+    if (view !== 'discover' && view !== 'saved') navigate('discover');
+    requestAnimationFrame(() => searchRef.current?.focus());
+  }
+  function toggleSaved(item: Item) {
+    const next = saved.some((entry) => entry.id === item.id)
+      ? saved.filter((entry) => entry.id !== item.id) : [...saved, item];
+    try {
+      localStorage.setItem('sre-trends:saved', JSON.stringify(next));
+      setSaved(next);
+      setToast(next.length > saved.length ? 'Added to your reading list' : 'Removed from your reading list');
+    } catch {
+      setToast('Your browser could not save this item. Check available storage.');
+    }
+  }
+  function download() {
+    if (!report) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `sre-trends-${report.mode}-${report.generatedAt.slice(0, 10)}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function copyBrief(item: Item) {
+    const brief = `Create an original SRE explainer inspired by this topic, not a copy of the source.\nTopic: ${item.topics.join(', ')}\nReference: ${item.title}\nSource: ${item.url}\nEvidence: ${item.evidence}\nInclude a reproducible demo, technical caveats, and a clear takeaway. Do not invent incidents, metrics, or growth. Verify technical claims against primary documentation.`;
+    try {
+      await navigator.clipboard.writeText(brief);
+      setToast('Original-content brief copied. No AI generation was performed.');
+    } catch {
+      setToast('Clipboard access failed. Open the source to create a brief manually.');
+    }
+  }
+
+  const filtered = useMemo(() => {
+    const entries = view === 'saved' ? saved : report?.items || [];
+    return entries.filter((item) =>
+      (platform === 'all' || item.source === platform) &&
+      (topic === 'all' || item.topics.includes(topic)) &&
+      `${item.title} ${item.author} ${item.topics.join(' ')}`.toLowerCase().includes(query.toLowerCase()),
+    ).toSorted((a, b) => sort === 'newest' ? b.publishedAt.localeCompare(a.publishedAt)
+      : b.score - a.score || a.rank - b.rank || b.publishedAt.localeCompare(a.publishedAt));
+  }, [report, saved, platform, topic, query, sort, view]);
+  const topicCounts = useMemo(() => (report?.topics || []).map((name) => ({
+    name, count: report?.items.filter((item) => item.topics.includes(name)).length || 0,
+  })).toSorted((a, b) => b.count - a.count), [report]);
+  const connected = report?.sources.filter((source) => source.status === 'ok').length || 0;
+  const savedIds = new Set(saved.map((item) => item.id));
+  const stale = report && Date.now() - Date.parse(report.generatedAt) > 8 * 86_400_000;
+  const pageTitle = { discover: 'Discover', saved: 'Reading list', weekly: 'Weekly digest', ads: 'Ad libraries', sources: 'Sources & setup' }[view];
+
+  return <div className="app-shell">
+    {mobileNav && <button className="nav-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
+    <aside className={`sidebar ${mobileNav ? 'is-open' : ''}`}>
+      <button className="workspace" onClick={() => navigate('discover')} aria-label="sre-trends home">
+        <span className="brand-mark"><AudioLines size={19} /></span>
+        <span>sre-trends<span className="workspace-label">Your signal, curated.</span></span>
+        <ChevronDown size={14} className="muted" />
+      </button>
+      <button className="sidebar-search" onClick={focusSearch}>
+        <Search size={15} /><span>Find a signal...</span><kbd>⌘ K</kbd>
+      </button>
+      <div className="nav-caption">WORKSPACE</div>
+      <nav aria-label="Main navigation">
+        <NavButton active={view === 'discover'} onClick={() => navigate('discover')} icon={<Compass size={17} />} label="Discover" count={report?.items.length} />
+        <NavButton active={view === 'saved'} onClick={() => navigate('saved')} icon={<Bookmark size={16} />} label="Reading list" count={saved.length} />
+        <NavButton active={view === 'weekly'} onClick={() => navigate('weekly')} icon={<FileText size={16} />} label="Weekly digest" badge="W" />
+        <NavButton active={view === 'ads'} onClick={() => navigate('ads')} icon={<Target size={17} />} label="Ad libraries" badge="NEW" />
+      </nav>
+      <div className="nav-caption sources-caption">YOUR SOURCES <span>{connected}/3</span></div>
+      <div className="sidebar-sources">
+        {(['youtube', 'x', 'hackernews'] as const).map((source) => <button key={source} onClick={() => { navigate('discover'); setPlatform(source); }}>
+          <SourceIcon source={source} small /><span>{sourceNames[source]}</span>
+          <span className={`status-dot ${report?.sources.find((entry) => entry.id === source)?.status === 'ok' ? 'green' : ''}`} />
+        </button>)}
+        <button className="connect-source" onClick={() => navigate('sources')}><span className="plus">+</span> Manage sources</button>
+      </div>
+      <div className="sidebar-bottom">
+        <div className="automation-card">
+          <span className="automation-icon"><Zap size={15} /></span>
+          <strong>A little less scrolling.</strong>
+          <p>Your weekly signal, collected<br />with GitHub Actions.</p>
+          <button onClick={() => navigate('weekly')}>Explore the digest <ArrowUpRight size={13} /></button>
+        </div>
+        <button className="bottom-link" onClick={() => navigate('sources')}><Settings2 size={16} /> Settings & connections</button>
+        <a className="bottom-link" href="https://github.com/asancheza/sre-trends" target="_blank" rel="noreferrer"><Github size={16} /> View on GitHub <ArrowUpRight size={12} /></a>
+        <a className="bottom-link" href="#"><ArrowLeft size={15} /> Project home</a>
+        <div className="profile"><span className="avatar">A</span><div><strong>asancheza</strong><small>Personal workspace</small></div><span className="profile-dot" /></div>
+      </div>
+    </aside>
+
+    <div className="main-shell">
+      <header className="topbar">
+        <div className="breadcrumbs"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileNav(true)}><Menu size={18} /></button><Layers3 size={15} /><span>Workspace</span><ChevronRight size={13} /><strong>{pageTitle}</strong></div>
+        <div className="top-actions">
+          <span className={`connection-label ${demo ? 'demo-label' : ''}`}><span className="status-dot green" />{demo ? 'Demo workspace' : loading ? 'Loading report' : 'Collected snapshot'}</span>
+          <button className="icon-button" aria-label="Reload collected report" title="Reload the snapshot, not the source APIs" disabled={loading} onClick={() => setReload((value) => value + 1)}><RefreshCw size={15} className={loading ? 'spin' : ''} /></button>
+          <span className="top-divider" />
+          <button className={`mode-toggle ${demo ? 'active' : ''}`} onClick={() => { setDemo(!demo); setSelected(null); }}>{demo ? 'View live data' : 'Try demo'}<Sparkles size={13} /></button>
+        </div>
+      </header>
+
+      <main>
+        {demo && <div className="notice demo-notice"><Sparkles size={14} /><span><strong>Demo mode.</strong> Titles, creators and metrics are illustrative. No live popularity claims.</span><button onClick={() => setDemo(false)}>Exit demo <ArrowRight size={13} /></button></div>}
+        {!demo && error && <div className="notice error-notice" role="alert"><CircleHelp size={16} /><span>{error}</span><button onClick={() => setReload((value) => value + 1)}>Retry</button></div>}
+        {!demo && stale && <div className="notice error-notice"><Activity size={14} />This report is over eight days old. Check the weekly workflow for collection failures.</div>}
+
+        <section className="page-heading">
+          <div><div className="eyebrow"><span className="tiny-orbit" /> THE RELIABILITY RADAR</div><h1>{pageTitle}<span className="heading-dot">.</span></h1>
+            <p>{view === 'discover' ? 'Less noise. More of what matters in SRE, infrastructure & cloud.' : view === 'saved' ? 'Good ideas deserve a second read. Saved locally in this browser.' : view === 'weekly' ? 'A week of signals. One place to catch up.' : view === 'ads' ? 'Study the creative. Question the performance claims.' : 'Know where your signals come from. And what they can tell you.'}</p>
+          </div>
+          <button className="button secondary export-button" disabled={!report} onClick={download}><Download size={14} />Export report</button>
+        </section>
+
+        {view === 'discover' || view === 'saved' ? <>
+          <div className="overview">
+            <Stat label="Signals collected" value={report?.items.length ?? '—'} icon={<Radio size={15} />} note={`Across the last ${report?.windowDays || 7} days`} />
+            <Stat label="Topics in focus" value={topicCounts.filter((entry) => entry.count > 0).length} icon={<Layers3 size={15} />} note={`${report?.topics.length || 0} topics being tracked`} />
+            <Stat label="Sources available" value={`${connected} / 3`} icon={<Globe2 size={15} />} note={report?.status === 'partial' ? 'Partial coverage · see setup' : demo ? 'Illustrative sources' : 'See source coverage'} />
+            <Stat label="Latest collection" value={report ? displayDate(report.generatedAt) : '—'} icon={<RefreshCw size={15} />} note={demo ? 'Illustrative preview' : report ? `${age(report.generatedAt)} · snapshot, not live traffic` : 'Waiting for first report'} />
+          </div>
+          <div className="content-grid">
+            <section className="feed-column" aria-label="Content feed">
+              <div className="feed-tabs" role="group" aria-label="Filter by platform">
+                <button className={platform === 'all' ? 'selected' : ''} onClick={() => setPlatform('all')}><Layers3 size={14} />All signals <span>{(view === 'saved' ? saved : report?.items || []).length}</span></button>
+                {(['youtube', 'x', 'hackernews'] as const).map((source) => <button key={source} className={platform === source ? 'selected' : ''} onClick={() => setPlatform(source)}><SourceIcon source={source} small />{sourceNames[source]}</button>)}
+              </div>
+              <div className="feed-toolbar">
+                <div className="search-field"><Search size={15} /><input ref={searchRef} aria-label="Search signals" placeholder="Search signals, creators, topics..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>⌘ K</kbd></div>
+                <label className="sort-control"><ArrowDownUp size={13} /><select aria-label="Sort signals" value={sort} onChange={(event) => setSort(event.target.value)}><option value="score">Sample rank</option><option value="newest">Newest first</option></select></label>
+              </div>
+              <div className="topic-filters" aria-label="Filter by topic"><button className={topic === 'all' ? 'selected' : ''} onClick={() => setTopic('all')}>All topics</button>{(report?.topics || []).map((name) => <button className={topic === name ? 'selected' : ''} key={name} onClick={() => setTopic(name)}>{topicNames[name] || name}</button>)}</div>
+              <div className="feed-section-label"><span><span className="status-dot purple" />{view === 'saved' ? 'YOUR READING LIST' : 'ON YOUR RADAR'}<small>{filtered.length} signals</small></span><span title={report?.ranking}><ShieldCheck size={12} /> Source-backed metrics</span></div>
+              <div className="signal-list">
+                {loading && !demo && !report ? <div className="empty-state"><RefreshCw className="spin" size={22} /><h3>Finding your signal...</h3><p>Loading the latest collected snapshot.</p></div> : !report && !demo ? <div className="empty-state"><Radio size={26} /><h3>No collected report yet</h3><p>Run the collector to see real data, or explicitly explore the demo.</p><button className="button primary" onClick={() => setDemo(true)}>Explore demo <ArrowRight size={14} /></button></div> : filtered.length === 0 ? <div className="empty-state"><Search size={25} /><h3>{view === 'saved' ? 'Your reading list starts here' : 'A quiet corner of the radar'}</h3><p>{view === 'saved' ? 'Bookmark a signal to keep it here for later.' : 'No results match these filters. A source may also need credentials.'}</p><button className="button secondary" onClick={() => { setQuery(''); setTopic('all'); setPlatform('all'); if (view === 'saved') navigate('discover'); }}>{view === 'saved' ? 'Discover signals' : 'Clear filters'}</button></div> : filtered.map((item, index) => <article className="signal-row" key={item.id}>
+                  <div className="signal-rank">{String(index + 1).padStart(2, '0')}</div>
+                  <div className="signal-main">
+                    <div className="signal-meta"><SourceIcon source={item.source} small /><span>{sourceNames[item.source]}</span><span className="meta-dot">·</span><span className="signal-author">{item.author}</span><span className="meta-dot">·</span><time dateTime={item.publishedAt}>{age(item.publishedAt)}</time>{item.id.startsWith('demo:') && <span className="mini-demo">DEMO</span>}</div>
+                    <button className="signal-title" onClick={() => setSelected(item)}>{item.title}<ArrowUpRight size={14} /></button>
+                    <div className="signal-footer"><span className={`topic-tag topic-${item.topics[0]?.replace(/\s/g, '-')}`}>{topicNames[item.topics[0]] || item.topics[0] || 'SRE'}</span><span className="signal-metric"><Activity size={12} />{displayCount(item.source === 'youtube' ? item.metrics.views : item.source === 'hackernews' ? item.metrics.points : item.metrics.likes)} <span>{item.source === 'youtube' ? 'views' : item.source === 'hackernews' ? 'points' : 'likes'}</span></span>{item.metrics.comments !== null && <span className="signal-metric"><MessageCircle size={12} />{number.format(item.metrics.comments)}</span>}</div>
+                  </div>
+                  <div className="row-actions"><span className={`rank-badge ${item.rank === 1 ? 'top-rank' : ''}`} title={item.evidence}>{item.rank === 1 ? <Zap size={11} /> : <Activity size={11} />}#{item.rank}<small>in source</small></span><button className={`icon-button bookmark-button ${savedIds.has(item.id) ? 'bookmarked' : ''}`} aria-label={`${savedIds.has(item.id) ? 'Unsave' : 'Save'} ${item.title}`} onClick={() => toggleSaved(item)}><Bookmark size={15} fill={savedIds.has(item.id) ? 'currentColor' : 'none'} /></button></div>
+                </article>)}
+              </div>
+              <div className="feed-bottom"><ShieldCheck size={13} /><span>Popular in the collected sample. Not a guarantee of virality.</span><button onClick={() => navigate('sources')}>How it works <ArrowUpRight size={11} /></button></div>
+            </section>
+            <aside className="insights-column">
+              <section className="pulse-panel"><div className="panel-title"><span><Activity size={15} />Topic pulse</span><MoreHorizontal size={17} /></div><p>What’s showing up in this collection.</p><div className="pulse-list">{topicCounts.slice(0, 5).map((entry, index) => <button key={entry.name} onClick={() => setTopic(entry.name)}><span className="pulse-position">0{index + 1}</span><div><span>{topicNames[entry.name] || entry.name}</span><div className="pulse-track"><span style={{ width: `${entry.count / Math.max(1, topicCounts[0]?.count || 0) * 100}%` }} /></div></div><strong>{entry.count}</strong></button>)}</div><span className="panel-footnote">Counts within this sample, not growth.</span></section>
+              <section className="weekly-panel"><div className="weekly-orbit"><Radio size={22} /><span /><span /></div><span className="eyebrow">YOUR WEEK, DISTILLED</span><h3>Stay curious.<br />Skip the scrolling.</h3><p>A fresh collection every Monday.<br />Powered by GitHub Actions.</p><button className="button" onClick={() => navigate('weekly')}>Open weekly digest <ArrowRight size={14} /></button><span className="schedule-label"><span className="status-dot green" /> Scheduled · Mon 08:17 UTC</span></section>
+              <section className="coverage-panel"><div className="panel-title"><span><Globe2 size={14} />Source coverage</span><span className="coverage-count">{connected}/3</span></div>{report?.sources.map((source) => <div className="coverage-row" key={source.id}><SourceIcon source={source.id} small /><span>{source.label}</span><span className={`source-state ${source.status === 'ok' ? 'ok' : ''}`}>{source.status === 'ok' ? demo ? 'Demo' : 'Collected' : source.status === 'error' ? 'Error' : source.status === 'disabled' ? 'Disabled' : 'Setup needed'}</span></div>)}<button onClick={() => navigate('sources')}>Manage connections <ArrowUpRight size={12} /></button></section>
+            </aside>
+          </div>
+        </> : view === 'weekly' ? <section className="digest-layout"><div className="digest-document"><div className="document-kicker"><FileText size={16} /> THE WEEKLY SIGNAL <span>{report ? displayDate(report.generatedAt) : 'Not collected'}</span></div><h2>A little perspective<br />on a noisy industry.</h2><p className="document-intro">The most popular items in our bounded SRE sample. Curated by transparent rules, linked to the original source.</p><div className="digest-meta"><span><Radio size={14} />{report?.items.length || 0} signals</span><span><Globe2 size={14} />{connected} sources</span><span><ShieldCheck size={14} />{demo ? 'Demo data' : report?.status || 'No report'}</span></div>{report?.sources.map((source) => <section className="digest-source" key={source.id}><h3><SourceIcon source={source.id} small />{source.label}<span>{source.count} signals</span></h3><p>{source.message}</p>{report.items.filter((item) => item.source === source.id).slice(0, 5).map((item) => <button className="digest-item" key={item.id} onClick={() => setSelected(item)}><span>{String(item.rank).padStart(2, '0')}</span><strong>{item.title}</strong><ArrowUpRight size={15} /></button>)}</section>)}</div><aside className="digest-aside"><Zap size={22} /><h3>One workflow.<br />Every week.</h3><p>Monday at 08:17 UTC, GitHub Actions collects a fresh seven-day sample and publishes an immutable weekly release.</p><p>The run summary includes source status. JSON and Markdown reports, plus a built website, are attached to the release.</p><a className="button secondary" href="https://github.com/asancheza/sre-trends/actions" target="_blank" rel="noreferrer">Open GitHub Actions <ArrowUpRight size={14} /></a><button className="button secondary" onClick={download} disabled={!report}>Download this snapshot <Download size={14} /></button><small>Scheduled workflows can be delayed by GitHub. Missing credentials remain visible; API failures fail the run.</small></aside></section>
+          : view === 'ads' ? <AdLibraries />
+          : <Sources report={report} demo={demo} />}
+        <footer className="page-footer"><span><AudioLines size={13} />sre-trends <span className="footer-divider">/</span> A quieter kind of discovery.</span><span>Built for the curious engineer <span className="footer-star">✳</span></span></footer>
+      </main>
+    </div>
+
+    {selected && <div className="detail-backdrop" onClick={() => setSelected(null)}>
+      <aside className="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title" ref={detailRef} onClick={(event) => event.stopPropagation()}>
+        <div className="detail-top"><button className="icon-button" aria-label="Close signal detail" onClick={() => setSelected(null)}><ArrowLeft size={18} /></button><span>SIGNAL DETAILS</span><button className="icon-button" aria-label="Close detail" onClick={() => setSelected(null)}><X size={18} /></button></div>
+        <div className="detail-source"><SourceIcon source={selected.source} /><div><strong>{sourceNames[selected.source]}</strong><span>{selected.author} · {displayDate(selected.publishedAt)}</span></div></div>
+        {selected.id.startsWith('demo:') && <div className="notice demo-notice">Illustrative demo content. All metrics are fictional.</div>}
+        <h2 id="detail-title">{selected.title}</h2>
+        {selected.excerpt && <p className="detail-excerpt">{selected.excerpt}</p>}
+        <div className="detail-tags">{selected.topics.map((name) => <span className="topic-tag" key={name}>{topicNames[name] || name}</span>)}</div>
+        <div className="detail-metrics">{Object.entries(selected.metrics).filter(([, value]) => value !== null).map(([name, value]) => <div key={name}><strong>{number.format(value!)}</strong><span>{name}</span></div>)}</div>
+        <div className="evidence-box"><ShieldCheck size={17} /><div><strong>The evidence, not the hype</strong><p>{selected.evidence}</p><small>Measured {new Date(selected.collectedAt).toLocaleString('en')}. Metrics may have changed.</small></div></div>
+        <div className="detail-buttons">{!selected.id.startsWith('demo:') && <a className="button primary" href={selected.url} target="_blank" rel="noreferrer">Open original <ExternalLink size={14} /></a>}<button className="button secondary" onClick={() => toggleSaved(selected)}><Bookmark size={14} />{savedIds.has(selected.id) ? 'Remove from reading list' : 'Save for later'}</button><button className="button secondary" onClick={() => copyBrief(selected)}><Copy size={14} />Copy content brief</button>{selected.discussionUrl !== selected.url && <a className="text-link" href={selected.discussionUrl} target="_blank" rel="noreferrer">Read the discussion <ArrowUpRight size={13} /></a>}</div>
+        <p className="detail-disclaimer">Briefs are templates for original work, not AI-generated analysis. No source transcripts or full articles are reproduced.</p>
+      </aside>
+    </div>}
+    {toast && <div className="toast" role="status"><Check size={15} />{toast}<button className="icon-button" onClick={() => setToast('')} aria-label="Dismiss notification"><X size={13} /></button></div>}
+  </div>;
+}
+
+function NavButton({ active, onClick, icon, label, count, badge }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string; count?: number; badge?: string }) {
+  return <button className={`nav-item ${active ? 'active' : ''}`} onClick={onClick} aria-current={active ? 'page' : undefined}>{icon}<span>{label}</span>{count !== undefined && <small>{count}</small>}{badge && <small className={badge === 'NEW' ? 'new-badge' : ''}>{badge}</small>}</button>;
+}
+function Stat({ label, value, note, icon }: { label: string; value: string | number; note: string; icon: React.ReactNode }) {
+  return <div className="stat"><div><span>{label}</span>{icon}</div><strong>{value}</strong><small>{note}</small></div>;
+}
+
+const adLibraries = [
+  { name: 'Meta Ad Library', platform: 'FACEBOOK & INSTAGRAM', letter: '∞', color: 'blue', url: 'https://www.facebook.com/ads/library/', description: 'Explore active creative, copy and formats. Search SRE vendors, observability products and cloud platforms.', tags: ['Creative', 'Copy', 'Advertisers'], limitation: 'Commercial conversion rates and ROAS are not public.' },
+  { name: 'Google Ads Transparency', platform: 'SEARCH, DISPLAY & YOUTUBE', letter: 'G', color: 'yellow', url: 'https://adstransparency.google.com/', description: 'Research ads by advertiser or website, with available date, region and format filters.', tags: ['Video', 'Display', 'Search'], limitation: 'A transparency record is not evidence that an ad performs well.' },
+  { name: 'TikTok Creative Center', platform: 'TIKTOK TOP ADS', letter: '♪', color: 'pink', url: 'https://ads.tiktok.com/business/creativecenter/inspiration/topads/pc/en', description: 'Study featured ad creatives and the performance indicators available in Top Ads.', tags: ['Hooks', 'Video', 'Formats'], limitation: 'Featured samples and available indicators do not establish profitability.' },
+  { name: 'LinkedIn Ad Library', platform: 'B2B & PROFESSIONAL', letter: 'in', color: 'blue', url: 'https://www.linkedin.com/ad-library/', description: 'Find B2B messaging from cloud and developer-tool advertisers. Review positioning and offers.', tags: ['B2B', 'Positioning', 'Offers'], limitation: 'No global best-converting or highest-ROAS ranking is available here.' },
+];
+
+function AdLibraries() {
+  return <section className="ads-page"><div className="research-banner"><span className="research-badge"><Target size={14} />RESEARCH MODE</span><div><strong>Great creative ≠ proven performance.</strong><p>These are links to official libraries, not scraped feeds or connected APIs. No ads or performance numbers have been imported.</p></div></div><div className="library-grid">{adLibraries.map((library) => <a className="library-card" href={library.url} key={library.name} target="_blank" rel="noreferrer"><div className="library-top"><span className={`library-logo ${library.color}`}>{library.letter}</span><ArrowUpRight size={18} /></div><span className="eyebrow">{library.platform}</span><h2>{library.name}</h2><p>{library.description}</p><div className="library-tags">{library.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><div className="library-limitation"><CircleHelp size={13} /><span>{library.limitation}</span></div></a>)}</div><div className="research-checklist"><div><Sparkles size={20} /><h3>Look for patterns.<br />Not promises.</h3><p>A practical lens for researching SRE and cloud ads.</p></div><div>{['Who is the audience: on-call engineer, platform lead, or buyer?', 'What pain does the opening line make concrete?', 'Does the creative demonstrate the product or just promise an outcome?', 'What evidence supports the claim, and what is missing?', 'How could you test an original angle with your own campaign data?'].map((text, index) => <p key={text}><span>0{index + 1}</span>{text}</p>)}</div></div></section>;
+}
+
+function Sources({ report, demo }: { report: Report | null; demo: boolean }) {
+  return <section className="sources-page"><div className="section-heading"><h2>Connected to evidence.</h2><p>Credentials stay in the collector. Your browser only receives the generated report.</p></div><div className="source-setup-list">{(['youtube', 'x', 'hackernews'] as const).map((id) => {
+    const source = report?.sources.find((entry) => entry.id === id);
+    return <article className="setup-card" key={id}><SourceIcon source={id} /><div><h3>{sourceNames[id]}<span className={`source-state ${source?.status === 'ok' ? 'ok' : ''}`}>{demo ? 'Demo only' : source?.status === 'ok' ? 'Collected' : source?.status?.replace('_', ' ') || 'Not collected'}</span></h3><p>{source?.message || 'Run collection to check source status.'}</p><code>{id === 'youtube' ? 'Secret: YOUTUBE_API_KEY' : id === 'x' ? 'Secret: X_BEARER_TOKEN · API access may be billable' : 'Public Algolia API · no credential required'}</code><small>{source?.requests || 0} requests in this snapshot · up to {source?.windowDays || 7} days · bounded sample</small></div></article>;
+  })}</div><div className="setup-instructions"><Command size={20} /><div><h3>Run it locally. Schedule it on GitHub.</h3><p>Add credentials as repository Actions secrets, then run the Weekly signal workflow. For local collection, copy .env.example to .env and run:</p><pre>node --env-file=.env scripts/collect.mjs</pre><p>The browser cannot save credentials or run provider searches. Reload only fetches the latest JSON snapshot.</p></div></div><div className="section-heading"><h2>Beyond the connected sources</h2><p>Manual research links. No automated feeds or popularity metrics are claimed.</p></div><div className="research-links"><a href="https://www.linkedin.com/search/results/content/?keywords=site%20reliability%20engineering" target="_blank" rel="noreferrer"><span className="research-letter">in</span><div><strong>LinkedIn</strong><p>Professional SRE discussions. Search may require sign-in; API access is permission-dependent.</p></div><ExternalLink size={16} /></a><a href="https://www.instagram.com/" target="_blank" rel="noreferrer"><span className="research-letter instagram">◎</span><div><strong>Instagram</strong><p>Explore creators and hashtags manually. There is no connected global viral-content search here.</p></div><ExternalLink size={16} /></a><a href="https://ads.tiktok.com/business/creativecenter/" target="_blank" rel="noreferrer"><span className="research-letter tiktok">♪</span><div><strong>TikTok</strong><p>Use Creative Center for research. Research API eligibility is not assumed.</p></div><ExternalLink size={16} /></a></div><div className="methodology"><ShieldCheck size={20} /><div><h3>What “sample rank” actually means</h3><p>YouTube is ordered by views; X by likes + replies + reposts + quotes; Hacker News by points. Percentiles are calculated within each collected source sample, not across the whole platform. A rank of #1 does not prove a trend is viral.</p><p>Collection runs weekly. Growth and traffic velocity are not measured. Missing metrics stay unavailable instead of being invented. No LLM is required, and this version does not claim semantic AI analysis.</p></div></div></section>;
+}
+
+export default function Root() {
+  const [isApp, setIsApp] = useState(() => location.hash.startsWith('#/app'));
+  useEffect(() => {
+    const onHashChange = () => {
+      setIsApp(location.hash.startsWith('#/app'));
+      if (location.hash.startsWith('#/app') || location.hash === '' || location.hash === '#') window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+  return isApp ? <App /> : <Home />;
+}

@@ -1,0 +1,14 @@
+{
+  "topics": [
+    "site reliability",
+    "kubernetes",
+    "observability",
+    "incident management",
+    "platform engineering",
+    "cloud costs",
+    "opentelemetry"
+  ],
+  "days": 7,
+  "limitPerSource": 20,
+  "sources": ["youtube", "x", "hackernews"]
+}
