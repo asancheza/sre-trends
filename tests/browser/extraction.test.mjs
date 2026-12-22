@@ -18,7 +18,7 @@ test('Chromium extracts Reddit post metadata from rendered DOM without collectin
   } finally { await browser.close(); }
 });
 
-test('published results, safe HTML imports and Weekly share the correct data', {
+test('compact Discover, Overview and Weekly preserve shared results and safe imports', {
   skip: !process.env.UI_BASE_URL,
 }, async () => {
   const browser = await chromium.launch({ headless: true });
@@ -42,6 +42,15 @@ test('published results, safe HTML imports and Weekly share the correct data', {
     });
     await page.goto(`${process.env.UI_BASE_URL}/#/app`);
     await page.getByText('Fixture published video', { exact: true }).waitFor();
+    assert.equal(await page.locator('.topbar, .breadcrumbs, .page-heading, .overview, .insights-column, .manual-discovery').count(), 0);
+    assert.ok((await page.getByRole('group', { name: 'Filter by platform' }).boundingBox()).y < 80);
+    assert.equal(await page.getByRole('button', { name: 'Reload collected report' }).isVisible(), true);
+    assert.equal(await page.getByRole('button', { name: 'Export report', exact: true }).isVisible(), true);
+    await page.getByRole('button', { name: 'Overview', exact: true }).click();
+    assert.equal(await page.locator('.overview .stat').count(), 4);
+    assert.equal(await page.getByRole('region', { name: 'Snapshot metadata' }).isVisible(), true);
+    assert.equal(await page.getByRole('heading', { name: 'Collection status' }).isVisible(), true);
+    await page.getByRole('button', { name: /^Discover \d/ }).click();
     await page.getByRole('button', { name: /^Weekly digest/ }).click();
     assert.equal(await page.locator('.digest-document .digest-item').filter({ hasText: 'Fixture published video' }).count(), 1);
     await page.getByLabel('Import discovery results').setInputFiles({
@@ -53,14 +62,22 @@ test('published results, safe HTML imports and Weekly share the correct data', {
     assert.equal(importedImageRequests, 0);
     await page.getByRole('button', { name: /^Discover \d/ }).click();
     assert.equal(await page.getByText('Fixture imported post', { exact: true }).count(), 1);
+    await page.getByRole('button', { name: 'Overview', exact: true }).click();
     await page.getByLabel('Import discovery results').setInputFiles({
       name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{"mode":"invalid"}'),
     });
     await page.getByRole('alert').waitFor();
+    await page.getByRole('button', { name: /^Discover \d/ }).click();
     assert.equal(await page.getByText('Fixture imported post', { exact: true }).count(), 1);
+    await page.getByRole('button', { name: 'Overview', exact: true }).click();
     await page.getByRole('button', { name: 'Clear import' }).click();
+    await page.getByRole('button', { name: /^Discover \d/ }).click();
     await page.getByText('Fixture published video', { exact: true }).waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    assert.ok((await page.getByRole('group', { name: 'Filter by platform' }).boundingBox()).y < 80);
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    await page.getByRole('button', { name: 'Overview', exact: true }).click();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.getByRole('button', { name: 'Try demo' }).click();
     assert.equal(await page.locator('.manual-discovery').count(), 0);

@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       query:
-        description: YouTube / TikTok topics (comma-separated, up to eight)
+        description: YouTube / TikTok topics (comma-separated, up to twelve)
         required: true
-        default: site reliability engineering,kubernetes,observability,platform engineering,cloud engineering,ai engineering,llm engineering,cloud costs
+        default: site reliability engineering,kubernetes,observability,platform engineering,cloud engineering,ai engineering,llm engineering,cloud costs,software engineer career,staff engineer career,system design interview
       per_topic:
         description: Results sampled per topic (1–25, before deduplication and views filtering)
         default: '20'

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, ArrowDownUp, ArrowLeft, ArrowRight, ArrowUpRight,
-  AudioLines, Bookmark, Check, ChevronDown, ChevronRight, CircleHelp,
+  AudioLines, Bookmark, Check, ChevronDown, CircleHelp,
   Command, Compass, Copy, Download, ExternalLink, FileText, Github,
   Globe2, Layers3, Menu, MessageCircle, MoreHorizontal, Radio,
   RefreshCw, Search, Settings2, ShieldCheck, Sparkles, Target, X, Zap,
@@ -22,6 +22,8 @@ const topicNames: Record<string, string> = {
   'incident management': 'Incidents', 'platform engineering': 'Platform engineering',
   'cloud costs': 'Cloud costs', opentelemetry: 'OpenTelemetry',
   'cloud engineering': 'Cloud engineering', 'ai engineering': 'AI engineering', 'llm engineering': 'LLM engineering',
+  'software engineer career': 'Developer careers', 'staff engineer career': 'Staff engineering',
+  'system design interview': 'System design interviews',
 };
 const number = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 const displayCount = (value: number | null) => value === null ? '—' : number.format(value);
@@ -48,7 +50,7 @@ function App() {
   const [reload, setReload] = useState(0);
   const [view, setView] = useState<View>(() => {
     const route = location.hash.split('/')[2];
-    return route === 'weekly' || route === 'ads' || route === 'sources' || route === 'saved' ? route : 'discover';
+    return route === 'overview' || route === 'weekly' || route === 'ads' || route === 'sources' || route === 'saved' ? route : 'discover';
   });
   const [platform, setPlatform] = useState<Source | 'all'>('all');
   const [topic, setTopic] = useState('all');
@@ -221,7 +223,9 @@ function App() {
   }).filter((entry) => entry.enabled);
   const savedIds = new Set(saved.map((item) => item.id));
   const stale = report && Date.now() - Date.parse(report.generatedAt) > 8 * 86_400_000;
-  const pageTitle = { discover: 'Discover', saved: 'Reading list', weekly: 'Weekly digest', ads: 'Ad libraries', sources: 'Sources & setup' }[view];
+  const latestCollection = [report?.generatedAt, browserReport?.generatedAt]
+    .filter((date): date is string => !!date).toSorted((a, b) => Date.parse(b) - Date.parse(a))[0];
+  const pageTitle = { overview: 'Overview', discover: 'Discover', saved: 'Reading list', weekly: 'Weekly digest', ads: 'Ad libraries', sources: 'Sources & setup' }[view];
 
   return <div className="app-shell">
     {mobileNav && <button className="nav-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
@@ -236,6 +240,7 @@ function App() {
       </button>
       <div className="nav-caption">WORKSPACE</div>
       <nav aria-label="Main navigation">
+        <NavButton active={view === 'overview'} onClick={() => navigate('overview')} icon={<Activity size={17} />} label="Overview" />
         <NavButton active={view === 'discover'} onClick={() => navigate('discover')} icon={<Compass size={17} />} label="Discover" count={collected.length} />
         <NavButton active={view === 'saved'} onClick={() => navigate('saved')} icon={<Bookmark size={16} />} label="Reading list" count={saved.length} />
         <NavButton active={view === 'weekly'} onClick={() => navigate('weekly')} icon={<FileText size={16} />} label="Weekly digest" badge="W" />
@@ -264,40 +269,60 @@ function App() {
     </aside>
 
     <div className="main-shell">
-      <header className="topbar">
-        <div className="breadcrumbs"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileNav(true)}><Menu size={18} /></button><Layers3 size={15} /><span>Workspace</span><ChevronRight size={13} /><strong>{pageTitle}</strong></div>
+      {view !== 'discover' && <header className="topbar">
+        <div className="page-context"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileNav(true)}><Menu size={18} /></button><strong>{pageTitle}</strong></div>
         <div className="top-actions">
           <span className={`connection-label ${demo ? 'demo-label' : ''}`}><span className="status-dot green" />{demo ? 'Demo workspace' : loading ? 'Loading report' : 'Collected snapshot'}</span>
           <button className="icon-button" aria-label="Reload collected report" title="Reload the snapshot, not the source APIs" disabled={loading} onClick={() => setReload((value) => value + 1)}><RefreshCw size={15} className={loading ? 'spin' : ''} /></button>
           <span className="top-divider" />
           <button className={`mode-toggle ${demo ? 'active' : ''}`} onClick={() => { setDemo(!demo); setSelected(null); }}>{demo ? 'View live data' : 'Try demo'}<Sparkles size={13} /></button>
         </div>
-      </header>
+      </header>}
 
       <main>
         {demo && <div className="notice demo-notice"><Sparkles size={14} /><span><strong>Demo mode.</strong> Titles, creators and metrics are illustrative. No live popularity claims.</span><button onClick={() => setDemo(false)}>Exit demo <ArrowRight size={13} /></button></div>}
         {!demo && error && <div className="notice error-notice" role="alert"><CircleHelp size={16} /><span>{error}</span><button onClick={() => setReload((value) => value + 1)}>Retry</button></div>}
         {!demo && stale && <div className="notice error-notice"><Activity size={14} />This report is over eight days old. Check the weekly workflow for collection failures.</div>}
 
-        <section className="page-heading">
+        {view === 'discover' ? <h1 className="sr-only">Discover</h1> : <section className="page-heading">
           <div><div className="eyebrow"><span className="tiny-orbit" /> THE RELIABILITY RADAR</div><h1>{pageTitle}<span className="heading-dot">.</span></h1>
-            <p>{view === 'discover' ? 'Less noise. More of what matters in SRE, infrastructure & cloud.' : view === 'saved' ? 'Good ideas deserve a second read. Saved locally in this browser.' : view === 'weekly' ? 'A week of signals. One place to catch up.' : view === 'ads' ? 'Study the creative. Question the performance claims.' : 'Know where your signals come from. And what they can tell you.'}</p>
+            <p>{view === 'overview' ? 'Collection health, source coverage and the topics in your radar.' : view === 'saved' ? 'Good ideas deserve a second read. Saved locally in this browser.' : view === 'weekly' ? 'A week of signals. One place to catch up.' : view === 'ads' ? 'Study the creative. Question the performance claims.' : 'Know where your signals come from. And what they can tell you.'}</p>
           </div>
           <button className="button secondary export-button" disabled={!report} onClick={download}><Download size={14} />Export report</button>
-        </section>
+        </section>}
 
-        {view === 'discover' || view === 'saved' ? <>
+        {view === 'overview' ? <section aria-label="Collection overview">
           <div className="overview">
             <Stat label="Signals collected" value={collected.length} icon={<Radio size={15} />} note={demo ? 'Illustrative sample' : 'API and public-page results'} />
-            <Stat label="Topics in focus" value={topicCounts.filter((entry) => entry.count > 0).length} icon={<Layers3 size={15} />} note={`${report?.topics.length || 0} topics being tracked`} />
-            <Stat label="Sources with content" value={`${available} / 5`} icon={<Globe2 size={15} />} note={demo ? 'Illustrative sources' : 'See collection status below'} />
-            <Stat label="Latest collection" value={report ? displayDate(report.generatedAt) : '—'} icon={<RefreshCw size={15} />} note={demo ? 'Illustrative preview' : report ? `${age(report.generatedAt)} · snapshot, not live traffic` : 'Waiting for first report'} />
+            <Stat label="Topics in focus" value={topicCounts.filter((entry) => entry.count > 0).length} icon={<Layers3 size={15} />} note={`${topics.length} topics being tracked`} />
+            <Stat label="Sources with content" value={`${available} / 5`} icon={<Globe2 size={15} />} note={demo ? 'Illustrative sources' : 'API and public-page coverage'} />
+            <Stat label="Latest collection" value={latestCollection ? displayDate(latestCollection) : '—'} icon={<RefreshCw size={15} />} note={demo ? 'Illustrative preview' : latestCollection ? `${age(latestCollection)} · snapshot, not live traffic` : 'Waiting for first report'} />
           </div>
-          <div className="content-grid">
+          <div className="overview-panels">
+            <section className="pulse-panel"><div className="panel-title"><span><Activity size={15} />Topic pulse</span><MoreHorizontal size={17} /></div><p>What’s showing up in this collection.</p><div className="pulse-list">{topicCounts.slice(0, 5).map((entry, index) => <button key={entry.name} onClick={() => { navigate('discover'); setTopic(entry.name); }}><span className="pulse-position">0{index + 1}</span><div><span>{topicNames[entry.name] || entry.name}</span><div className="pulse-track"><span style={{ width: `${entry.count / Math.max(1, topicCounts[0]?.count || 0) * 100}%` }} /></div></div><strong>{entry.count}</strong></button>)}</div><span className="panel-footnote">Counts within this sample, not growth.</span></section>
+            <section className="coverage-panel"><div className="panel-title"><span><Globe2 size={14} />API connections</span><span className="coverage-count">{connected}/3</span></div>{report?.sources.map((source) => <div className="coverage-row" key={source.id}><SourceIcon source={source.id} small /><span>{source.label}</span><span className={`source-state ${source.status === 'ok' ? 'ok' : ''}`}>{source.status === 'ok' ? demo ? 'Demo' : 'Collected' : source.status === 'error' ? 'Error' : source.status === 'disabled' ? 'Disabled' : 'Setup needed'}</span></div>)}<button onClick={() => navigate('sources')}>Manage connections <ArrowUpRight size={12} /></button></section>
+            <section className="weekly-panel"><div className="weekly-orbit"><Radio size={22} /><span /><span /></div><span className="eyebrow">YOUR WEEK, DISTILLED</span><h3>Stay curious.<br />Skip the scrolling.</h3><p>A fresh collection every Monday.<br />Powered by GitHub Actions.</p><button className="button" onClick={() => navigate('weekly')}>Open weekly digest <ArrowRight size={14} /></button><span className="schedule-label"><span className="status-dot green" /> Scheduled · Mon 08:17 UTC</span></section>
+          </div>
+          <section className="collection-summary" aria-label="Snapshot metadata">
+            <h2>Snapshot metadata</h2>
+            <p>API snapshot: {report ? <time dateTime={report.generatedAt}>{new Date(report.generatedAt).toLocaleString('en')}</time> : 'Not available'} · {demo ? 'Illustrative demo' : report?.status || 'No API report'}</p>
+            <p>Public-page snapshot: {browserReport ? <time dateTime={browserReport.generatedAt}>{new Date(browserReport.generatedAt).toLocaleString('en')}</time> : demo ? 'Hidden in demo mode' : 'Not available'}</p>
+            <a className="text-link" href="https://github.com/asancheza/sre-trends/actions" target="_blank" rel="noreferrer">View workflow runs <ArrowUpRight size={12} /></a>
+          </section>
+          {!demo && <ManualDiscovery report={manualReport || publishedManual} onChange={setManualReport} published={!manualReport && !!publishedManual} publishedError={manualError} showItems={false} />}
+        </section> : view === 'discover' || view === 'saved' ? <>
+          <div className="content-grid feed-only">
             <section className="feed-column" aria-label="Content feed">
+              <div className="feed-header">
+              {view === 'discover' && <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileNav(true)}><Menu size={18} /></button>}
               <div className="feed-tabs" role="group" aria-label="Filter by platform">
                 <button className={platform === 'all' ? 'selected' : ''} onClick={() => setPlatform('all')}><Layers3 size={14} />All signals <span>{(view === 'saved' ? saved : collected).length}</span></button>
                 {sourceIds.map((source) => <button key={source} className={platform === source ? 'selected' : ''} onClick={() => setPlatform(source)}><SourceIcon source={source} small />{sourceNames[source]}</button>)}
+              </div>
+              {view === 'discover' && <div className="snapshot-actions">
+                <button className="icon-button" aria-label="Reload collected report" title="Reload the snapshot, not the source APIs" disabled={loading} onClick={() => setReload((value) => value + 1)}><RefreshCw size={15} className={loading ? 'spin' : ''} /></button>
+                <button className="icon-button" aria-label="Export report" title="Export report" disabled={!report} onClick={download}><Download size={15} /></button>
+              </div>}
               </div>
               <div className="feed-toolbar">
                 <div className="search-field"><Search size={15} /><input ref={searchRef} aria-label="Search signals" placeholder="Search signals, creators, topics..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>⌘ K</kbd></div>
@@ -306,7 +331,7 @@ function App() {
               <div className="topic-filters" aria-label="Filter by topic"><button className={topic === 'all' ? 'selected' : ''} onClick={() => setTopic('all')}>All topics</button>{topics.map((name) => <button className={topic === name ? 'selected' : ''} key={name} onClick={() => setTopic(name)}>{topicNames[name] || name}</button>)}</div>
               <div className="feed-section-label"><span><span className="status-dot purple" />{view === 'saved' ? 'YOUR READING LIST' : 'ON YOUR RADAR'}<small>{filtered.length} signals</small></span><span title={report?.ranking}><ShieldCheck size={12} /> Source-backed metrics</span></div>
               <div className="signal-list">
-                {loading && !demo && !report && !collected.length ? <div className="empty-state"><RefreshCw className="spin" size={22} /><h3>Finding your signal...</h3><p>Loading the latest collected snapshot.</p></div> : !report && !demo && !collected.length ? <div className="empty-state"><Radio size={26} /><h3>No collected report yet</h3><p>Run the collector to see real data, or explicitly explore the demo.</p><button className="button primary" onClick={() => setDemo(true)}>Explore demo <ArrowRight size={14} /></button></div> : filtered.length === 0 ? <div className="empty-state"><Search size={25} /><h3>{view === 'saved' ? 'Your reading list starts here' : 'A quiet corner of the radar'}</h3><p>{view === 'saved' ? 'Bookmark a signal to keep it here for later.' : 'No eligible results match these filters. Videos need more than 1,000 views; check collection status below for source failures.'}</p><button className="button secondary" onClick={() => { setQuery(''); setTopic('all'); setPlatform('all'); if (view === 'saved') navigate('discover'); }}>{view === 'saved' ? 'Discover signals' : 'Clear filters'}</button></div> : filtered.map((item, index) => <article className="signal-row" key={item.id}>
+                {loading && !demo && !report && !collected.length ? <div className="empty-state"><RefreshCw className="spin" size={22} /><h3>Finding your signal...</h3><p>Loading the latest collected snapshot.</p></div> : !report && !demo && !collected.length ? <div className="empty-state"><Radio size={26} /><h3>No collected report yet</h3><p>Run the collector to see real data, or explicitly explore the demo.</p><button className="button primary" onClick={() => setDemo(true)}>Explore demo <ArrowRight size={14} /></button></div> : filtered.length === 0 ? <div className="empty-state"><Search size={25} /><h3>{view === 'saved' ? 'Your reading list starts here' : 'A quiet corner of the radar'}</h3><p>{view === 'saved' ? 'Bookmark a signal to keep it here for later.' : 'No eligible results match these filters. Videos need more than 1,000 views; check Overview for collection status and source failures.'}</p><button className="button secondary" onClick={() => { setQuery(''); setTopic('all'); setPlatform('all'); if (view === 'saved') navigate('discover'); }}>{view === 'saved' ? 'Discover signals' : 'Clear filters'}</button></div> : filtered.map((item, index) => <article className="signal-row" key={item.id}>
                   <div className="signal-rank">{String(index + 1).padStart(2, '0')}</div>
                   <div className="signal-main">
                     <div className="signal-meta"><SourceIcon source={item.source} small /><span>{sourceNames[item.source]}</span><span className="meta-dot">·</span><span className="signal-author">{item.author}</span><span className="meta-dot">·</span><time dateTime={item.publishedAt || undefined}>{age(item.publishedAt, item.publishedLabel)}</time>{item.id.startsWith('demo:') && <span className="mini-demo">DEMO</span>}</div>
@@ -317,13 +342,8 @@ function App() {
                 </article>)}
               </div>
               <div className="feed-bottom"><ShieldCheck size={13} /><span>Popular in the collected sample. Not a guarantee of virality.</span><button onClick={() => navigate('sources')}>How it works <ArrowUpRight size={11} /></button></div>
-              {view === 'discover' && !demo && <ManualDiscovery report={manualReport || publishedManual} onChange={setManualReport} published={!manualReport && !!publishedManual} publishedError={manualError} showItems={false} />}
+              {view === 'discover' && <button className="text-link collection-overview-link" onClick={() => navigate('overview')}>Collection status & imports in Overview <ArrowUpRight size={12} /></button>}
             </section>
-            <aside className="insights-column">
-              <section className="pulse-panel"><div className="panel-title"><span><Activity size={15} />Topic pulse</span><MoreHorizontal size={17} /></div><p>What’s showing up in this collection.</p><div className="pulse-list">{topicCounts.slice(0, 5).map((entry, index) => <button key={entry.name} onClick={() => setTopic(entry.name)}><span className="pulse-position">0{index + 1}</span><div><span>{topicNames[entry.name] || entry.name}</span><div className="pulse-track"><span style={{ width: `${entry.count / Math.max(1, topicCounts[0]?.count || 0) * 100}%` }} /></div></div><strong>{entry.count}</strong></button>)}</div><span className="panel-footnote">Counts within this sample, not growth.</span></section>
-              <section className="weekly-panel"><div className="weekly-orbit"><Radio size={22} /><span /><span /></div><span className="eyebrow">YOUR WEEK, DISTILLED</span><h3>Stay curious.<br />Skip the scrolling.</h3><p>A fresh collection every Monday.<br />Powered by GitHub Actions.</p><button className="button" onClick={() => navigate('weekly')}>Open weekly digest <ArrowRight size={14} /></button><span className="schedule-label"><span className="status-dot green" /> Scheduled · Mon 08:17 UTC</span></section>
-              <section className="coverage-panel"><div className="panel-title"><span><Globe2 size={14} />Source coverage</span><span className="coverage-count">{connected}/3</span></div>{report?.sources.map((source) => <div className="coverage-row" key={source.id}><SourceIcon source={source.id} small /><span>{source.label}</span><span className={`source-state ${source.status === 'ok' ? 'ok' : ''}`}>{source.status === 'ok' ? demo ? 'Demo' : 'Collected' : source.status === 'error' ? 'Error' : source.status === 'disabled' ? 'Disabled' : 'Setup needed'}</span></div>)}<button onClick={() => navigate('sources')}>Manage connections <ArrowUpRight size={12} /></button></section>
-            </aside>
           </div>
         </> : view === 'weekly' ? <section className="digest-layout">
           <div className="digest-document">

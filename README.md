@@ -78,9 +78,10 @@ See the [Reddit Data API rules](https://support.reddithelp.com/hc/en-us/articles
 
 The **Manual browser discovery** Actions workflow downloads YouTube search HTML
 and uses ordinary headless Chromium for Reddit and TikTok. Run it manually with
-up to eight comma-separated topics, platforms, up to three Reddit communities
+up to twelve comma-separated topics, platforms, up to three Reddit communities
 and a requested window. The default topics include cloud, AI engineering and LLM
-engineering alongside SRE, Kubernetes, observability and platform engineering.
+engineering alongside SRE, Kubernetes, observability, platform engineering,
+developer careers, Staff engineering and system design interviews.
 Each topic samples up to 20 results (configurable to 25); matches are deduplicated
 with their matching topics preserved and up to 200 items retained per platform.
 YouTube and TikTok videos must have **more than 1,000 known views** (minimum 1,001).
@@ -95,7 +96,12 @@ After each manual run, **Deploy Pages** publishes the available results in
 the normal platform tabs in **Discover** and source sections in **Weekly digest**.
 API results are preferred per platform; public-page results fill platforms with
 no eligible API results. Collection methods and failures are shown in details
-and the **Collection status** panel, not as a separate video feed. The browser hides
+and the **Collection status** panel in **Overview** (also available in Weekly),
+not as a separate video feed. Discover starts at platform tabs, search and topic
+filters, with compact refresh/export controls. Overview contains collection
+metrics, topic pulse, API connections, snapshot dates, workflow links and import
+controls. Demo mode is available outside Discover's primary browsing flow.
+The browser hides
 published snapshots after 24 hours; run the workflow again to refresh them.
 
 Alternatively, download and unzip the workflow artifact, then import `latest.json`

@@ -123,6 +123,25 @@ test('multiple topic searches retain more than 20 eligible videos and preserve d
       new Set(['cloud engineering', 'ai engineering']));
   });
 
+test('career topics extend existing searches without losing overlapping topic matches', async () => {
+  const topics = ['site reliability engineering', 'kubernetes', 'observability', 'platform engineering',
+    'cloud engineering', 'ai engineering', 'llm engineering', 'cloud costs',
+    'software engineer career', 'staff engineer career', 'system design interview'];
+  const report = await browserDiscover({
+    query: topics.join(','), sources: ['youtube'], communities: ['sre'],
+    days: 30, limit: 200, perTopic: 20, minViews: 1001,
+  }, {
+    fetchImpl: async () => new Response(html({ results: [video()] }), {
+      headers: { 'Content-Type': 'text/html' },
+    }),
+    launch: async () => { throw new Error('Chromium should not be needed'); },
+  });
+  assert.equal(report.sources[0].status, 'ok');
+  assert.equal(report.items.length, 1);
+  assert.deepEqual(new Set(report.items[0].topics), new Set(topics));
+  assert.equal(manualReportSchema.safeParse(report).success, true);
+});
+
   test('the normal feed falls back per source, excludes unknown or low views and keeps Reddit points independent', () => {
     const [boundary] = parseYouTubeHtml(html({ contents: [video('00000000000', '1,000 views')] }));
     const [eligible] = parseYouTubeHtml(html({ contents: [video('00000000001', '1,001 views')] }));
