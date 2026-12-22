@@ -61,7 +61,9 @@ X lookback is capped at seven days with a one-minute boundary allowance.
 ### Reddit research
 
 The dashboard, generated reports and MCP response include Reddit weekly-top research
-links (`researchLinks`), separate from connected sources and their rankings. Open
+links (`researchLinks`), separate from connected sources and their rankings. The
+Reddit block appears above the Discover feed and inside the Weekly digest document,
+including on mobile, as well as on Sources & setup. Open
 Reddit itself to view the current posts and counts. These links always cover Reddit's
 week view, independently of the collector's configured lookback.
 
