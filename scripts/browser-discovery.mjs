@@ -6,7 +6,7 @@ import { manualSourceSchema } from '../lib/manual-schema.mjs';
 
 try {
   const { values } = parseArgs({ options: {
-    query: { type: 'string', default: 'site reliability engineering,kubernetes,observability,platform engineering,cloud engineering,ai engineering,llm engineering,cloud costs,software engineer career,staff engineer career,system design interview,sre tools,devops tools,kubernetes troubleshooting,terraform tutorial,opentelemetry tutorial' },
+    query: { type: 'string', default: 'site reliability engineering,kubernetes,observability,platform engineering,cloud engineering,ai engineering,llm engineering,cloud costs,software engineer career,staff engineer career,system design interview,sre tools,devops tools,kubernetes troubleshooting,terraform tutorial,opentelemetry tutorial,cncf,kubecon' },
     sources: { type: 'string', default: 'youtube,reddit,tiktok' },
     communities: { type: 'string', default: 'sre,devops,kubernetes' },
     days: { type: 'string', default: '7' },
@@ -17,8 +17,8 @@ try {
   const options = z.object({
     query: z.string().trim().min(2).max(600).refine((value) => {
       const topics = value.split(',').map((topic) => topic.trim());
-      return topics.length <= 16 && topics.every((topic) => topic.length >= 2 && topic.length <= 64);
-    }, 'Use one to sixteen comma-separated topics, each 2–64 characters'),
+      return topics.length <= 24 && topics.every((topic) => topic.length >= 2 && topic.length <= 64);
+    }, 'Use one to twenty-four comma-separated topics, each 2–64 characters'),
     sources: z.array(manualSourceSchema).min(1).max(3)
       .refine((sources) => new Set(sources).size === sources.length, 'Sources must be unique'),
     communities: z.array(z.string().regex(/^[a-zA-Z0-9_]{2,30}$/)).min(1).max(3),

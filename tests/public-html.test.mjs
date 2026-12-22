@@ -127,7 +127,8 @@ test('career and tooling topics extend existing searches without losing overlapp
   const topics = ['site reliability engineering', 'kubernetes', 'observability', 'platform engineering',
     'cloud engineering', 'ai engineering', 'llm engineering', 'cloud costs',
     'software engineer career', 'staff engineer career', 'system design interview',
-    'sre tools', 'devops tools', 'kubernetes troubleshooting', 'terraform tutorial', 'opentelemetry tutorial'];
+    'sre tools', 'devops tools', 'kubernetes troubleshooting', 'terraform tutorial', 'opentelemetry tutorial',
+    'cncf', 'kubecon'];
   const report = await browserDiscover({
     query: topics.join(','), sources: ['youtube'], communities: ['sre'],
     days: 30, limit: 200, perTopic: 20, minViews: 1001,

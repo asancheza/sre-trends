@@ -28,6 +28,7 @@ const topicNames: Record<string, string> = {
   'sre tools': 'SRE tools', 'devops tools': 'DevOps tools',
   'kubernetes troubleshooting': 'Kubernetes troubleshooting',
   'terraform tutorial': 'Terraform tutorials', 'opentelemetry tutorial': 'OpenTelemetry tutorials',
+  cncf: 'CNCF', kubecon: 'KubeCon',
 };
 const number = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 const displayCount = (value: number | null) => value === null ? '—' : number.format(value);
@@ -163,7 +164,10 @@ function App() {
     return () => clearTimeout(timeout);
   }, [toast]);
 
-  function navigate(next: View) { setView(next); setMobileNav(false); setQuery(''); setTopic('all'); setPlatform('all'); }
+  function navigate(next: View) {
+    setView(next); setMobileNav(false); setQuery(''); setTopic('all'); setPlatform('all');
+    window.scrollTo(0, 0);
+  }
   function focusSearch() {
     if (view !== 'discover' && view !== 'saved') navigate('discover');
     requestAnimationFrame(() => searchRef.current?.focus());

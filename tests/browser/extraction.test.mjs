@@ -32,7 +32,7 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
         id: 'youtube:abcdefghijk', source: 'youtube', title: 'Fixture published video',
         author: 'Fixture channel', url: 'https://www.youtube.com/watch?v=abcdefghijk',
         publishedAt: null, publishedLabel: '2 days ago',
-        topics: ['site reliability engineering', 'devops tools'],
+        topics: ['site reliability engineering', 'devops tools', 'cncf', 'kubecon'],
         metrics: { views: 12345, likes: null, comments: null, shares: null, points: null },
       }],
     } }));
@@ -50,6 +50,9 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
     await page.getByRole('button', { name: 'Site Reliability Engineering', exact: true }).click();
     assert.equal(await page.locator('.signal-row').count(), 1);
     assert.equal(await page.getByRole('button', { name: 'DevOps tools', exact: true }).count(), 1);
+    await page.getByRole('button', { name: 'CNCF', exact: true }).click();
+    assert.equal(await page.locator('.signal-row').count(), 1);
+    assert.equal(await page.getByRole('button', { name: 'KubeCon', exact: true }).count(), 1);
     await page.getByRole('button', { name: 'Overview', exact: true }).click();
     assert.equal(await page.locator('.overview .stat').count(), 4);
     assert.equal(await page.getByRole('region', { name: 'Snapshot metadata' }).isVisible(), true);
