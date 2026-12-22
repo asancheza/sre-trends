@@ -24,6 +24,11 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
+    await page.route('**/data/latest.json', async (route) => {
+      const response = await route.fetch();
+      const report = await response.json();
+      await route.fulfill({ json: { ...report, topics: [...report.topics, 'Empty fixture topic'] } });
+    });
     await page.route('**/data/manual-latest.json', async (route) => route.fulfill({ json: {
       version: 1, mode: 'manual-discovery', generatedAt: new Date().toISOString(),
       query: 'Fixture query', windowDays: 7,
@@ -47,12 +52,19 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
     assert.ok((await page.getByRole('group', { name: 'Filter by platform' }).boundingBox()).y < 80);
     assert.equal(await page.getByRole('button', { name: 'Reload collected report' }).isVisible(), true);
     assert.equal(await page.getByRole('button', { name: 'Export report', exact: true }).isVisible(), true);
+    assert.equal(await page.getByRole('button', { name: 'Empty fixture topic', exact: true }).count(), 0);
+    await page.locator('.feed-tabs button').filter({ hasText: 'YouTube' }).click();
+    assert.equal(await page.locator('.topic-filters button').count(), 5);
     await page.getByRole('button', { name: 'Site Reliability Engineering', exact: true }).click();
     assert.equal(await page.locator('.signal-row').count(), 1);
     assert.equal(await page.getByRole('button', { name: 'DevOps tools', exact: true }).count(), 1);
     await page.getByRole('button', { name: 'CNCF', exact: true }).click();
     assert.equal(await page.locator('.signal-row').count(), 1);
     assert.equal(await page.getByRole('button', { name: 'KubeCon', exact: true }).count(), 1);
+    await page.locator('.feed-tabs button').filter({ hasText: 'Hacker News' }).click();
+    assert.equal(await page.locator('.topic-filters .selected').innerText(), 'All topics');
+    assert.equal(await page.getByRole('button', { name: 'CNCF', exact: true }).count(), 0);
+    assert.ok(await page.locator('.signal-row').count() > 0);
     await page.getByRole('button', { name: 'Overview', exact: true }).click();
     assert.equal(await page.locator('.overview .stat').count(), 4);
     assert.equal(await page.getByRole('region', { name: 'Snapshot metadata' }).isVisible(), true);

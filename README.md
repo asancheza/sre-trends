@@ -101,7 +101,11 @@ API results are preferred per platform; public-page results fill platforms with
 no eligible API results. Collection methods and failures are shown in details
 and the **Collection status** panel in **Overview** (also available in Weekly),
 not as a separate video feed. Discover starts at platform tabs, search and topic
-filters, with compact refresh/export controls. Overview contains collection
+filters, with compact refresh/export controls.
+Topic filters only include topics present in the selected platform's actual
+results (or the reading list), not empty configured searches. Switching platforms
+clears a topic selection if it has no results on the new platform.
+Overview contains collection
 metrics, topic pulse, API connections, snapshot dates, workflow links and import
 controls. Demo mode is available outside Discover's primary browsing flow.
 The browser hides

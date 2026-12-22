@@ -205,15 +205,19 @@ function App() {
   const browserReport = demo ? null : manualReport || publishedManual;
   const collected = useMemo(() => mergeCollectedItems(report, browserReport), [report, browserReport]);
   const topics = useMemo(() => [...new Set([...(report?.topics || []), ...collected.flatMap((item) => item.topics)])], [report, collected]);
+  const facetItems = useMemo(() => (view === 'saved' ? saved : collected)
+    .filter((item) => platform === 'all' || item.source === platform), [view, saved, collected, platform]);
+  const filterTopics = useMemo(() => [...new Set(facetItems.flatMap((item) => item.topics))], [facetItems]);
+  useEffect(() => {
+    if (topic !== 'all' && !filterTopics.includes(topic)) setTopic('all');
+  }, [topic, filterTopics]);
   const filtered = useMemo(() => {
-    const entries = view === 'saved' ? saved : collected;
-    return entries.filter((item) =>
-      (platform === 'all' || item.source === platform) &&
+    return facetItems.filter((item) =>
       (topic === 'all' || item.topics.includes(topic)) &&
       `${item.title} ${item.author} ${item.topics.join(' ')}`.toLowerCase().includes(query.toLowerCase()),
     ).toSorted((a, b) => sort === 'newest' ? (b.publishedAt || '').localeCompare(a.publishedAt || '')
       : b.score - a.score || a.rank - b.rank || (b.publishedAt || '').localeCompare(a.publishedAt || ''));
-  }, [collected, saved, platform, topic, query, sort, view]);
+  }, [facetItems, topic, query, sort]);
   const topicCounts = useMemo(() => topics.map((name) => ({
     name, count: collected.filter((item) => item.topics.includes(name)).length,
   })).toSorted((a, b) => b.count - a.count), [topics, collected]);
@@ -336,7 +340,7 @@ function App() {
                 <div className="search-field"><Search size={15} /><input ref={searchRef} aria-label="Search signals" placeholder="Search signals, creators, topics..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>⌘ K</kbd></div>
                 <label className="sort-control"><ArrowDownUp size={13} /><select aria-label="Sort signals" value={sort} onChange={(event) => setSort(event.target.value)}><option value="score">Sample rank</option><option value="newest">Newest first</option></select></label>
               </div>
-              <div className="topic-filters" aria-label="Filter by topic"><button className={topic === 'all' ? 'selected' : ''} onClick={() => setTopic('all')}>All topics</button>{topics.map((name) => <button className={topic === name ? 'selected' : ''} key={name} onClick={() => setTopic(name)}>{topicNames[name] || name}</button>)}</div>
+              <div className="topic-filters" aria-label="Filter by topic"><button className={topic === 'all' ? 'selected' : ''} onClick={() => setTopic('all')}>All topics</button>{filterTopics.map((name) => <button className={topic === name ? 'selected' : ''} key={name} onClick={() => setTopic(name)}>{topicNames[name] || name}</button>)}</div>
               <div className="feed-section-label"><span><span className="status-dot purple" />{view === 'saved' ? 'YOUR READING LIST' : 'ON YOUR RADAR'}<small>{filtered.length} signals</small></span><span title={report?.ranking}><ShieldCheck size={12} /> Source-backed metrics</span></div>
               <div className="signal-list">
                 {loading && !demo && !report && !collected.length ? <div className="empty-state"><RefreshCw className="spin" size={22} /><h3>Finding your signal...</h3><p>Loading the latest collected snapshot.</p></div> : !report && !demo && !collected.length ? <div className="empty-state"><Radio size={26} /><h3>No collected report yet</h3><p>Run the collector to see real data, or explicitly explore the demo.</p><button className="button primary" onClick={() => setDemo(true)}>Explore demo <ArrowRight size={14} /></button></div> : filtered.length === 0 ? <div className="empty-state"><Search size={25} /><h3>{view === 'saved' ? 'Your reading list starts here' : 'A quiet corner of the radar'}</h3><p>{view === 'saved' ? 'Bookmark a signal to keep it here for later.' : 'No eligible results match these filters. Videos need more than 1,000 views; check Overview for collection status and source failures.'}</p><button className="button secondary" onClick={() => { setQuery(''); setTopic('all'); setPlatform('all'); if (view === 'saved') navigate('discover'); }}>{view === 'saved' ? 'Discover signals' : 'Clear filters'}</button></div> : filtered.map((item, index) => <article className="signal-row" key={item.id}>
