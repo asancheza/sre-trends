@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assignedJson, parseYouTubeHtml, redditPostFromAttributes, rankManualItems } from '../lib/public-html.mjs';
-import { parseTikTokEmbed, parseRedditIndex, parseDevto } from '../lib/feeds.mjs';
+import { parseTikTokEmbed, parseRedditIndex, parseDevto, parseGithubTrending } from '../lib/feeds.mjs';
 import { manualReportSchema, manualItemSchema } from '../lib/manual-schema.mjs';
 import { browserDiscover, fetchPublicHtml } from '../lib/browser-discovery.mjs';
 import { mergeCollectedItems } from '../lib/merge-discovery.mjs';
@@ -157,6 +157,26 @@ test('dev.to articles keep public reactions and rank by engagement', () => {
     sources: [{ id: 'devto', method: 'api', status: 'ok', message: '', count: 2 }],
   });
   assert.equal(collected.length, 2);
+});
+
+test('GitHub Trending keeps only infrastructure repositories and ranks by new stars', () => {
+  const row = (repo, description, stars) => `<article class="Box-row">
+    <h2 class="h3"><a href="/login?return_to=%2F${repo}">Star</a><a href="/${repo}">${repo}</a></h2>
+    <p class="col-9 color-fg-muted my-1">${description}</p>
+    <span>${stars} stars this week</span></article>`;
+  const repos = parseGithubTrending([
+    row('acme/operator', 'A Kubernetes operator &amp; CLI', '42'),
+    row('acme/scanner', 'Find vulnerabilities in containers', '1,204'),
+    row('acme/game', 'A Minecraft launcher', '9,000'),
+    row('acme/tiny', 'Terraform module', '2'),
+  ].join(''));
+  assert.deepEqual(rankManualItems(repos, 5).map((repo) => [repo.id, repo.metrics.points, repo.topics[0]]), [
+    ['github:acme/scanner', 1204, 'cybersecurity'],
+    ['github:acme/operator', 42, 'kubernetes'],
+  ]);
+  assert.equal(repos[0].title, 'acme/operator: A Kubernetes operator & CLI');
+  assert.equal(manualItemSchema.safeParse(repos[0]).success, true);
+  assert.throws(() => parseGithubTrending('<html></html>'), /markup/);
 });
 
 test('YouTube parses inert embedded JSON, deduplicates and preserves unavailable values', () => {

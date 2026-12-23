@@ -8,7 +8,7 @@ import { youtubeChannelUrlSchema } from '../lib/creator-schema.mjs';
 try {
   const { values } = parseArgs({ options: {
     query: { type: 'string', default: 'site reliability engineering,kubernetes,observability,platform engineering,cloud engineering,ai engineering,llm engineering,cloud costs,software engineer career,staff engineer career,system design interview,sre tools,devops tools,kubernetes troubleshooting,terraform tutorial,opentelemetry tutorial,cncf,kubecon,devsecops' },
-    sources: { type: 'string', default: 'youtube,reddit,tiktok,substack,medium,instagram,threads,techcrunch,devto' },
+    sources: { type: 'string', default: 'youtube,reddit,tiktok,substack,medium,instagram,threads,techcrunch,devto,github' },
     communities: { type: 'string', default: 'sre,devops,kubernetes' },
     days: { type: 'string', default: '7' },
     limit: { type: 'string', default: '200' },
