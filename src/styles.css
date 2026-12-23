@@ -13,7 +13,9 @@
 .creator-card:hover{border-color:#403853}
 .creator-heading{display:flex;align-items:center;gap:12px}
 .creator-heading>div{min-width:0}
-.creator-avatar{width:40px;height:40px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;background:#2c273b;color:#c3b0ef;font-size:16px;font-weight:600}
+.creator-avatar{width:40px;height:40px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;object-fit:cover;background:#2c273b;color:#c3b0ef;font-size:16px;font-weight:600}
+.creators-toolbar .mobile-menu{margin-left:0}
+.ads-note{font-size:11px;color:#82798f;line-height:1.8;margin:0 0 14px}
 .creator-heading h2{font-size:14px;margin:0 0 3px}
 .creator-heading h2 a{display:inline-flex;align-items:center;gap:6px;overflow-wrap:anywhere}
 .creator-heading p{font-size:11px;color:#92939e;margin:0}

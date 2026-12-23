@@ -63,6 +63,7 @@ test('creator collection preserves Popular order, excludes ambiguous counts and 
       return {
         id: url.includes(ids[0]) ? ids[0] : ids[1], name: 'Fixture creator', popular: true,
         subscriberLabel: url.includes(ids[0]) ? '2.67K subscribers' : '1K subscribers',
+        avatarUrl: 'https://yt3.googleusercontent.com/fixture=s900',
         videos: [
           { ...videos[0], title: 'Credential-bearing URL', url: 'https://user:password@www.youtube.com/watch?v=abcdefghijk' },
           videos[0], ...videos, { ...videos[0], url: 'https://evil.example/watch?v=abcdefghijk' },
@@ -79,6 +80,7 @@ test('creator collection preserves Popular order, excludes ambiguous counts and 
     ['Fixture video 0', 'Fixture video 2', 'Fixture video 3', 'Fixture video 4', 'Fixture video 5']);
   assert.deepEqual(result.creators[0].sourceVideoIds, [items[0].id]);
   assert.equal(result.creators[0].subscriberLabel, '2.67K subscribers');
+  assert.equal(result.creators[0].avatarUrl, 'https://yt3.googleusercontent.com/fixture=s900');
   assert.ok(result.creators[0].topVideos.every((item) => item.viewsLowerBound > 1000));
 });
 

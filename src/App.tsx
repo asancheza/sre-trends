@@ -243,6 +243,7 @@ function App() {
   const latestCollection = [report?.generatedAt, browserReport?.generatedAt]
     .filter((date): date is string => !!date).toSorted((a, b) => Date.parse(b) - Date.parse(a))[0];
   const pageTitle = { overview: 'Overview', discover: 'Discover', creators: 'Creators', saved: 'Reading list', weekly: 'Weekly digest', ads: 'Ad libraries', sources: 'Sources & setup' }[view];
+  const compact = view !== 'overview' && view !== 'sources';
 
   return <div className="app-shell">
     {mobileNav && <button className="nav-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
@@ -287,7 +288,7 @@ function App() {
     </aside>
 
     <div className="main-shell">
-      {view !== 'discover' && <header className="topbar">
+      {!compact && <header className="topbar">
         <div className="page-context"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileNav(true)}><Menu size={18} /></button><strong>{pageTitle}</strong></div>
         <div className="top-actions">
           <span className={`connection-label ${demo ? 'demo-label' : ''}`}><span className="status-dot green" />{demo ? 'Demo workspace' : loading ? 'Loading report' : 'Collected snapshot'}</span>
@@ -302,9 +303,11 @@ function App() {
         {!demo && error && <div className="notice error-notice" role="alert"><CircleHelp size={16} /><span>{error}</span><button onClick={() => setReload((value) => value + 1)}>Retry</button></div>}
         {!demo && stale && <div className="notice error-notice"><Activity size={14} />This report is over eight days old. Check the weekly workflow for collection failures.</div>}
 
-        {view === 'discover' ? <h1 className="sr-only">Discover</h1> : <section className="page-heading">
+        {compact && <h1 className="sr-only">{pageTitle}</h1>}
+        {(view === 'weekly' || view === 'ads') && <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileNav(true)}><Menu size={18} /></button>}
+        {!compact && <section className="page-heading">
           <div><div className="eyebrow"><span className="tiny-orbit" /> THE RELIABILITY RADAR</div><h1>{pageTitle}<span className="heading-dot">.</span></h1>
-            <p>{view === 'overview' ? 'Collection health, source coverage and the topics in your radar.' : view === 'creators' ? 'Meet the channels behind your signals. Explore their most-viewed videos.' : view === 'saved' ? 'Good ideas deserve a second read. Saved locally in this browser.' : view === 'weekly' ? 'A week of signals. One place to catch up.' : view === 'ads' ? 'Study the creative. Question the performance claims.' : 'Know where your signals come from. And what they can tell you.'}</p>
+            <p>{view === 'overview' ? 'Collection health, source coverage and the topics in your radar.' : 'Know where your signals come from. And what they can tell you.'}</p>
           </div>
           <button className="button secondary export-button" disabled={!report} onClick={download}><Download size={14} />Export report</button>
         </section>}
@@ -328,20 +331,20 @@ function App() {
             <a className="text-link" href="https://github.com/asancheza/sre-trends/actions" target="_blank" rel="noreferrer">View workflow runs <ArrowUpRight size={12} /></a>
           </section>
           {!demo && <ManualDiscovery report={manualReport || publishedManual} onChange={setManualReport} published={!manualReport && !!publishedManual} publishedError={manualError} showItems={false} />}
-        </section> : view === 'creators' ? <Creators creators={creators} collection={browserReport?.creatorCollection} demo={demo} topicName={(name) => topicNames[name] || name} onOverview={() => navigate('overview')} />
+        </section> : view === 'creators' ? <Creators creators={creators} collection={browserReport?.creatorCollection} demo={demo} topicName={(name) => topicNames[name] || name} onOverview={() => navigate('overview')} onMenu={() => setMobileNav(true)} />
           : view === 'discover' || view === 'saved' ? <>
           <div className="content-grid feed-only">
             <section className="feed-column" aria-label="Content feed">
               <div className="feed-header">
-              {view === 'discover' && <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileNav(true)}><Menu size={18} /></button>}
+              <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileNav(true)}><Menu size={18} /></button>
               <div className="feed-tabs" role="group" aria-label="Filter by platform">
                 <button className={platform === 'all' ? 'selected' : ''} onClick={() => setPlatform('all')}><Layers3 size={14} />All signals <span>{(view === 'saved' ? saved : collected).length}</span></button>
                 {sourceIds.map((source) => <button key={source} className={platform === source ? 'selected' : ''} onClick={() => setPlatform(source)}><SourceIcon source={source} small />{sourceNames[source]}</button>)}
               </div>
-              {view === 'discover' && <div className="snapshot-actions">
+              <div className="snapshot-actions">
                 <button className="icon-button" aria-label="Reload collected report" title="Reload the snapshot, not the source APIs" disabled={loading} onClick={() => setReload((value) => value + 1)}><RefreshCw size={15} className={loading ? 'spin' : ''} /></button>
                 <button className="icon-button" aria-label="Export report" title="Export report" disabled={!report} onClick={download}><Download size={15} /></button>
-              </div>}
+              </div>
               </div>
               <div className="feed-toolbar">
                 <div className="search-field"><Search size={15} /><input ref={searchRef} aria-label="Search signals" placeholder="Search signals, creators, topics..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>⌘ K</kbd></div>
@@ -367,7 +370,6 @@ function App() {
         </> : view === 'weekly' ? <section className="digest-layout">
           <div className="digest-document">
             <div className="document-kicker"><FileText size={16} /> THE WEEKLY SIGNAL <span>{report ? displayDate(report.generatedAt) : 'Not collected'}</span></div>
-            <h2>A little perspective<br />on a noisy industry.</h2>
             <p className="document-intro">Top items by public metrics in our bounded sample; Substack and Medium are listed newest first. Linked to the original source.</p>
             <div className="digest-meta"><span><Radio size={14} />{collected.length} signals</span><span><Globe2 size={14} />{available} sources</span><span><ShieldCheck size={14} />{demo ? 'Demo data' : report?.status || 'No report'}</span></div>
             <RedditResearch links={report?.researchLinks} />
@@ -421,7 +423,7 @@ const adLibraries = [
 ];
 
 function AdLibraries() {
-  return <section className="ads-page"><div className="research-banner"><span className="research-badge"><Target size={14} />RESEARCH MODE</span><div><strong>Great creative ≠ proven performance.</strong><p>These are links to official libraries, not scraped feeds or connected APIs. No ads or performance numbers have been imported.</p></div></div><div className="library-grid">{adLibraries.map((library) => <a className="library-card" href={library.url} key={library.name} target="_blank" rel="noreferrer"><div className="library-top"><span className={`library-logo ${library.color}`}>{library.letter}</span><ArrowUpRight size={18} /></div><span className="eyebrow">{library.platform}</span><h2>{library.name}</h2><p>{library.description}</p><div className="library-tags">{library.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><div className="library-limitation"><CircleHelp size={13} /><span>{library.limitation}</span></div></a>)}</div><div className="research-checklist"><div><Sparkles size={20} /><h3>Look for patterns.<br />Not promises.</h3><p>A practical lens for researching SRE and cloud ads.</p></div><div>{['Who is the audience: on-call engineer, platform lead, or buyer?', 'What pain does the opening line make concrete?', 'Does the creative demonstrate the product or just promise an outcome?', 'What evidence supports the claim, and what is missing?', 'How could you test an original angle with your own campaign data?'].map((text, index) => <p key={text}><span>0{index + 1}</span>{text}</p>)}</div></div></section>;
+  return <section className="ads-page"><p className="ads-note">Links to official libraries, not scraped feeds. No ads or performance numbers are imported; great creative does not prove performance.</p><div className="library-grid">{adLibraries.map((library) => <a className="library-card" href={library.url} key={library.name} target="_blank" rel="noreferrer"><div className="library-top"><span className={`library-logo ${library.color}`}>{library.letter}</span><ArrowUpRight size={18} /></div><span className="eyebrow">{library.platform}</span><h2>{library.name}</h2><p>{library.description}</p><div className="library-tags">{library.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><div className="library-limitation"><CircleHelp size={13} /><span>{library.limitation}</span></div></a>)}</div><div className="research-checklist"><div><Sparkles size={20} /><h3>Look for patterns.<br />Not promises.</h3><p>A practical lens for researching SRE and cloud ads.</p></div><div>{['Who is the audience: on-call engineer, platform lead, or buyer?', 'What pain does the opening line make concrete?', 'Does the creative demonstrate the product or just promise an outcome?', 'What evidence supports the claim, and what is missing?', 'How could you test an original angle with your own campaign data?'].map((text, index) => <p key={text}><span>0{index + 1}</span>{text}</p>)}</div></div></section>;
 }
 
 function Sources({ report, demo }: { report: Report | null; demo: boolean }) {

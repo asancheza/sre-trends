@@ -1,4 +1,4 @@
-import { ArrowUpRight, Search, Users } from 'lucide-react';
+import { ArrowUpRight, Menu, Search, Users } from 'lucide-react';
 import { useState } from 'react';
 import type { Creator, CreatorCollection } from './types';
 
@@ -22,7 +22,9 @@ function CreatorCard({ creator, topicName }: { creator: Creator; topicName: (nam
   const [expanded, setExpanded] = useState(false);
   const hidden = creator.topVideos.length - PREVIEW_VIDEOS;
   return <article className="creator-card">
-    <div className="creator-heading"><span className="creator-avatar" aria-hidden="true">{creator.name.trim().charAt(0).toUpperCase()}</span><div>
+    <div className="creator-heading">{creator.avatarUrl
+      ? <img className="creator-avatar" src={creator.avatarUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />
+      : <span className="creator-avatar" aria-hidden="true">{creator.name.trim().charAt(0).toUpperCase()}</span>}<div>
       <h2><a href={`${creator.url}/videos`} target="_blank" rel="noreferrer">{creator.name}<ArrowUpRight size={13} /></a></h2>
       <p>{creator.subscriberLabel}</p>
     </div></div>
@@ -32,9 +34,9 @@ function CreatorCard({ creator, topicName }: { creator: Creator; topicName: (nam
   </article>;
 }
 
-export default function Creators({ creators, collection, demo, topicName, onOverview }: {
+export default function Creators({ creators, collection, demo, topicName, onOverview, onMenu }: {
   creators: Creator[]; collection?: CreatorCollection; demo: boolean;
-  topicName: (name: string) => string; onOverview: () => void;
+  topicName: (name: string) => string; onOverview: () => void; onMenu: () => void;
 }) {
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState('all');
@@ -50,6 +52,7 @@ export default function Creators({ creators, collection, demo, topicName, onOver
       : sort === 'views' ? topViews(b) - topViews(a) : b.subscribersLowerBound - a.subscribersLowerBound);
   return <section className="creators-page" aria-label="Creators">
     <div className="creators-toolbar">
+      <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={onMenu}><Menu size={18} /></button>
       <div className="search-field"><Search size={15} /><input aria-label="Search creators" placeholder="Search creators, videos or topics..." value={query} onChange={(event) => setQuery(event.target.value)} /></div>
       <label className="creators-sort">Sort by<select value={sort} onChange={(event) => setSort(event.target.value)}>
         <option value="subscribers">Subscribers</option><option value="views">Most-viewed video</option><option value="name">Name</option>
@@ -60,10 +63,10 @@ export default function Creators({ creators, collection, demo, topicName, onOver
       <button className={activeTopic === 'all' ? 'selected' : ''} onClick={() => setTopic('all')}>All topics</button>
       {topics.map((name) => <button className={activeTopic === name ? 'selected' : ''} key={name} onClick={() => setTopic(name)}>{topicName(name)}</button>)}
     </div>}
-    <p className="creators-explanation">Channels with over 1,000 public subscribers, with videos over 1,000 views from their all-time Popular tab. Not a platform-wide ranking.{collection && <> {collection.status === 'ok' ? 'Collection complete' : collection.status === 'partial' ? 'Partial creator collection' : 'Creator collection failed'} · {collection.checked} channels checked. <button className="text-link" onClick={onOverview}>Details <ArrowUpRight size={12} /></button></>}</p>
     {!filtered.length ? <div className="empty-state"><Users size={26} /><h3>{creators.length ? 'No matching creators' : 'No verified creators yet'}</h3>
       <p>{demo ? 'Creator subscriber counts are not fabricated in demo mode.' : creators.length ? 'Try another creator name or topic.' : 'Run browser discovery to collect public channel metadata. Hidden, ambiguous or insufficient subscriber counts are excluded.'}</p>
       {!demo && !creators.length && <button className="button secondary" onClick={onOverview}>Open collection status <ArrowUpRight size={13} /></button>}
     </div> : <div className="creators-grid">{filtered.map((creator) => <CreatorCard creator={creator} topicName={topicName} key={creator.id} />)}</div>}
+    <p className="creators-explanation">Channels with over 1,000 public subscribers, with videos over 1,000 views from their all-time Popular tab. Not a platform-wide ranking.{collection && <> {collection.status === 'ok' ? 'Collection complete' : collection.status === 'partial' ? 'Partial creator collection' : 'Creator collection failed'} · {collection.checked} channels checked. <button className="text-link" onClick={onOverview}>Details <ArrowUpRight size={12} /></button></>}</p>
   </section>;
 }
