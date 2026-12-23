@@ -494,7 +494,7 @@ function SourceCatalog() {
       <details><summary>Instagram, Threads · Public pages (experimental)</summary><p>Public Instagram popular pages and Threads search for a few topic tags, read without any account. Small samples that may stop working; platform terms restrict automated collection.</p></details>
       <details><summary>X · Official API only</summary><p>Needs an X bearer token. No public scraper is connected: the tested alternatives either lack metrics or do not permit republication.</p></details>
       <details><summary>Apify actors · Not integrated</summary><p>An actor can be another provider for a platform, but no actor or token is connected here. Integration needs a verified actor input/output mapping, an account token and an approved spending limit. No paid actors have been run.</p></details>
-      <details><summary>Ad libraries · Public samples and links</summary><p>Meta and LinkedIn are sampled by keyword (advertiser, excerpt, thumbnail and link); see Ad libraries. Competitors' clicks, CTR and conversions are generally private. Actual clicks require access to your own ad account.</p><AdLibraries /></details>
+      <details><summary>Ad libraries · Public samples and links</summary><p>Meta and LinkedIn are sampled by keyword (advertiser, excerpt, thumbnail, EU reach or impressions, and link); see Ad libraries. Competitors' clicks, CTR and conversions are generally private. Actual clicks require access to your own ad account.</p><AdLibraries /></details>
     </div>
   </section>;
 }

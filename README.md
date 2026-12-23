@@ -24,7 +24,7 @@ hash routes so refreshes work on static GitHub Pages without server rewrites.
 | TikTok | Public hashtag embeds with view counts (manual workflow, experimental) | No credential |
 | Instagram, Threads | Public popular and search pages, ranked by likes (manual workflow, experimental) | No credential |
 | LinkedIn, Instagram | Clearly labeled manual research links | Platform sign-in or separate API approval may be required |
-| Ads | Meta and LinkedIn public ad library keyword samples (manual workflow); Google and TikTok links | No credential; no clicks or conversions are published |
+| Ads | Meta and LinkedIn public ad library keyword samples with EU reach or impressions (manual workflow); Google and TikTok links | No credential; no clicks or conversions are published |
 
 YouTube and X remain visibly **not configured** until credentials are supplied.
 Sources that return errors are reported explicitly and make collection exit nonzero.
@@ -187,8 +187,11 @@ assumed public, and reach or impressions must not be relabeled as clicks.
 
 Ad libraries: `--ad-queries` (workflow input `ad_queries`, default
 `observability,kubernetes,devops,platform engineering`, up to six, empty disables) samples
-up to eight ads per keyword from the public Meta (US, active) and LinkedIn libraries.
-Only advertiser, a 280-character excerpt, start date, thumbnail and a link are kept.
+up to eight ads per keyword from the public Meta (active, searched in Germany) and LinkedIn
+(DE, FR, ES, NL, IE) libraries, so the sample only covers ads shown in the EU.
+It opens up to sixteen candidates per keyword and keeps the eight with the widest delivery:
+Meta's estimated EU reach (people) or LinkedIn's total impression range. The two metrics are not comparable.
+Only advertiser, a 280-character excerpt, start date, thumbnail, that figure and a link are kept.
 Meta may answer HTTP 403 and still render results; nothing solves or bypasses captchas.
 Both platforms' terms restrict automated collection, so review them before relying on it.
 TikTok's library shows a captcha and Google's was not verified, so both stay links.

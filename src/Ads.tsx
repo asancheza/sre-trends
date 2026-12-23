@@ -12,7 +12,8 @@ export default function AdFeed({ ads, collection }: { ads: ManualReport['ads']; 
   const keywords = [...new Set(ads.flatMap((ad) => ad.topics))];
   const shown = ads.filter((ad) => (library === 'all' || ad.library === library) &&
     (keyword === 'all' || ad.topics.includes(keyword)) &&
-    `${ad.advertiser} ${ad.text}`.toLowerCase().includes(query.toLowerCase()));
+    `${ad.advertiser} ${ad.text}`.toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => (b.reach?.min ?? -1) - (a.reach?.min ?? -1));
 
   if (!ads.length) return <p className="ads-note">No ads in the current snapshot. {collection?.message || 'Run the browser discovery workflow to sample the public libraries.'} Search the official libraries below.</p>;
   return <section aria-label="Collected ads">
@@ -27,6 +28,7 @@ export default function AdFeed({ ads, collection }: { ads: ManualReport['ads']; 
       <Thumbnail src={ad.imageUrl} className="ad-image"><span>{ad.advertiser.slice(0, 1).toUpperCase()}</span></Thumbnail>
       <div className="ad-body">
         <strong>{ad.advertiser}<ArrowUpRight size={13} /></strong>
+        {ad.reach && <b className="ad-reach">{ad.reach.metric === 'reach' ? `${ad.reach.label} people reached in the EU` : `${ad.reach.label} impressions`}</b>}
         <p>{ad.text || 'No text exposed. Open the library record to see the creative.'}</p>
         <small>{libraryNames[ad.library]}{ad.startedLabel ? ` · running since ${ad.startedLabel}` : ''} · {ad.topics.join(', ')}</small>
       </div>

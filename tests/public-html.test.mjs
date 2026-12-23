@@ -7,7 +7,7 @@ import { browserDiscover, fetchPublicHtml } from '../lib/browser-discovery.mjs';
 import { mergeCollectedItems } from '../lib/merge-discovery.mjs';
 import { collectYouTubeCreators, medianRecentViews, publicCountLowerBound } from '../lib/youtube-creators.mjs';
 import { allowedImageUrl } from '../lib/image-url.mjs';
-import { collectAds } from '../lib/ad-libraries.mjs';
+import { collectAds, parseReach } from '../lib/ad-libraries.mjs';
 import { instagramPostFromMeta, threadsPost } from '../lib/social.mjs';
 import { cleanTitle, isRelevant } from '../lib/relevance.mjs';
 import { itemSignals, matchesCreatorSize, matchesSignal, relativeScores, topOutliers, viewsPerDay, workingPatterns, hookType, structureType, withinPeriod } from '../lib/insights.mjs';
@@ -57,6 +57,8 @@ test('ad samples dedupe creative variants, drop unsafe values and report blocked
   const record = (id, extra = {}) => ({ id, advertiser: 'Datadog', text: 'Watch your  clusters', imageUrl: 'https://evil.example/x.png', ...extra });
   const result = await collectAds(['kubernetes', 'devops'], {
     render: async (url) => {
+      if (url.endsWith('?id=1213377857224400')) return 'EU ad delivery\nReach\n9,100';
+      if (url.includes('?id=') || url.includes('/detail/')) throw new Error('no detail');
       if (url.includes('devops')) throw new Error('blocked');
       return url.includes('linkedin') ? [record('1744809586', { advertiser: '' })]
         : [record('1720435155650819'), record('1213377857224400'), record('"><script>')];
@@ -65,6 +67,9 @@ test('ad samples dedupe creative variants, drop unsafe values and report blocked
   assert.deepEqual(result.ads.map((ad) => [ad.id, ad.text, ad.imageUrl]),
     [['meta:1720435155650819', 'Watch your clusters', undefined]]);
   assert.equal(result.ads[0].url, 'https://www.facebook.com/ads/library/?id=1720435155650819');
+  assert.equal(result.ads[0].reach, undefined);
+  assert.deepEqual(parseReach('meta', 'EU ad delivery\n\u200b\nReach\n695,832'), { metric: 'reach', label: '695,832', min: 695832 });
+  assert.deepEqual(['< 1k', '20k-30k', '500k-1M'].map((range) => parseReach('linkedin', `Total Impressions\n${range}`).min), [0, 20000, 500000]);
   assert.equal(result.adCollection.status, 'partial');
   assert.match(result.adCollection.message, /no accessible results for devops/);
 });

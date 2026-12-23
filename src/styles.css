@@ -119,7 +119,7 @@
 .ad-body{padding:11px 13px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .ad-body strong{display:flex;justify-content:space-between;gap:6px;font-size:12px;overflow-wrap:anywhere}
 .ad-body p{margin:0;font-size:11px;line-height:1.6;color:#a7a8b5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.ad-body small{font-size:9px;color:#73747f}
+.ad-body small{font-size:9px;color:#73747f}.ad-reach{font-size:11px;color:#7fd08a}
 .signal-meta{flex-wrap:wrap}
 .signal-title{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
 .feed-toolbar{flex-wrap:wrap;align-items:center}
