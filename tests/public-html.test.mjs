@@ -9,6 +9,7 @@ import { collectYouTubeCreators, medianRecentViews, publicCountLowerBound } from
 import { allowedImageUrl } from '../lib/image-url.mjs';
 import { collectAds } from '../lib/ad-libraries.mjs';
 import { instagramPostFromMeta, threadsPost } from '../lib/social.mjs';
+import { cleanTitle, isRelevant } from '../lib/relevance.mjs';
 import { itemSignals, matchesCreatorSize, matchesSignal, relativeScores, topOutliers, viewsPerDay, workingPatterns } from '../lib/insights.mjs';
 
 const channelId = `UC${'a'.repeat(22)}`;
@@ -84,6 +85,17 @@ test('outliers compare against the channel median and velocity reads abbreviated
   assert.equal(itemSignals({ ...item('a', 3000, '1d ago'), source: 'tiktok' }, [creator]).outlier, null);
   const top = topOutliers({ items: [item('a', 1500, '1d ago'), item('b', 2500, '1d ago'), item('c', 9000, '1d ago')], creators: [creator] }, { topic: 'Kubernetes' });
   assert.deepEqual(top.map((entry) => entry.outlier), [9, 2.5]);
+});
+
+test('off-topic hashtag clips are dropped and hashtags are removed from titles', () => {
+  const tiktok = (title) => isRelevant({ source: 'tiktok', title });
+  assert.equal(tiktok('Meilleur Commande minecraft pour terraformer #terraform #devops'), false);
+  assert.equal(tiktok('Mars terraform #terraform #educational'), false);
+  assert.equal(tiktok('Línea 4 #cncf #alstom'), false);
+  assert.equal(tiktok('Crossplane vs Terraform #devops'), true);
+  assert.equal(cleanTitle('AWS Skill Builder is great! #AWS #cloud'), 'AWS Skill Builder is great!');
+  assert.equal(cleanTitle('My #Cursor setup for C# | #dev'), 'My Cursor setup for C#');
+  assert.equal(cleanTitle('#devops #kubernetes'), 'devops · kubernetes');
 });
 
 test('posts are scored within their platform and small or unmeasured groups are left out', () => {

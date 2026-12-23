@@ -187,6 +187,9 @@ TikTok's library shows a captcha and Google's was not verified, so both stay lin
 
 ### Signals
 
+- **Relevance**: TikTok, Instagram and Threads posts need a technical term besides
+  ambiguous ones such as #terraform or #cncf; known off-topic clips (games, trains) are
+  dropped. Hashtags are removed from titles. Rule-based, so some noise can remain.
 - **Outlier**: a video's views divided by the median of that channel's recent uploads
   (channels in Creators only). `2×` or more is a breakout; a breakout from a channel
   under 100K subscribers is a hidden gem. Very high ratios often reflect paid promotion.
