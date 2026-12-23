@@ -7,7 +7,7 @@ import { browserDiscover, fetchPublicHtml } from '../lib/browser-discovery.mjs';
 import { mergeCollectedItems } from '../lib/merge-discovery.mjs';
 import { collectYouTubeCreators, medianRecentViews, publicCountLowerBound } from '../lib/youtube-creators.mjs';
 import { allowedImageUrl } from '../lib/image-url.mjs';
-import { collectAds, parseReach } from '../lib/ad-libraries.mjs';
+import { collectAds, parseDetail, parseReach } from '../lib/ad-libraries.mjs';
 import { instagramPostFromMeta, threadsPost } from '../lib/social.mjs';
 import { cleanTitle, isRelevant } from '../lib/relevance.mjs';
 import { itemSignals, matchesCreatorSize, matchesSignal, relativeScores, topOutliers, viewsPerDay, workingPatterns, hookType, structureType, withinPeriod } from '../lib/insights.mjs';
@@ -57,7 +57,7 @@ test('ad samples dedupe creative variants, drop unsafe values and report blocked
   const record = (id, extra = {}) => ({ id, advertiser: 'Datadog', text: 'Watch your  clusters', imageUrl: 'https://evil.example/x.png', ...extra });
   const result = await collectAds(['kubernetes', 'devops'], {
     render: async (url) => {
-      if (url.endsWith('?id=1213377857224400')) return 'EU ad delivery\nReach\n9,100';
+      if (url.endsWith('?id=1213377857224400')) return { text: 'EU ad delivery\nReach\n9,100', links: [] };
       if (url.includes('?id=') || url.includes('/detail/')) throw new Error('no detail');
       if (url.includes('devops')) throw new Error('blocked');
       return url.includes('linkedin') ? [record('1744809586', { advertiser: '' })]
@@ -72,6 +72,26 @@ test('ad samples dedupe creative variants, drop unsafe values and report blocked
   assert.deepEqual(['< 1k', '20k-30k', '500k-1M'].map((range) => parseReach('linkedin', `Total Impressions\n${range}`).min), [0, 20000, 500000]);
   assert.equal(result.adCollection.status, 'partial');
   assert.match(result.adCollection.message, /no accessible results for devops/);
+});
+
+test('ad details keep safe destination links, audience and demographic shares', () => {
+  const meta = parseDetail('meta', {
+    text: 'Age\n18-65+ years old\nGender\nAll\nFrance\tCountry\tIncluded\nFrance\n25-34\nMale\n3,000\nGermany\n35-44\nFemale\n1,000',
+    links: [{ control: '', lines: ['EXAMPLE.COM', 'State of AI', 'Learn More'],
+      href: 'https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.com%2Freport%3Futm_source%3Dx%26id%3D1&h=abc' }],
+  });
+  assert.deepEqual(meta.link, { url: 'https://example.com/report?id=1', title: 'State of AI' });
+  assert.equal(meta.cta, 'Learn More');
+  assert.deepEqual(meta.audience, ['Targeted: age 18-65+ · all genders · France', 'Top countries: France 75%, Germany 25%',
+    'Top ages: 25-34 75%, 35-44 25%', 'Gender: Male 75%, Female 25%']);
+  const linkedin = parseDetail('linkedin', {
+    text: 'About the ad\n\nLinkedIn Article Ad\n\nPaid for by Acme GmbH\n\nRan from Dec 21, 2026 to Dec 23, 2026\nLocation\n\nTargeting includes France\nTargeting excludes India\n',
+    links: [{ control: 'ad_library_ad_preview_article_content', href: 'https://www.linkedin.com/pulse/post?trk=x', lines: ['News', 'Rogue agents', 'A portfolio manager…'] },
+      { control: 'ad_library_ad_preview_content_image', href: 'javascript:alert(1)', lines: [] }],
+  });
+  assert.deepEqual(linkedin.link, { url: 'https://www.linkedin.com/pulse/post', title: 'Rogue agents', description: 'A portfolio manager…' });
+  assert.deepEqual([linkedin.format, linkedin.paidBy, linkedin.startedLabel], ['LinkedIn Article Ad', 'Acme GmbH', 'Dec 21, 2026']);
+  assert.deepEqual(linkedin.audience, ['Location: France; excludes India']);
 });
 
 test('outliers compare against the channel median and velocity reads abbreviated ages', () => {

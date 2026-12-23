@@ -117,8 +117,11 @@
 .ad-card:hover{border-color:#4a4570}
 .ad-image{display:grid;place-items:center;aspect-ratio:16/9;background:linear-gradient(140deg,#23222c,#17181c);font-size:26px;color:#6f7080;overflow:hidden}
 .ad-body{padding:11px 13px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.ad-body strong{display:flex;justify-content:space-between;gap:6px;font-size:12px;overflow-wrap:anywhere}
-.ad-body p{margin:0;font-size:11px;line-height:1.6;color:#a7a8b5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ad-title{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+.ad-text{margin:0;font-size:11px;line-height:1.6;color:#a7a8b5;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.ad-text.expanded{display:block}
+.ad-more{align-self:flex-start;background:none;border:0;padding:0;font-size:10px;color:#a79cff;cursor:pointer}
+.ad-link{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:11px;line-height:1.5;overflow-wrap:anywhere}.ad-link:hover{border-color:#4a4570}.ad-link span{color:#a7a8b5}
+.ad-audience{margin:0;padding-left:14px;font-size:10px;line-height:1.6;color:#8d8e9a;overflow-wrap:anywhere}
 .ad-body small{font-size:9px;color:#73747f}.ad-reach{font-size:11px;color:#7fd08a}
 .signal-meta{flex-wrap:wrap}
 .signal-title{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}

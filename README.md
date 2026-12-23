@@ -191,7 +191,10 @@ up to eight ads per keyword from the public Meta (active, searched in Germany) a
 (DE, FR, ES, NL, IE) libraries, so the sample only covers ads shown in the EU.
 It opens up to sixteen candidates per keyword and keeps the eight with the widest delivery:
 Meta's estimated EU reach (people) or LinkedIn's total impression range. The two metrics are not comparable.
-Only advertiser, a 280-character excerpt, start date, thumbnail, that figure and a link are kept.
+Kept per ad: advertiser, up to 2,000 characters of copy, start date, thumbnail, that figure, the
+destination link with its headline and button, and a link to the library record. Meta also yields
+targeted age, gender and countries with the EU reach split; LinkedIn yields format, payer and
+targeted languages and locations.
 Meta may answer HTTP 403 and still render results; nothing solves or bypasses captchas.
 Both platforms' terms restrict automated collection, so review them before relying on it.
 TikTok's library shows a captcha and Google's was not verified, so both stay links.
