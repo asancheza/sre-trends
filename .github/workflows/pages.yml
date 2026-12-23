@@ -40,8 +40,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          artifact=$(gh api "repos/$GH_REPO/actions/artifacts?name=manual-discovery-latest&per_page=5" --jq '.artifacts | map(select(.expired == false)) | .[0].id // empty')
+          set -o pipefail
+          artifact=$(gh api --paginate --slurp "repos/$GH_REPO/actions/artifacts?name=manual-discovery-latest&per_page=100" | jq -r '[.[].artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")] | max_by(.created_at) | .id // empty')
           if [ -n "$artifact" ]; then
+            echo "Loading newest unexpired main-branch manual artifact: $artifact"
             gh api "repos/$GH_REPO/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/manual.zip"
             mkdir -p reports/manual
             unzip -p "$RUNNER_TEMP/manual.zip" latest.json > reports/manual/latest.json

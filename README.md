@@ -165,7 +165,8 @@ The JSON is gitignored under `reports/manual/`, `public/data/manual-latest.json`
 and `docs/data/manual-latest.json`: it is not committed to Git or added to releases.
 The scraper has read-only repository permissions and retains its downloadable
 artifact for one day. A separate Pages workflow validates and deploys a fresh
-snapshot; its deployment artifact also has one-day retention. Published metadata
+snapshot, selecting the newest unexpired main-branch artifact by creation time
+rather than API response order; its deployment artifact also has one-day retention. Published metadata
 is public. UI expiry does not guarantee deletion from CDN caches or previous
 deployment storage; this is not a deletion-synchronized Reddit API integration.
 User-downloaded copies remain under the user's control. Partial results are preserved even when
