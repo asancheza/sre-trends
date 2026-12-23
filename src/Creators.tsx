@@ -17,6 +17,7 @@ export function CreatorVideos({ creator, excludeId, limit }: { creator: Creator;
 }
 
 const PREVIEW_VIDEOS = 3;
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 
 function CreatorCard({ creator, topicName }: { creator: Creator; topicName: (name: string) => string }) {
   const [expanded, setExpanded] = useState(false);
@@ -26,7 +27,7 @@ function CreatorCard({ creator, topicName }: { creator: Creator; topicName: (nam
       ? <img className="creator-avatar" src={creator.avatarUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />
       : <span className="creator-avatar" aria-hidden="true">{creator.name.trim().charAt(0).toUpperCase()}</span>}<div>
       <h2><a href={`${creator.url}/videos`} target="_blank" rel="noreferrer">{creator.name}<ArrowUpRight size={13} /></a></h2>
-      <p>{creator.subscriberLabel}</p>
+      <p>{creator.subscriberLabel}{creator.medianViews ? ` · typical recent video ${compact.format(creator.medianViews)} views` : ''}</p>
     </div></div>
     <div className="creator-topics">{creator.topics.slice(0, 2).map((topic) => <span className="topic-tag" key={topic}>{topicName(topic)}</span>)}{creator.topics.length > 2 && <span title={creator.topics.map(topicName).join(', ')}>+{creator.topics.length - 2}</span>}</div>
     <CreatorVideos creator={creator} limit={expanded ? undefined : PREVIEW_VIDEOS} />

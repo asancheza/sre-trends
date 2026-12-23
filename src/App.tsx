@@ -14,6 +14,9 @@ import { createDemo } from './demo';
 import Home from './Home';
 import ManualDiscovery, { type ManualReport } from './ManualDiscovery';
 import Creators, { CreatorVideos } from './Creators';
+import AdFeed from './Ads';
+import Thumbnail, { thumbnailUrl } from './Thumbnail';
+import { contentBrief, creatorFor, formatMultiplier, itemSignals, titlePattern } from '../lib/insights.mjs';
 import type { Item, Report, Source, View } from './types';
 
 const sourceIds = ['youtube', 'x', 'hackernews', 'reddit', 'tiktok', 'substack', 'medium'] as const;
@@ -63,6 +66,7 @@ function App() {
   const [topic, setTopic] = useState('all');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('score');
+  const [signal, setSignal] = useState('all');
   const [selected, setSelected] = useState<Item | null>(null);
   const [mobileNav, setMobileNav] = useState(false);
   const [toast, setToast] = useState('');
@@ -167,7 +171,7 @@ function App() {
   }, [toast]);
 
   function navigate(next: View) {
-    setView(next); setMobileNav(false); setQuery(''); setTopic('all'); setPlatform('all');
+    setView(next); setMobileNav(false); setQuery(''); setTopic('all'); setPlatform('all'); setSignal('all');
     window.scrollTo(0, 0);
   }
   function focusSearch() {
@@ -195,10 +199,10 @@ function App() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function copyBrief(item: Item) {
-    const brief = `Create an original SRE explainer inspired by this topic, not a copy of the source.\nTopic: ${item.topics.join(', ')}\nReference: ${item.title}\nSource: ${item.url}\nEvidence: ${item.evidence}\nInclude a reproducible demo, technical caveats, and a clear takeaway. Do not invent incidents, metrics, or growth. Verify technical claims against primary documentation.`;
+    const brief = contentBrief(item, creators);
     try {
       await navigator.clipboard.writeText(brief);
-      setToast('Original-content brief copied. No AI generation was performed.');
+      setToast('AI prompt copied. No AI generation was performed.');
     } catch {
       setToast('Clipboard access failed. Open the source to create a brief manually.');
     }
@@ -206,9 +210,10 @@ function App() {
 
   const browserReport = demo ? null : manualReport || publishedManual;
   const creators = browserReport?.creators || [];
-  const selectedCreator = selected?.source === 'youtube' ? creators.find((creator) =>
-    creator.id === selected.creatorId || creator.sourceVideoIds.includes(selected.id)) : undefined;
+  const selectedCreator = selected ? creatorFor(selected, creators) : undefined;
+  const selectedSignals = selected ? itemSignals(selected, creators) : undefined;
   const collected = useMemo(() => mergeCollectedItems(report, browserReport), [report, browserReport]);
+  const signals = useMemo(() => new Map([...collected, ...saved].map((item) => [item.id, itemSignals(item, creators)])), [collected, saved, creators]);
   const topics = useMemo(() => [...new Set([...(report?.topics || []), ...collected.flatMap((item) => item.topics)])], [report, collected]);
   const facetItems = useMemo(() => (view === 'saved' ? saved : collected)
     .filter((item) => platform === 'all' || item.source === platform), [view, saved, collected, platform]);
@@ -217,12 +222,15 @@ function App() {
     if (topic !== 'all' && !filterTopics.includes(topic)) setTopic('all');
   }, [topic, filterTopics]);
   const filtered = useMemo(() => {
+    const value = (item: Item) => (sort === 'outlier' ? signals.get(item.id)?.outlier : signals.get(item.id)?.velocity) ?? -1;
     return facetItems.filter((item) =>
       (topic === 'all' || item.topics.includes(topic)) &&
+      (signal === 'all' || signals.get(item.id)?.[signal === 'gems' ? 'hiddenGem' : 'breakout']) &&
       `${item.title} ${item.author} ${item.topics.join(' ')}`.toLowerCase().includes(query.toLowerCase()),
     ).toSorted((a, b) => sort === 'newest' ? (b.publishedAt || '').localeCompare(a.publishedAt || '')
-      : b.score - a.score || a.rank - b.rank || (b.publishedAt || '').localeCompare(a.publishedAt || ''));
-  }, [facetItems, topic, query, sort]);
+      : (sort === 'score' ? 0 : value(b) - value(a)) ||
+        b.score - a.score || a.rank - b.rank || (b.publishedAt || '').localeCompare(a.publishedAt || ''));
+  }, [facetItems, signals, topic, signal, query, sort]);
   const topicCounts = useMemo(() => topics.map((name) => ({
     name, count: collected.filter((item) => item.topics.includes(name)).length,
   })).toSorted((a, b) => b.count - a.count), [topics, collected]);
@@ -316,7 +324,7 @@ function App() {
           <div className="overview">
             <Stat label="Signals collected" value={collected.length} icon={<Radio size={15} />} note={demo ? 'Illustrative sample' : 'API and public-page results'} />
             <Stat label="Topics in focus" value={topicCounts.filter((entry) => entry.count > 0).length} icon={<Layers3 size={15} />} note={`${topics.length} topics being tracked`} />
-            <Stat label="Sources with content" value={`${available} / 5`} icon={<Globe2 size={15} />} note={demo ? 'Illustrative sources' : 'API and public-page coverage'} />
+            <Stat label="Sources with content" value={`${available} / ${sourceIds.length}`} icon={<Globe2 size={15} />} note={demo ? 'Illustrative sources' : 'API and public-page coverage'} />
             <Stat label="Latest collection" value={latestCollection ? displayDate(latestCollection) : '—'} icon={<RefreshCw size={15} />} note={demo ? 'Illustrative preview' : latestCollection ? `${age(latestCollection)} · snapshot, not live traffic` : 'Waiting for first report'} />
           </div>
           <div className="overview-panels">
@@ -348,17 +356,19 @@ function App() {
               </div>
               <div className="feed-toolbar">
                 <div className="search-field"><Search size={15} /><input ref={searchRef} aria-label="Search signals" placeholder="Search signals, creators, topics..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>⌘ K</kbd></div>
-                <label className="sort-control"><ArrowDownUp size={13} /><select aria-label="Sort signals" value={sort} onChange={(event) => setSort(event.target.value)}><option value="score">Sample rank</option><option value="newest">Newest first</option></select></label>
+                <label className="sort-control"><Zap size={13} /><select aria-label="Filter by signal" value={signal} onChange={(event) => setSignal(event.target.value)}><option value="all">All signals</option><option value="breakouts">Breakouts (2× channel)</option><option value="gems">Hidden gems</option></select></label>
+                <label className="sort-control"><ArrowDownUp size={13} /><select aria-label="Sort signals" value={sort} onChange={(event) => setSort(event.target.value)}><option value="score">Sample rank</option><option value="outlier">Outlier score</option><option value="velocity">Views per day</option><option value="newest">Newest first</option></select></label>
               </div>
               <div className="topic-filters" aria-label="Filter by topic"><button className={topic === 'all' ? 'selected' : ''} onClick={() => setTopic('all')}>All topics</button>{filterTopics.map((name) => <button className={topic === name ? 'selected' : ''} key={name} onClick={() => setTopic(name)}>{topicNames[name] || name}</button>)}</div>
               <div className="feed-section-label"><span><span className="status-dot purple" />{view === 'saved' ? 'YOUR READING LIST' : 'ON YOUR RADAR'}<small>{filtered.length} signals</small></span><span title={report?.ranking}><ShieldCheck size={12} /> Source-backed metrics</span></div>
               <div className="signal-list">
-                {loading && !demo && !report && !collected.length ? <div className="empty-state"><RefreshCw className="spin" size={22} /><h3>Finding your signal...</h3><p>Loading the latest collected snapshot.</p></div> : !report && !demo && !collected.length ? <div className="empty-state"><Radio size={26} /><h3>No collected report yet</h3><p>Run the collector to see real data, or explicitly explore the demo.</p><button className="button primary" onClick={() => setDemo(true)}>Explore demo <ArrowRight size={14} /></button></div> : filtered.length === 0 ? <div className="empty-state"><Search size={25} /><h3>{view === 'saved' ? 'Your reading list starts here' : 'A quiet corner of the radar'}</h3><p>{view === 'saved' ? 'Bookmark a signal to keep it here for later.' : 'No eligible results match these filters. Videos need more than 1,000 views; check Overview for collection status and source failures.'}</p><button className="button secondary" onClick={() => { setQuery(''); setTopic('all'); setPlatform('all'); if (view === 'saved') navigate('discover'); }}>{view === 'saved' ? 'Discover signals' : 'Clear filters'}</button></div> : filtered.map((item, index) => <article className="signal-row" key={item.id}>
+                {loading && !demo && !report && !collected.length ? <div className="empty-state"><RefreshCw className="spin" size={22} /><h3>Finding your signal...</h3><p>Loading the latest collected snapshot.</p></div> : !report && !demo && !collected.length ? <div className="empty-state"><Radio size={26} /><h3>No collected report yet</h3><p>Run the collector to see real data, or explicitly explore the demo.</p><button className="button primary" onClick={() => setDemo(true)}>Explore demo <ArrowRight size={14} /></button></div> : filtered.length === 0 ? <div className="empty-state"><Search size={25} /><h3>{view === 'saved' ? 'Your reading list starts here' : 'A quiet corner of the radar'}</h3><p>{view === 'saved' ? 'Bookmark a signal to keep it here for later.' : 'No eligible results match these filters. Videos need more than 1,000 views; check Overview for collection status and source failures.'}</p><button className="button secondary" onClick={() => { setQuery(''); setTopic('all'); setPlatform('all'); setSignal('all'); if (view === 'saved') navigate('discover'); }}>{view === 'saved' ? 'Discover signals' : 'Clear filters'}</button></div> : filtered.map((item, index) => <article className="signal-row" key={item.id}>
                   <div className="signal-rank">{String(index + 1).padStart(2, '0')}</div>
+                  <button className="thumbnail-button" tabIndex={-1} aria-hidden="true" onClick={() => setSelected(item)}><Thumbnail src={thumbnailUrl(item)} className={`thumbnail ${item.source}`}><SourceIcon source={item.source} /></Thumbnail></button>
                   <div className="signal-main">
                     <div className="signal-meta"><SourceIcon source={item.source} small /><span>{sourceNames[item.source]}</span><span className="meta-dot">·</span><span className="signal-author">{item.author}</span><span className="meta-dot">·</span><time dateTime={item.publishedAt || undefined}>{age(item.publishedAt, item.publishedLabel)}</time>{item.id.startsWith('demo:') && <span className="mini-demo">DEMO</span>}</div>
                     <button className="signal-title" onClick={() => setSelected(item)}>{item.title}<ArrowUpRight size={14} /></button>
-                    <div className="signal-footer"><span className={`topic-tag topic-${item.topics[0]?.replace(/\s/g, '-')}`}>{topicNames[item.topics[0]] || item.topics[0] || 'SRE'}</span>{item.source === 'substack' || item.source === 'medium' ? <span className="signal-metric">No public metrics</span> : <span className="signal-metric"><Activity size={12} />{displayCount(item.source === 'youtube' || item.source === 'tiktok' ? item.metrics.views : item.source === 'hackernews' || item.source === 'reddit' ? item.metrics.points : item.metrics.likes)} <span>{item.source === 'youtube' || item.source === 'tiktok' ? 'views' : item.source === 'hackernews' || item.source === 'reddit' ? 'points' : 'likes'}</span></span>}{item.metrics.comments !== null && <span className="signal-metric"><MessageCircle size={12} />{number.format(item.metrics.comments)}</span>}</div>
+                    <div className="signal-footer"><span className={`topic-tag topic-${item.topics[0]?.replace(/\s/g, '-')}`}>{topicNames[item.topics[0]] || item.topics[0] || 'SRE'}</span>{item.source === 'substack' || item.source === 'medium' ? <span className="signal-metric">No public metrics</span> : <span className="signal-metric"><Activity size={12} />{displayCount(item.source === 'youtube' || item.source === 'tiktok' ? item.metrics.views : item.source === 'hackernews' || item.source === 'reddit' ? item.metrics.points : item.metrics.likes)} <span>{item.source === 'youtube' || item.source === 'tiktok' ? 'views' : item.source === 'hackernews' || item.source === 'reddit' ? 'points' : 'likes'}</span></span>}{item.metrics.comments !== null && <span className="signal-metric"><MessageCircle size={12} />{number.format(item.metrics.comments)}</span>}<SignalBadges signals={signals.get(item.id)} /></div>
                   </div>
                   <div className="row-actions"><span className={`rank-badge ${item.rank === 1 ? 'top-rank' : ''}`} title={item.evidence}>{item.rank === 1 ? <Zap size={11} /> : <Activity size={11} />}#{item.rank}<small>in source</small></span><button className={`icon-button bookmark-button ${savedIds.has(item.id) ? 'bookmarked' : ''}`} aria-label={`${savedIds.has(item.id) ? 'Unsave' : 'Save'} ${item.title}`} onClick={() => toggleSaved(item)}><Bookmark size={15} fill={savedIds.has(item.id) ? 'currentColor' : 'none'} /></button></div>
                 </article>)}
@@ -378,7 +388,7 @@ function App() {
           </div>
           <aside className="digest-aside"><Zap size={22} /><h3>One workflow.<br />Every week.</h3><p>Monday at 08:17 UTC, GitHub Actions collects a fresh seven-day sample and publishes an immutable weekly release.</p><p>The run summary includes source status. JSON and Markdown reports, plus a built website, are attached to the release.</p><a className="button secondary" href="https://github.com/asancheza/sre-trends/actions" target="_blank" rel="noreferrer">Open GitHub Actions <ArrowUpRight size={14} /></a><button className="button secondary" onClick={download} disabled={!report}>Download this snapshot <Download size={14} /></button><small>Scheduled workflows can be delayed by GitHub. Missing credentials remain visible; API failures fail the run.</small></aside>
         </section>
-          : view === 'ads' ? <AdLibraries />
+          : view === 'ads' ? <AdLibraries ads={browserReport?.ads || []} collection={browserReport?.adCollection} />
           : <Sources report={report} demo={demo} />}
         <footer className="page-footer"><span><AudioLines size={13} />sre-trends <span className="footer-divider">/</span> A quieter kind of discovery.</span><span>Built for the curious engineer <span className="footer-star">✳</span></span></footer>
       </main>
@@ -387,27 +397,44 @@ function App() {
     {selected && <div className="detail-backdrop" onClick={() => setSelected(null)}>
       <aside className="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title" ref={detailRef} onClick={(event) => event.stopPropagation()}>
         <div className="detail-top"><button className="icon-button" aria-label="Close signal detail" onClick={() => setSelected(null)}><ArrowLeft size={18} /></button><span>SIGNAL DETAILS</span><button className="icon-button" aria-label="Close detail" onClick={() => setSelected(null)}><X size={18} /></button></div>
-        <div className="detail-source"><SourceIcon source={selected.source} /><div><strong>{sourceNames[selected.source]}</strong><span>{selected.author} · {displayDate(selected.publishedAt)}</span></div></div>
+        <div className="detail-source"><SourceIcon source={selected.source} /><div><strong>{sourceNames[selected.source]}</strong><span>{selected.author} · {selected.publishedAt ? displayDate(selected.publishedAt) : age(null, selected.publishedLabel)}</span></div></div>
         {selected.id.startsWith('demo:') && <div className="notice demo-notice">Illustrative demo content. All metrics are fictional.</div>}
         <h2 id="detail-title">{selected.title}</h2>
+        {thumbnailUrl(selected) && <Thumbnail src={thumbnailUrl(selected)} className={`detail-image ${selected.source}`} />}
         {selected.excerpt && <p className="detail-excerpt">{selected.excerpt}</p>}
         <div className="detail-tags">{selected.topics.map((name) => <span className="topic-tag" key={name}>{topicNames[name] || name}</span>)}</div>
         <div className="detail-metrics">{Object.entries(selected.metrics).filter(([, value]) => value !== null).map(([name, value]) => <div key={name}><strong>{number.format(value!)}</strong><span>{name}</span></div>)}</div>
         <div className="evidence-box"><ShieldCheck size={17} /><div><strong>The evidence, not the hype</strong><p>{selected.evidence}</p><small>Measured {new Date(selected.collectedAt).toLocaleString('en')}. Metrics may have changed.</small></div></div>
+        <section className="idea-box" aria-label="Analyze idea">
+          <h3><Sparkles size={13} />Analyze idea</h3>
+          <dl>
+            {selectedSignals?.outlier != null && <><dt>Outlier</dt><dd>{formatMultiplier(selectedSignals.outlier)} the median recent video of this channel ({number.format(selectedCreator!.medianViews!)} views).{selectedSignals.outlier >= 100 && ' Ratios this high often reflect paid promotion, so treat the topic with caution.'}</dd></>}
+            {selectedSignals?.velocity != null && <><dt>Velocity</dt><dd>About {number.format(selectedSignals.velocity)} views per day since publication (estimate).</dd></>}
+            <dt>Title pattern</dt><dd>{titlePattern(selected.title).name}. {titlePattern(selected.title).angle}</dd>
+          </dl>
+        </section>
         {selectedCreator && <section className="related-creator" aria-label="More from this creator">
           <h3>More from {selectedCreator.name}</h3>
           <p>From this channel's historical Popular top five, excluding the current video. Counts may be rounded.</p>
           <CreatorVideos creator={selectedCreator} excludeId={selected.id} />
           <button className="text-link" onClick={() => { setSelected(null); navigate('creators'); }}>Explore Creators <ArrowUpRight size={12} /></button>
         </section>}
-        <div className="detail-buttons">{!selected.id.startsWith('demo:') && <a className="button primary" href={selected.url} target="_blank" rel="noreferrer">Open original <ExternalLink size={14} /></a>}<button className="button secondary" onClick={() => toggleSaved(selected)}><Bookmark size={14} />{savedIds.has(selected.id) ? 'Remove from reading list' : 'Save for later'}</button><button className="button secondary" onClick={() => copyBrief(selected)}><Copy size={14} />Copy content brief</button>{selected.discussionUrl !== selected.url && <a className="text-link" href={selected.discussionUrl} target="_blank" rel="noreferrer">Read the discussion <ArrowUpRight size={13} /></a>}</div>
-        <p className="detail-disclaimer">Briefs are templates for original work, not AI-generated analysis. No source transcripts or full articles are reproduced.</p>
+        <div className="detail-buttons">{!selected.id.startsWith('demo:') && <a className="button primary" href={selected.url} target="_blank" rel="noreferrer">Open original <ExternalLink size={14} /></a>}<button className="button secondary" onClick={() => toggleSaved(selected)}><Bookmark size={14} />{savedIds.has(selected.id) ? 'Remove from reading list' : 'Save for later'}</button><button className="button secondary" onClick={() => copyBrief(selected)}><Copy size={14} />Copy AI prompt</button>{selected.discussionUrl !== selected.url && <a className="text-link" href={selected.discussionUrl} target="_blank" rel="noreferrer">Read the discussion <ArrowUpRight size={13} /></a>}</div>
+        <p className="detail-disclaimer">Prompts and title patterns are templates and simple rules, not AI-generated analysis. No source transcripts or full articles are reproduced.</p>
       </aside>
     </div>}
     {toast && <div className="toast" role="status"><Check size={15} />{toast}<button className="icon-button" onClick={() => setToast('')} aria-label="Dismiss notification"><X size={13} /></button></div>}
   </div>;
 }
 
+function SignalBadges({ signals }: { signals?: ReturnType<typeof itemSignals> }) {
+  if (!signals) return null;
+  return <>
+    {signals.outlier !== null && signals.outlier >= 1.5 && <span className={`signal-badge ${signals.breakout ? 'breakout' : ''}`} title="Views divided by the median of this channel's recent videos"><Zap size={10} />{formatMultiplier(signals.outlier)} outlier</span>}
+    {signals.hiddenGem && <span className="signal-badge gem">Hidden gem</span>}
+    {signals.velocity !== null && <span className="signal-metric" title="Views divided by approximate age in days">≈{number.format(signals.velocity)}/day</span>}
+  </>;
+}
 function NavButton({ active, onClick, icon, label, count, badge }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string; count?: number; badge?: string }) {
   return <button className={`nav-item ${active ? 'active' : ''}`} onClick={onClick} aria-current={active ? 'page' : undefined}>{icon}<span>{label}</span>{count !== undefined && <small>{count}</small>}{badge && <small className={badge === 'NEW' ? 'new-badge' : ''}>{badge}</small>}</button>;
 }
@@ -422,15 +449,15 @@ const adLibraries = [
   { name: 'LinkedIn Ad Library', platform: 'B2B & PROFESSIONAL', letter: 'in', color: 'blue', url: 'https://www.linkedin.com/ad-library/', description: 'Find B2B messaging from cloud and developer-tool advertisers. Review positioning and offers.', tags: ['B2B', 'Positioning', 'Offers'], limitation: 'No global best-converting or highest-ROAS ranking is available here.' },
 ];
 
-function AdLibraries() {
-  return <section className="ads-page"><p className="ads-note">Links to official libraries, not scraped feeds. No ads or performance numbers are imported; great creative does not prove performance.</p><div className="library-grid">{adLibraries.map((library) => <a className="library-card" href={library.url} key={library.name} target="_blank" rel="noreferrer"><div className="library-top"><span className={`library-logo ${library.color}`}>{library.letter}</span><ArrowUpRight size={18} /></div><span className="eyebrow">{library.platform}</span><h2>{library.name}</h2><p>{library.description}</p><div className="library-tags">{library.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><div className="library-limitation"><CircleHelp size={13} /><span>{library.limitation}</span></div></a>)}</div><div className="research-checklist"><div><Sparkles size={20} /><h3>Look for patterns.<br />Not promises.</h3><p>A practical lens for researching SRE and cloud ads.</p></div><div>{['Who is the audience: on-call engineer, platform lead, or buyer?', 'What pain does the opening line make concrete?', 'Does the creative demonstrate the product or just promise an outcome?', 'What evidence supports the claim, and what is missing?', 'How could you test an original angle with your own campaign data?'].map((text, index) => <p key={text}><span>0{index + 1}</span>{text}</p>)}</div></div></section>;
+function AdLibraries({ ads, collection }: { ads?: ManualReport['ads']; collection?: ManualReport['adCollection'] }) {
+  return <section className="ads-page">{ads && <AdFeed ads={ads} collection={collection} />}<p className="ads-note">Official libraries. Meta and LinkedIn keyword samples are collected; Google and TikTok are links only. No clicks or conversions are public; great creative does not prove performance.</p><div className="library-grid">{adLibraries.map((library) => <a className="library-card" href={library.url} key={library.name} target="_blank" rel="noreferrer"><div className="library-top"><span className={`library-logo ${library.color}`}>{library.letter}</span><ArrowUpRight size={18} /></div><span className="eyebrow">{library.platform}</span><h2>{library.name}</h2><p>{library.description}</p><div className="library-tags">{library.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><div className="library-limitation"><CircleHelp size={13} /><span>{library.limitation}</span></div></a>)}</div><div className="research-checklist"><div><Sparkles size={20} /><h3>Look for patterns.<br />Not promises.</h3><p>A practical lens for researching SRE and cloud ads.</p></div><div>{['Who is the audience: on-call engineer, platform lead, or buyer?', 'What pain does the opening line make concrete?', 'Does the creative demonstrate the product or just promise an outcome?', 'What evidence supports the claim, and what is missing?', 'How could you test an original angle with your own campaign data?'].map((text, index) => <p key={text}><span>0{index + 1}</span>{text}</p>)}</div></div></section>;
 }
 
 function Sources({ report, demo }: { report: Report | null; demo: boolean }) {
   return <section className="sources-page"><SourceCatalog /><RedditResearch links={report?.researchLinks} /><div className="section-heading"><h2>Official API connections.</h2><p>These are API statuses, not public-page collection statuses. Credentials stay in the collector; browser results and failures appear below the normal feed.</p></div><div className="source-setup-list">{(['youtube', 'x', 'hackernews'] as const).map((id) => {
     const source = report?.sources.find((entry) => entry.id === id);
     return <article className="setup-card" key={id}><SourceIcon source={id} /><div><h3>{sourceNames[id]}<span className={`source-state ${source?.status === 'ok' ? 'ok' : ''}`}>{demo ? 'Demo only' : source?.status === 'ok' ? 'Collected' : source?.status?.replace('_', ' ') || 'Not collected'}</span></h3><p>{source?.message || 'Run collection to check source status.'}</p><code>{id === 'youtube' ? 'Secret: YOUTUBE_API_KEY' : id === 'x' ? 'Secret: X_BEARER_TOKEN · API access may be billable' : 'Public Algolia API · no credential required'}</code><small>{source?.requests || 0} requests in this snapshot · up to {source?.windowDays || 7} days · bounded sample</small></div></article>;
-  })}</div><div className="setup-instructions"><Command size={20} /><div><h3>Run it locally. Schedule it on GitHub.</h3><p>Add credentials as repository Actions secrets, then run the Weekly signal workflow. For local collection, copy .env.example to .env and run:</p><pre>node --env-file=.env scripts/collect.mjs</pre><p>The browser cannot save credentials or run provider searches. Reload only fetches the latest JSON snapshot.</p></div></div><div className="section-heading"><h2>Beyond the connected sources</h2><p>Manual research links. No automated feeds or popularity metrics are claimed.</p></div><div className="research-links"><a href="https://www.linkedin.com/search/results/content/?keywords=site%20reliability%20engineering" target="_blank" rel="noreferrer"><span className="research-letter">in</span><div><strong>LinkedIn</strong><p>Professional SRE discussions. Search may require sign-in; API access is permission-dependent.</p></div><ExternalLink size={16} /></a><a href="https://www.instagram.com/" target="_blank" rel="noreferrer"><span className="research-letter instagram">◎</span><div><strong>Instagram</strong><p>Explore creators and hashtags manually. There is no connected global viral-content search here.</p></div><ExternalLink size={16} /></a><a href="https://ads.tiktok.com/business/creativecenter/" target="_blank" rel="noreferrer"><span className="research-letter tiktok">♪</span><div><strong>TikTok</strong><p>Use Creative Center for research. Research API eligibility is not assumed.</p></div><ExternalLink size={16} /></a></div><div className="methodology"><ShieldCheck size={20} /><div><h3>What “sample rank” actually means</h3><p>YouTube is ordered by views; X by likes + replies + reposts + quotes; Hacker News by points. Percentiles are calculated within each collected source sample, not across the whole platform. A rank of #1 does not prove a trend is viral.</p><p>Collection runs weekly. Growth and traffic velocity are not measured. Missing metrics stay unavailable instead of being invented. No LLM is required, and this version does not claim semantic AI analysis.</p></div></div></section>;
+  })}</div><div className="setup-instructions"><Command size={20} /><div><h3>Run it locally. Schedule it on GitHub.</h3><p>Add credentials as repository Actions secrets, then run the Weekly signal workflow. For local collection, copy .env.example to .env and run:</p><pre>node --env-file=.env scripts/collect.mjs</pre><p>The browser cannot save credentials or run provider searches. Reload only fetches the latest JSON snapshot.</p></div></div><div className="section-heading"><h2>Beyond the connected sources</h2><p>Manual research links. No automated feeds or popularity metrics are claimed.</p></div><div className="research-links"><a href="https://www.linkedin.com/search/results/content/?keywords=site%20reliability%20engineering" target="_blank" rel="noreferrer"><span className="research-letter">in</span><div><strong>LinkedIn</strong><p>Professional SRE discussions. Search may require sign-in; API access is permission-dependent.</p></div><ExternalLink size={16} /></a><a href="https://www.instagram.com/" target="_blank" rel="noreferrer"><span className="research-letter instagram">◎</span><div><strong>Instagram</strong><p>Explore creators and hashtags manually. There is no connected global viral-content search here.</p></div><ExternalLink size={16} /></a><a href="https://ads.tiktok.com/business/creativecenter/" target="_blank" rel="noreferrer"><span className="research-letter tiktok">♪</span><div><strong>TikTok</strong><p>Use Creative Center for research. Research API eligibility is not assumed.</p></div><ExternalLink size={16} /></a></div><div className="methodology"><ShieldCheck size={20} /><div><h3>What “sample rank” actually means</h3><p>YouTube is ordered by views; X by likes + replies + reposts + quotes; Hacker News by points. Percentiles are calculated within each collected source sample, not across the whole platform. A rank of #1 does not prove a trend is viral.</p><p>Collection runs weekly. The outlier score divides a video's views by the median of its channel's recent uploads (only channels in Creators); views per day is views over the approximate age. Neither measures live growth. Missing metrics stay unavailable instead of being invented. No LLM is required, and this version does not claim semantic AI analysis.</p></div></div></section>;
 }
 
 function SourceCatalog() {
@@ -443,7 +470,7 @@ function SourceCatalog() {
       <details><summary>Hashtag embeds · TikTok (experimental)</summary><p>Public embed pages for topic hashtags, with view counts. Samples are not necessarily recent, have no publish date and may stop working without notice.</p></details>
       <details><summary>X · Official API only</summary><p>Needs an X bearer token. No public scraper is connected: the tested alternatives either lack metrics or do not permit republication.</p></details>
       <details><summary>Apify actors · Not integrated</summary><p>An actor can be another provider for a platform, but no actor or token is connected here. Integration needs a verified actor input/output mapping, an account token and an approved spending limit. No paid actors have been run.</p></details>
-      <details><summary>Ad libraries · Research only</summary><p>Libraries are sources too, but competitors' clicks, CTR and conversions are generally private. Available public reach or impressions must be labeled as such. Actual clicks require access to your own ad account. No ad data has been imported.</p><AdLibraries /></details>
+      <details><summary>Ad libraries · Public samples and links</summary><p>Meta and LinkedIn are sampled by keyword (advertiser, excerpt, thumbnail and link); see Ad libraries. Competitors' clicks, CTR and conversions are generally private. Actual clicks require access to your own ad account.</p><AdLibraries /></details>
     </div>
   </section>;
 }

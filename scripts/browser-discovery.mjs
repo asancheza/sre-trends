@@ -16,6 +16,7 @@ try {
     'min-views': { type: 'string', default: '1001' },
     'creator-limit': { type: 'string', default: '40' },
     'creator-seeds': { type: 'string', default: 'https://www.youtube.com/@st.moreau/videos' },
+    'ad-queries': { type: 'string', default: 'observability,kubernetes,devops,platform engineering' },
   } });
   const options = z.object({
     query: z.string().trim().min(2).max(600).refine((value) => {
@@ -31,21 +32,27 @@ try {
     minViews: z.coerce.number().int().min(1001),
     creatorLimit: z.coerce.number().int().min(0).max(50),
     creatorSeeds: z.array(youtubeChannelUrlSchema).max(3),
+    adQueries: z.array(z.string().min(2).max(64)).max(6),
   }).parse({
     ...values, sources: values.sources.split(',').map((value) => value.trim()),
     communities: values.communities.split(',').map((value) => value.trim()),
     perTopic: values['per-topic'], minViews: values['min-views'],
     creatorLimit: values['creator-limit'],
     creatorSeeds: values['creator-seeds'].split(',').map((value) => value.trim()).filter(Boolean),
+    adQueries: values['ad-queries'].split(',').map((value) => value.trim()).filter(Boolean),
   });
   const report = await browserDiscover(options);
   await mkdir(new URL('../reports/manual/', import.meta.url), { recursive: true });
   await writeFile(new URL('../reports/manual/latest.json', import.meta.url), `${JSON.stringify(report, null, 2)}\n`);
   for (const source of report.sources) console.log(`${source.id}: ${source.status} (${source.count}) — ${source.message}`);
   if (report.creatorCollection) console.log(`creators: ${report.creatorCollection.status} (${report.creators.length}) — ${report.creatorCollection.message}`);
+  if (report.adCollection) console.log(`ads: ${report.adCollection.status} (${report.ads.length}) — ${report.adCollection.message}`);
   console.log('Saved reports/manual/latest.json. The Actions workflow publishes it to Discover and Weekly without committing scraped data to Git. Local files can also be imported.');
-  if (report.sources.some((source) => source.status !== 'ok') ||
-      report.creatorCollection && report.creatorCollection.status !== 'ok') process.exitCode = 1;
+  // A single blocked platform is a warning; only an empty collection fails the run.
+  const problems = [...report.sources, { id: 'creators', ...report.creatorCollection }, { id: 'ads', ...report.adCollection }]
+    .filter((entry) => entry.status && entry.status !== 'ok');
+  for (const entry of problems) console.log(`::warning title=${entry.id} ${entry.status}::${entry.message.replace(/\s+/g, ' ')}`);
+  if (!report.items.length) process.exitCode = 1;
 } catch (error) {
   console.error(error instanceof Error ? error.message : 'Manual browser discovery failed.');
   process.exitCode = 1;

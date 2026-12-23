@@ -21,7 +21,7 @@ hash routes so refreshes work on static GitHub Pages without server rewrites.
 | Substack, Medium | RSS titles and links from selected publications and topic tags (manual workflow) | No credential; no engagement metrics |
 | TikTok | Public hashtag embeds with view counts (manual workflow, experimental) | No credential |
 | LinkedIn, Instagram | Clearly labeled manual research links | Platform sign-in or separate API approval may be required |
-| Ads | Official Meta, Google, LinkedIn and TikTok library links | Research only; no ads or performance metrics are imported |
+| Ads | Meta and LinkedIn public ad library keyword samples (manual workflow); Google and TikTok links | No credential; no clicks or conversions are published |
 
 YouTube and X remain visibly **not configured** until credentials are supplied.
 Sources that return errors are reported explicitly and make collection exit nonzero.
@@ -168,9 +168,32 @@ not global traffic, growth, ad conversions or ROAS.
 Sources & setup separates platforms from providers: official APIs, public HTML /
 Chromium, RSS, hashtag embeds, and unconfigured future providers. Apify actors are **not integrated** or
 run; they require a verified actor mapping, token and approved spending limit.
-Ad libraries are listed in the
-source catalog as research-only; competitors' clicks and conversions are not
+Ad libraries are limited to the keyword samples above; competitors' clicks and conversions are not
 assumed public, and reach or impressions must not be relabeled as clicks.
+
+Ad libraries: `--ad-queries` (workflow input `ad_queries`, default
+`observability,kubernetes,devops,platform engineering`, up to six, empty disables) samples
+up to eight ads per keyword from the public Meta (US, active) and LinkedIn libraries.
+Only advertiser, a 280-character excerpt, start date, thumbnail and a link are kept.
+Meta may answer HTTP 403 and still render results; nothing solves or bypasses captchas.
+Both platforms' terms restrict automated collection, so review them before relying on it.
+TikTok's library shows a captcha and Google's was not verified, so both stay links.
+
+### Signals
+
+- **Outlier**: a video's views divided by the median of that channel's recent uploads
+  (channels in Creators only). `2×` or more is a breakout; a breakout from a channel
+  under 100K subscribers is a hidden gem. Very high ratios often reflect paid promotion.
+- **Views per day**: views over the approximate age. Not a measured growth rate.
+- **Analyze idea / Copy AI prompt**: rule-based title pattern and a prompt for your own
+  AI tool. The app calls no model.
+
+The MCP server (`npm run mcp` or `node scripts/mcp.mjs`) also exposes `find_outliers`,
+which reads the published snapshot. Thumbnails load directly from platform CDNs
+(allowlisted hosts); signed Meta, LinkedIn and TikTok image URLs can expire.
+
+A failed platform is reported in the UI and as a workflow warning; the run fails only
+when no items are collected.
 
 The JSON is gitignored under `reports/manual/`, `public/data/manual-latest.json`
 and `docs/data/manual-latest.json`: it is not committed to Git or added to releases.
@@ -181,7 +204,7 @@ rather than API response order; its deployment artifact also has one-day retenti
 is public. UI expiry does not guarantee deletion from CDN caches or previous
 deployment storage; this is not a deletion-synchronized Reddit API integration.
 User-downloaded copies remain under the user's control. Partial results are preserved even when
-another platform fails; those failures make the workflow fail visibly.
+another platform fails.
 
 Local equivalent:
 

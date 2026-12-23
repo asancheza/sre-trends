@@ -13,8 +13,7 @@ test('the stdio MCP server exposes the discovery tool and bounded input schema',
   try {
     await client.connect(transport);
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 1);
-    assert.equal(tools[0].name, 'discover_sre_content');
+    assert.deepEqual(tools.map((tool) => tool.name), ['discover_sre_content', 'find_outliers']);
     assert.equal(tools[0].inputSchema.properties.days.maximum, 30);
     assert.equal(tools[0].annotations.readOnlyHint, true);
     const result = await client.callTool({

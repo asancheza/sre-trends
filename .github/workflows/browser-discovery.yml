@@ -28,6 +28,10 @@ on:
         description: Optional public YouTube channel URLs (comma-separated, up to three)
         default: https://www.youtube.com/@st.moreau/videos
         required: false
+      ad_queries:
+        description: Keywords for the public Meta and LinkedIn ad libraries (up to six; empty disables)
+        default: observability,kubernetes,devops,platform engineering
+        required: false
       sources:
         description: Platforms
         type: choice
@@ -78,7 +82,8 @@ jobs:
           MIN_VIEWS: ${{ inputs.min_views }}
           CREATOR_LIMIT: ${{ inputs.creator_limit }}
           CREATOR_SEEDS: ${{ inputs.creator_seeds }}
-        run: npm run discover:browser -- --query "$SEARCH_QUERY" --sources "$SOURCES" --communities "$COMMUNITIES" --days "$DAYS" --per-topic "$PER_TOPIC" --limit "$LIMIT" --min-views "$MIN_VIEWS" --creator-limit "$CREATOR_LIMIT" --creator-seeds "$CREATOR_SEEDS"
+          AD_QUERIES: ${{ inputs.ad_queries }}
+        run: npm run discover:browser -- --query "$SEARCH_QUERY" --sources "$SOURCES" --communities "$COMMUNITIES" --days "$DAYS" --per-topic "$PER_TOPIC" --limit "$LIMIT" --min-views "$MIN_VIEWS" --creator-limit "$CREATOR_LIMIT" --creator-seeds "$CREATOR_SEEDS" --ad-queries "$AD_QUERIES"
       - name: Downloadable results and source failures
         if: always()
         uses: actions/upload-artifact@v4

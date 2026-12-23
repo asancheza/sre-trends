@@ -5,7 +5,10 @@ import { parseTikTokEmbed } from '../lib/feeds.mjs';
 import { manualReportSchema } from '../lib/manual-schema.mjs';
 import { browserDiscover, fetchPublicHtml } from '../lib/browser-discovery.mjs';
 import { mergeCollectedItems } from '../lib/merge-discovery.mjs';
-import { collectYouTubeCreators, publicCountLowerBound } from '../lib/youtube-creators.mjs';
+import { collectYouTubeCreators, medianRecentViews, publicCountLowerBound } from '../lib/youtube-creators.mjs';
+import { allowedImageUrl } from '../lib/image-url.mjs';
+import { collectAds } from '../lib/ad-libraries.mjs';
+import { itemSignals, topOutliers, viewsPerDay } from '../lib/insights.mjs';
 
 const channelId = `UC${'a'.repeat(22)}`;
 const video = (id = 'abcdefghijk', views = '1,234 views') => ({
@@ -20,6 +23,47 @@ const reddit = (extra = {}) => ({
   'post-title': 'An actual title', permalink: '/r/sre/comments/abc123/a_title/',
   author: 'engineer', score: '42', 'comment-count': '7',
   'created-timestamp': '2026-12-20T14:00:00.123000+0000', 'is-promoted': null, ...extra,
+});
+
+test('images are limited to known platform CDNs over HTTPS', () => {
+  assert.ok(allowedImageUrl('https://scontent-sjc3-1.xx.fbcdn.net/a.jpg'));
+  assert.ok(allowedImageUrl('https://p16-sign.tiktokcdn-us.com/a.webp'));
+  for (const url of ['http://miro.medium.com/a.png', 'https://evil.example/a.png', 'https://fbcdn.net.evil.example/a.png',
+    'https://user@miro.medium.com/a.png', 'javascript:alert(1)']) assert.equal(allowedImageUrl(url), false, url);
+});
+
+test('ad samples dedupe creative variants, drop unsafe values and report blocked queries', async () => {
+  const record = (id, extra = {}) => ({ id, advertiser: 'Datadog', text: 'Watch your  clusters', imageUrl: 'https://evil.example/x.png', ...extra });
+  const result = await collectAds(['kubernetes', 'devops'], {
+    render: async (url) => {
+      if (url.includes('devops')) throw new Error('blocked');
+      return url.includes('linkedin') ? [record('1744809586', { advertiser: '' })]
+        : [record('1720435155650819'), record('1213377857224400'), record('"><script>')];
+    },
+  });
+  assert.deepEqual(result.ads.map((ad) => [ad.id, ad.text, ad.imageUrl]),
+    [['meta:1720435155650819', 'Watch your clusters', undefined]]);
+  assert.equal(result.ads[0].url, 'https://www.facebook.com/ads/library/?id=1720435155650819');
+  assert.equal(result.adCollection.status, 'partial');
+  assert.match(result.adCollection.message, /no accessible results for devops/);
+});
+
+test('outliers compare against the channel median and velocity reads abbreviated ages', () => {
+  assert.equal(medianRecentViews([1, 2, 3, 4].map(() => ({ viewsLabel: '2,000 views' }))), undefined);
+  assert.equal(medianRecentViews(['100', '200', '300', '400', '9,000'].map((n) => ({ viewsLabel: `${n} views` }))), 300);
+  const creator = { id: channelId, medianViews: 1000, subscribersLowerBound: 5000, sourceVideoIds: [] };
+  const item = (id, views, publishedLabel) => ({
+    id, source: 'youtube', creatorId: channelId, title: 'Why pods die', url: 'https://example.com', author: 'a',
+    topics: ['kubernetes'], publishedAt: null, publishedLabel, collectedAt: '2026-12-23T00:00:00.000Z', metrics: { views },
+  });
+  assert.equal(viewsPerDay(item('a', 4000, '2w ago')), 286);
+  assert.equal(viewsPerDay(item('a', 4000, 'Streamed 5h ago')), 4000);
+  assert.equal(viewsPerDay(item('a', 6000, '2mo ago')), 100);
+  assert.equal(viewsPerDay(item('a', 6000, null)), null);
+  assert.equal(itemSignals(item('a', 3000, '1d ago'), [creator]).hiddenGem, true);
+  assert.equal(itemSignals({ ...item('a', 3000, '1d ago'), source: 'tiktok' }, [creator]).outlier, null);
+  const top = topOutliers({ items: [item('a', 1500, '1d ago'), item('b', 2500, '1d ago'), item('c', 9000, '1d ago')], creators: [creator] }, { topic: 'Kubernetes' });
+  assert.deepEqual(top.map((entry) => entry.outlier), [9, 2.5]);
 });
 
 test('YouTube parses inert embedded JSON, deduplicates and preserves unavailable values', () => {
