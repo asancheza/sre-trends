@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assignedJson, parseYouTubeHtml, redditPostFromAttributes, rankManualItems } from '../lib/public-html.mjs';
-import { parseTikTokEmbed, parseRedditIndex, parseDevto, parseGithubTrending } from '../lib/feeds.mjs';
+import { parseTikTokEmbed, parseRedditIndex, parseDevto, parseGithubTrending, parseXTimeline } from '../lib/feeds.mjs';
 import { manualReportSchema, manualItemSchema } from '../lib/manual-schema.mjs';
 import { browserDiscover, fetchPublicHtml } from '../lib/browser-discovery.mjs';
 import { mergeCollectedItems } from '../lib/merge-discovery.mjs';
@@ -72,6 +72,22 @@ test('ad samples dedupe creative variants, drop unsafe values and report blocked
   assert.deepEqual(['< 1k', '20k-30k', '500k-1M'].map((range) => parseReach('linkedin', `Total Impressions\n${range}`).min), [0, 20000, 500000]);
   assert.equal(result.adCollection.status, 'partial');
   assert.match(result.adCollection.message, /no accessible results for devops/);
+});
+
+test('X profile widget keeps original posts with public counts', () => {
+  const tweet = (id_str, extra = {}) => ({ content: { tweet: {
+    id_str, full_text: 'Deleting alerts &amp; sleeping better https://t.co/abc', created_at: 'Wed Nov 12 21:08:00 +0000 2025',
+    favorite_count: 202, reply_count: 3, retweet_count: 76, user: { screen_name: 'sre_person' }, ...extra,
+  } } });
+  const entries = [tweet('1'), tweet('2', { full_text: 'RT @other: something long enough here' }),
+    tweet('3', { in_reply_to_screen_name: 'other' })];
+  const items = parseXTimeline(`<script id="__NEXT_DATA__" type="application/json">${
+    JSON.stringify({ props: { pageProps: { timeline: { entries } } } })}</script>`);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].title, 'Deleting alerts & sleeping better');
+  assert.deepEqual(items[0].metrics, { views: null, likes: 202, comments: 3, shares: 76, points: null });
+  assert.equal(manualItemSchema.parse(items[0]).url, 'https://x.com/sre_person/status/1');
+  assert.throws(() => parseXTimeline('<html>Rate limit exceeded</html>'), /no timeline/);
 });
 
 test('ad details keep safe destination links, audience and demographic shares', () => {

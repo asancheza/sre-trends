@@ -5,7 +5,7 @@ import { manualReportSchema } from '../lib/manual-schema.mjs';
 import { rankManualItems, redditPostFromAttributes } from '../lib/public-html.mjs';
 
 export type ManualReport = z.infer<typeof manualReportSchema>;
-const names = { youtube: 'YouTube', reddit: 'Reddit', tiktok: 'TikTok', substack: 'Substack', medium: 'Medium', instagram: 'Instagram', threads: 'Threads', techcrunch: 'TechCrunch', devto: 'dev.to', github: 'GitHub' };
+const names = { youtube: 'YouTube', x: 'X', reddit: 'Reddit', tiktok: 'TikTok', substack: 'Substack', medium: 'Medium', instagram: 'Instagram', threads: 'Threads', techcrunch: 'TechCrunch', devto: 'dev.to', github: 'GitHub' };
 const count = new Intl.NumberFormat('en');
 const attributes = ['post-title', 'permalink', 'author', 'score', 'comment-count', 'created-timestamp', 'is-promoted'];
 
