@@ -19,7 +19,7 @@ hash routes so refreshes work on static GitHub Pages without server rewrites.
 | X | Recent matching posts and available public metrics | `X_BEARER_TOKEN` with recent-search access; API reads may be billable |
 | Reddit | Top posts for r/sre, r/devops and r/kubernetes; titles from the Google News index when blocked (manual workflow) | No credential; no votes or comments from the index |
 | Substack, Medium, TechCrunch | RSS titles and links from selected publications and topic tags (manual workflow) | No credential; no engagement metrics |
-| GitHub | Trending repositories of the week (all, Go, HCL, Shell) with new stars, filtered by infrastructure, cloud, SRE and LLM terms (manual workflow) | Public page, no credential |
+| GitHub | Trending repositories of the week (all, Go, HCL, Shell, Python, Rust, C++, Dockerfile) with new stars, filtered by infrastructure, cloud, SRE and LLM terms (manual workflow) | Public page, no credential |
 | dev.to | Most-reacted articles of the window by tag, with reactions and comments (manual workflow) | Public API, no credential |
 | TikTok | Public hashtag embeds with view counts (manual workflow, experimental) | No credential |
 | Instagram, Threads | Public popular and search pages, ranked by likes (manual workflow, experimental) | No credential |
