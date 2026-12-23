@@ -8,6 +8,7 @@ import { mergeCollectedItems } from '../lib/merge-discovery.mjs';
 import { collectYouTubeCreators, medianRecentViews, publicCountLowerBound } from '../lib/youtube-creators.mjs';
 import { allowedImageUrl } from '../lib/image-url.mjs';
 import { collectAds } from '../lib/ad-libraries.mjs';
+import { instagramPostFromMeta, threadsPost } from '../lib/social.mjs';
 import { itemSignals, topOutliers, viewsPerDay } from '../lib/insights.mjs';
 
 const channelId = `UC${'a'.repeat(22)}`;
@@ -23,6 +24,25 @@ const reddit = (extra = {}) => ({
   'post-title': 'An actual title', permalink: '/r/sre/comments/abc123/a_title/',
   author: 'engineer', score: '42', 'comment-count': '7',
   'created-timestamp': '2026-12-20T14:00:00.123000+0000', 'is-promoted': null, ...extra,
+});
+
+test('Instagram and Threads posts keep public counts, dates and canonical links', () => {
+  const reel = instagramPostFromMeta({
+    url: 'https://www.instagram.com/reel/Abc_1-2/',
+    description: '152K likes, 1,052 comments - dev.ops on May 21, 2026: "Kubernetes\nin 2 minutes". ',
+    image: 'https://scontent-x.cdninstagram.com/a.jpg',
+  });
+  assert.equal(reel.id, 'instagram:Abc_1-2');
+  assert.equal(reel.title, 'Kubernetes in 2 minutes');
+  assert.equal(reel.publishedAt, '2026-05-21T00:00:00.000Z');
+  assert.deepEqual([reel.metrics.likes, reel.metrics.comments], [152000, 1052]);
+  assert.equal(instagramPostFromMeta({ url: 'https://www.instagram.com/reel/x/', description: 'Log in to Instagram' }), null);
+
+  const record = { path: '/@some.one/post/DeJ_1', publishedAt: '2026-12-01T10:00:00.000Z', text: 'On-call tips', image: null, likes: '1.2K', comments: '', shares: '3' };
+  const post = threadsPost(record);
+  assert.equal(post.url, 'https://www.threads.com/@some.one/post/DeJ_1');
+  assert.deepEqual([post.metrics.likes, post.metrics.comments, post.metrics.shares], [1200, 0, 3]);
+  assert.equal(threadsPost({ ...record, path: 'https://evil.example/@a/post/b' }), null);
 });
 
 test('images are limited to known platform CDNs over HTTPS', () => {

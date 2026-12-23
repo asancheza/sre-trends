@@ -8,7 +8,7 @@ import { youtubeChannelUrlSchema } from '../lib/creator-schema.mjs';
 try {
   const { values } = parseArgs({ options: {
     query: { type: 'string', default: 'site reliability engineering,kubernetes,observability,platform engineering,cloud engineering,ai engineering,llm engineering,cloud costs,software engineer career,staff engineer career,system design interview,sre tools,devops tools,kubernetes troubleshooting,terraform tutorial,opentelemetry tutorial,cncf,kubecon,devsecops' },
-    sources: { type: 'string', default: 'youtube,reddit,tiktok,substack,medium' },
+    sources: { type: 'string', default: 'youtube,reddit,tiktok,substack,medium,instagram,threads' },
     communities: { type: 'string', default: 'sre,devops,kubernetes' },
     days: { type: 'string', default: '7' },
     limit: { type: 'string', default: '200' },
@@ -23,7 +23,7 @@ try {
       const topics = value.split(',').map((topic) => topic.trim());
       return topics.length <= 24 && topics.every((topic) => topic.length >= 2 && topic.length <= 64);
     }, 'Use one to twenty-four comma-separated topics, each 2–64 characters'),
-    sources: z.array(manualSourceSchema).min(1).max(5)
+    sources: z.array(manualSourceSchema).min(1).max(7)
       .refine((sources) => new Set(sources).size === sources.length, 'Sources must be unique'),
     communities: z.array(z.string().regex(/^[a-zA-Z0-9_]{2,30}$/)).min(1).max(3),
     days: z.coerce.number().int().min(1).max(30),

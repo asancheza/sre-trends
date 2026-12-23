@@ -10,6 +10,8 @@ export function playerUrl(item: { id: string; source: string }) {
   if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube}`;
   const [, tiktok] = item.id.match(/^tiktok:(\d+)$/) || [];
   if (tiktok) return `https://www.tiktok.com/player/v1/${tiktok}`;
+  const [, reel] = item.id.match(/^instagram:([\w-]+)$/) || [];
+  if (reel) return `https://www.instagram.com/reel/${reel}/embed/`;
 }
 
 export default function Thumbnail({ src, className = 'thumbnail', children }: { src?: string; className?: string; children?: React.ReactNode }) {

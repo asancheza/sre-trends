@@ -36,7 +36,11 @@ on:
         description: Platforms
         type: choice
         options:
+          - youtube,reddit,tiktok,substack,medium,instagram,threads
           - youtube,reddit,tiktok,substack,medium
+          - instagram,threads
+          - instagram
+          - threads
           - youtube,reddit
           - youtube
           - reddit
@@ -44,7 +48,7 @@ on:
           - substack
           - medium
           - substack,medium
-        default: youtube,reddit,tiktok,substack,medium
+        default: youtube,reddit,tiktok,substack,medium,instagram,threads
       communities:
         description: Reddit communities (up to three, comma-separated)
         default: sre,devops,kubernetes

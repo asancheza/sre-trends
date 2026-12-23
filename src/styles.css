@@ -69,6 +69,8 @@
 .detail-image.tiktok{max-width:220px;aspect-ratio:9/16}
 .detail-player{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin-bottom:16px;background:#000}
 .detail-player.tiktok{max-width:300px;aspect-ratio:9/16}
+.detail-player.instagram{max-width:360px;height:620px;aspect-ratio:auto;background:#fff}
+.source-icon.instagram{color:#d98ac0}.source-icon.threads{color:#e6e6ea}
 .ad-image img{object-fit:contain}.ad-image{aspect-ratio:1/1}
 .signal-badge{display:inline-flex;align-items:center;gap:3px;border:1px solid #33343d;border-radius:4px;padding:1px 5px;font-size:9px;color:#aeafbb;white-space:nowrap}
 .signal-badge.breakout{border-color:#4c7a5a;color:#8fd6a4}

@@ -20,6 +20,7 @@ hash routes so refreshes work on static GitHub Pages without server rewrites.
 | Reddit | Manual weekly-top links for r/sre, r/devops and r/kubernetes | No posts or metrics imported; no API credential required for links |
 | Substack, Medium | RSS titles and links from selected publications and topic tags (manual workflow) | No credential; no engagement metrics |
 | TikTok | Public hashtag embeds with view counts (manual workflow, experimental) | No credential |
+| Instagram, Threads | Public popular and search pages, ranked by likes (manual workflow, experimental) | No credential |
 | LinkedIn, Instagram | Clearly labeled manual research links | Platform sign-in or separate API approval may be required |
 | Ads | Meta and LinkedIn public ad library keyword samples (manual workflow); Google and TikTok links | No credential; no clicks or conversions are published |
 
@@ -104,6 +105,11 @@ the public `tiktok.com/embed/tag/<tag>` pages. That data format is undocumented:
 samples are not necessarily recent, have no publish date and may stop working.
 The `#sre` tag is additionally filtered for technical terms. Platform terms may
 restrict automated collection; review them before reusing this collector.
+Instagram (`instagram.com/popular/<tag>`) and Threads search are read with headless
+Chromium and no account, for the first five topic tags and up to ten posts per tag.
+Instagram popular reels are not filtered by date; Threads is filtered to the window.
+Meta's terms prohibit automated collection, so enable these sources at your own risk.
+Opening a signal plays YouTube, TikTok and Instagram items in an embedded player.
 X has no public-page collector: it needs the official API (`X_BEARER_TOKEN`).
 
 After each manual run, **Deploy Pages** publishes the available results in
