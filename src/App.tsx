@@ -120,9 +120,9 @@ function App() {
         if (response.status === 404) return null;
         if (!response.ok) throw new Error(`Manual collection unavailable (HTTP ${response.status}).`);
         const snapshot = manualReportSchema.parse(await response.json());
-        const remaining = Date.parse(snapshot.generatedAt) + 86_400_000 - Date.now();
+        const remaining = Date.parse(snapshot.generatedAt) + 36 * 3_600_000 - Date.now();
         if (remaining <= 0) throw new Error('The published browser collection has expired. Run the manual workflow to refresh it.');
-        if (remaining > 86_700_000) throw new Error('The browser collection timestamp is in the future.');
+        if (remaining > 36 * 3_600_000 + 300_000) throw new Error('The browser collection timestamp is in the future.');
         expires = setTimeout(() => {
           setPublishedManual(null);
           setManualError('The published browser collection has expired. Run the manual workflow to refresh it.');

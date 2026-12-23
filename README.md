@@ -132,7 +132,8 @@ Overview contains collection
 metrics, topic pulse, API connections, snapshot dates, workflow links and import
 controls. Demo mode is available outside Discover's primary browsing flow.
 The browser hides
-published snapshots after 24 hours; run the workflow again to refresh them.
+published snapshots after 36 hours. The workflow runs daily (10:23 UTC, with the
+default settings and a 30-day window); run it manually to refresh sooner.
 
 Alternatively, download and unzip the workflow artifact, then import `latest.json`
 in either view. Both views share the imported results while the app remains open.
@@ -143,7 +144,7 @@ browser-local reading list.
 ### Creators and related videos
 
 The **Creators** view discovers YouTube channels from the collected videos'
-public channel IDs. The manual workflow checks up to 40 candidate channel pages
+public channel IDs. The workflow checks up to 100 candidate channel pages
 (configured seed URLs first, then the most-viewed channel of each topic in turn),
 and opens their ordinary public **Popular** tab. It retains up to five qualifying videos per eligible creator across the
 channel's full history, independently of the discovery search's date window.
@@ -159,9 +160,9 @@ comes from the public tab, not a claim of platform-wide virality or recent growt
 These are bounded page samples, not exhaustive channel archives.
 
 Use `--creator-limit 0` to disable this step, or `--creator-limit 1` for a smaller
-run; the maximum is 50. `--creator-seeds` accepts up to three comma-separated
+run; the maximum is 100. `--creator-seeds` accepts up to three comma-separated
 public YouTube channel URLs. Excluded channels and extraction failures are
-visible in Overview. Creator metadata shares the manual snapshot's 24-hour
+visible in Overview. Creator metadata shares the manual snapshot's 36-hour
 display lifetime and is not committed to Git. UI JSON exports retain the original
 API report fields and include a separate `browserCollection` for browser results
 and creators; demo exports never include the real browser collection.

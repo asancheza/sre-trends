@@ -1,7 +1,9 @@
 name: Manual browser discovery
-run-name: Browser discovery · ${{ inputs.query }}
+run-name: Browser discovery · ${{ inputs.query || 'daily schedule' }}
 
 on:
+  schedule:
+    - cron: '23 10 * * *'
   workflow_dispatch:
     inputs:
       query:
@@ -21,8 +23,8 @@ on:
         default: '1001'
         required: true
       creator_limit:
-        description: Maximum YouTube creator pages to check (0-50; each retains up to five popular videos)
-        default: '40'
+        description: Maximum YouTube creator pages to check (0-100; each retains up to five popular videos)
+        default: '100'
         required: true
       creator_seeds:
         description: Optional public YouTube channel URLs (comma-separated, up to three)
@@ -89,12 +91,18 @@ jobs:
           CREATOR_LIMIT: ${{ inputs.creator_limit }}
           CREATOR_SEEDS: ${{ inputs.creator_seeds }}
           AD_QUERIES: ${{ inputs.ad_queries }}
-        run: npm run discover:browser -- --query "$SEARCH_QUERY" --sources "$SOURCES" --communities "$COMMUNITIES" --days "$DAYS" --per-topic "$PER_TOPIC" --limit "$LIMIT" --min-views "$MIN_VIEWS" --creator-limit "$CREATOR_LIMIT" --creator-seeds "$CREATOR_SEEDS" --ad-queries "$AD_QUERIES"
+        # Scheduled runs have no inputs, so they use the script defaults.
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            npm run discover:browser -- --days 30
+          else
+            npm run discover:browser -- --query "$SEARCH_QUERY" --sources "$SOURCES" --communities "$COMMUNITIES" --days "$DAYS" --per-topic "$PER_TOPIC" --limit "$LIMIT" --min-views "$MIN_VIEWS" --creator-limit "$CREATOR_LIMIT" --creator-seeds "$CREATOR_SEEDS" --ad-queries "$AD_QUERIES"
+          fi
       - name: Downloadable results and source failures
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: manual-discovery-latest
           path: reports/manual/latest.json
-          retention-days: 1
+          retention-days: 2
           if-no-files-found: warn

@@ -14,7 +14,7 @@ try {
     limit: { type: 'string', default: '200' },
     'per-topic': { type: 'string', default: '20' },
     'min-views': { type: 'string', default: '1001' },
-    'creator-limit': { type: 'string', default: '40' },
+    'creator-limit': { type: 'string', default: '100' },
     'creator-seeds': { type: 'string', default: 'https://www.youtube.com/@st.moreau/videos' },
     'ad-queries': { type: 'string', default: 'observability,kubernetes,devops,platform engineering' },
   } });
@@ -30,7 +30,7 @@ try {
     limit: z.coerce.number().int().min(1).max(200),
     perTopic: z.coerce.number().int().min(1).max(25),
     minViews: z.coerce.number().int().min(1001),
-    creatorLimit: z.coerce.number().int().min(0).max(50),
+    creatorLimit: z.coerce.number().int().min(0).max(100),
     creatorSeeds: z.array(youtubeChannelUrlSchema).max(3),
     adQueries: z.array(z.string().min(2).max(64)).max(6),
   }).parse({
