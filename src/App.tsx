@@ -4,7 +4,7 @@ import {
   AudioLines, Bookmark, Check, ChevronDown, CircleHelp,
   Command, Compass, Copy, Download, ExternalLink, FileText, Github,
   Globe2, Layers3, Menu, MessageCircle, MoreHorizontal, Radio,
-  RefreshCw, Search, Settings2, ShieldCheck, Sparkles, Target, Users, X, Zap,
+  RefreshCw, Search, Settings2, ShieldCheck, Sparkles, Target, TrendingUp, Users, X, Zap,
 } from 'lucide-react';
 import { reportSchema } from '../lib/schema.mjs';
 import { redditResearchLinks } from '../lib/research.mjs';
@@ -14,9 +14,10 @@ import { createDemo } from './demo';
 import Home from './Home';
 import ManualDiscovery, { type ManualReport } from './ManualDiscovery';
 import Creators, { CreatorVideos } from './Creators';
+import Working from './Working';
 import AdFeed from './Ads';
 import Thumbnail, { playerUrl, thumbnailUrl } from './Thumbnail';
-import { contentBrief, creatorFor, formatMultiplier, itemSignals, titlePattern } from '../lib/insights.mjs';
+import { contentBrief, creatorFor, formatMultiplier, itemSignals, matchesCreatorSize, matchesSignal, relativeScores, titlePattern, weeklyStrategyBrief } from '../lib/insights.mjs';
 import type { Item, Report, Source, View } from './types';
 
 const sourceIds = ['youtube', 'x', 'hackernews', 'reddit', 'tiktok', 'instagram', 'threads', 'substack', 'medium'] as const;
@@ -60,13 +61,14 @@ function App() {
   const [reload, setReload] = useState(0);
   const [view, setView] = useState<View>(() => {
     const route = location.hash.split('/')[2];
-    return route === 'overview' || route === 'creators' || route === 'weekly' || route === 'ads' || route === 'sources' || route === 'saved' ? route : 'discover';
+    return route === 'overview' || route === 'working' || route === 'creators' || route === 'weekly' || route === 'ads' || route === 'sources' || route === 'saved' ? route : 'discover';
   });
   const [platform, setPlatform] = useState<Source | 'all'>('all');
   const [topic, setTopic] = useState('all');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('score');
   const [signal, setSignal] = useState('all');
+  const [size, setSize] = useState('all');
   const [selected, setSelected] = useState<Item | null>(null);
   const [mobileNav, setMobileNav] = useState(false);
   const [toast, setToast] = useState('');
@@ -171,7 +173,7 @@ function App() {
   }, [toast]);
 
   function navigate(next: View) {
-    setView(next); setMobileNav(false); setQuery(''); setTopic('all'); setPlatform('all'); setSignal('all');
+    setView(next); setMobileNav(false); setQuery(''); setTopic('all'); setPlatform('all'); setSignal('all'); setSize('all');
     window.scrollTo(0, 0);
   }
   function focusSearch() {
@@ -208,12 +210,22 @@ function App() {
     }
   }
 
+  async function copyStrategy() {
+    try {
+      await navigator.clipboard.writeText(weeklyStrategyBrief(collected, creators));
+      setToast('Strategist prompt copied. Paste it into your AI assistant.');
+    } catch {
+      setToast('Clipboard access failed. Use the weekly_strategy MCP tool instead.');
+    }
+  }
+
   const browserReport = demo ? null : manualReport || publishedManual;
   const creators = browserReport?.creators || [];
   const selectedCreator = selected ? creatorFor(selected, creators) : undefined;
   const selectedSignals = selected ? itemSignals(selected, creators) : undefined;
   const collected = useMemo(() => mergeCollectedItems(report, browserReport), [report, browserReport]);
   const signals = useMemo(() => new Map([...collected, ...saved].map((item) => [item.id, itemSignals(item, creators)])), [collected, saved, creators]);
+  const scores = useMemo(() => relativeScores([...new Map([...saved, ...collected].map((item) => [item.id, item])).values()]), [collected, saved]);
   const topics = useMemo(() => [...new Set([...(report?.topics || []), ...collected.flatMap((item) => item.topics)])], [report, collected]);
   const facetItems = useMemo(() => (view === 'saved' ? saved : collected)
     .filter((item) => platform === 'all' || item.source === platform), [view, saved, collected, platform]);
@@ -225,12 +237,13 @@ function App() {
     const value = (item: Item) => (sort === 'outlier' ? signals.get(item.id)?.outlier : signals.get(item.id)?.velocity) ?? -1;
     return facetItems.filter((item) =>
       (topic === 'all' || item.topics.includes(topic)) &&
-      (signal === 'all' || signals.get(item.id)?.[signal === 'gems' ? 'hiddenGem' : 'breakout']) &&
+      matchesSignal(item, signal, signals.get(item.id), scores.get(item.id) ?? 0) &&
+      matchesCreatorSize(size, signals.get(item.id)?.creator) &&
       `${item.title} ${item.author} ${item.topics.join(' ')}`.toLowerCase().includes(query.toLowerCase()),
     ).toSorted((a, b) => sort === 'newest' ? (b.publishedAt || '').localeCompare(a.publishedAt || '')
       : (sort === 'score' ? 0 : value(b) - value(a)) ||
         b.score - a.score || a.rank - b.rank || (b.publishedAt || '').localeCompare(a.publishedAt || ''));
-  }, [facetItems, signals, topic, signal, query, sort]);
+  }, [facetItems, signals, scores, topic, signal, size, query, sort]);
   const topicCounts = useMemo(() => topics.map((name) => ({
     name, count: collected.filter((item) => item.topics.includes(name)).length,
   })).toSorted((a, b) => b.count - a.count), [topics, collected]);
@@ -250,7 +263,7 @@ function App() {
   const stale = report && Date.now() - Date.parse(report.generatedAt) > 8 * 86_400_000;
   const latestCollection = [report?.generatedAt, browserReport?.generatedAt]
     .filter((date): date is string => !!date).toSorted((a, b) => Date.parse(b) - Date.parse(a))[0];
-  const pageTitle = { overview: 'Overview', discover: 'Discover', creators: 'Creators', saved: 'Reading list', weekly: 'Weekly digest', ads: 'Ad libraries', sources: 'Sources & setup' }[view];
+  const pageTitle = { overview: 'Overview', discover: 'Discover', working: 'What’s working', creators: 'Creators', saved: 'Reading list', weekly: 'Weekly digest', ads: 'Ad libraries', sources: 'Sources & setup' }[view];
   const compact = view !== 'overview' && view !== 'sources';
 
   return <div className="app-shell">
@@ -268,6 +281,7 @@ function App() {
       <nav aria-label="Main navigation">
         <NavButton active={view === 'overview'} onClick={() => navigate('overview')} icon={<Activity size={17} />} label="Overview" />
         <NavButton active={view === 'discover'} onClick={() => navigate('discover')} icon={<Compass size={17} />} label="Discover" count={collected.length} />
+        <NavButton active={view === 'working'} onClick={() => navigate('working')} icon={<TrendingUp size={17} />} label="What’s working" badge="NEW" />
         <NavButton active={view === 'creators'} onClick={() => navigate('creators')} icon={<Users size={17} />} label="Creators" count={creators.length} />
         <NavButton active={view === 'saved'} onClick={() => navigate('saved')} icon={<Bookmark size={16} />} label="Reading list" count={saved.length} />
         <NavButton active={view === 'weekly'} onClick={() => navigate('weekly')} icon={<FileText size={16} />} label="Weekly digest" badge="W" />
@@ -339,7 +353,8 @@ function App() {
             <a className="text-link" href="https://github.com/asancheza/sre-trends/actions" target="_blank" rel="noreferrer">View workflow runs <ArrowUpRight size={12} /></a>
           </section>
           {!demo && <ManualDiscovery report={manualReport || publishedManual} onChange={setManualReport} published={!manualReport && !!publishedManual} publishedError={manualError} showItems={false} />}
-        </section> : view === 'creators' ? <Creators creators={creators} collection={browserReport?.creatorCollection} demo={demo} topicName={(name) => topicNames[name] || name} onOverview={() => navigate('overview')} onMenu={() => setMobileNav(true)} />
+        </section> : view === 'working' ? <Working items={collected} topicName={(name) => topicNames[name] || name} onSelect={setSelected} onCopy={copyStrategy} onMenu={() => setMobileNav(true)} />
+          : view === 'creators' ? <Creators creators={creators} collection={browserReport?.creatorCollection} demo={demo} topicName={(name) => topicNames[name] || name} onOverview={() => navigate('overview')} onMenu={() => setMobileNav(true)} />
           : view === 'discover' || view === 'saved' ? <>
           <div className="content-grid feed-only">
             <section className="feed-column" aria-label="Content feed">
@@ -356,13 +371,14 @@ function App() {
               </div>
               <div className="feed-toolbar">
                 <div className="search-field"><Search size={15} /><input ref={searchRef} aria-label="Search signals" placeholder="Search signals, creators, topics..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>⌘ K</kbd></div>
-                <label className="sort-control"><Zap size={13} /><select aria-label="Filter by signal" value={signal} onChange={(event) => setSignal(event.target.value)}><option value="all">All signals</option><option value="breakouts">Breakouts (2× channel)</option><option value="gems">Hidden gems</option></select></label>
+                <label className="sort-control"><Zap size={13} /><select aria-label="Filter by signal" value={signal} onChange={(event) => setSignal(event.target.value)}><option value="all">All signals</option><option value="breakouts">Breakouts (2× channel)</option><option value="gems">Hidden gems</option><option value="viral">Viral now (2×, last 14 days)</option><option value="classic">All-time (2×, over 6 months)</option></select></label>
+                <label className="sort-control"><Users size={13} /><select aria-label="Filter by creator size" title="YouTube creators with known subscriber counts" value={size} onChange={(event) => setSize(event.target.value)}><option value="all">Any creator size</option><option value="small">Under 10K subs</option><option value="mid">10K–100K subs</option><option value="large">100K+ subs</option></select></label>
                 <label className="sort-control"><ArrowDownUp size={13} /><select aria-label="Sort signals" value={sort} onChange={(event) => setSort(event.target.value)}><option value="score">Sample rank</option><option value="outlier">Outlier score</option><option value="velocity">Views per day</option><option value="newest">Newest first</option></select></label>
               </div>
               <div className="topic-filters" aria-label="Filter by topic"><button className={topic === 'all' ? 'selected' : ''} onClick={() => setTopic('all')}>All topics</button>{filterTopics.map((name) => <button className={topic === name ? 'selected' : ''} key={name} onClick={() => setTopic(name)}>{topicNames[name] || name}</button>)}</div>
               <div className="feed-section-label"><span><span className="status-dot purple" />{view === 'saved' ? 'YOUR READING LIST' : 'ON YOUR RADAR'}<small>{filtered.length} signals</small></span><span title={report?.ranking}><ShieldCheck size={12} /> Source-backed metrics</span></div>
               <div className="signal-list">
-                {loading && !demo && !report && !collected.length ? <div className="empty-state"><RefreshCw className="spin" size={22} /><h3>Finding your signal...</h3><p>Loading the latest collected snapshot.</p></div> : !report && !demo && !collected.length ? <div className="empty-state"><Radio size={26} /><h3>No collected report yet</h3><p>Run the collector to see real data, or explicitly explore the demo.</p><button className="button primary" onClick={() => setDemo(true)}>Explore demo <ArrowRight size={14} /></button></div> : filtered.length === 0 ? <div className="empty-state"><Search size={25} /><h3>{view === 'saved' ? 'Your reading list starts here' : 'A quiet corner of the radar'}</h3><p>{view === 'saved' ? 'Bookmark a signal to keep it here for later.' : 'No eligible results match these filters. Videos need more than 1,000 views; check Overview for collection status and source failures.'}</p><button className="button secondary" onClick={() => { setQuery(''); setTopic('all'); setPlatform('all'); setSignal('all'); if (view === 'saved') navigate('discover'); }}>{view === 'saved' ? 'Discover signals' : 'Clear filters'}</button>{platform === 'reddit' && <RedditResearch links={report?.researchLinks} />}</div> : filtered.map((item, index) => <article className="signal-row" key={item.id}>
+                {loading && !demo && !report && !collected.length ? <div className="empty-state"><RefreshCw className="spin" size={22} /><h3>Finding your signal...</h3><p>Loading the latest collected snapshot.</p></div> : !report && !demo && !collected.length ? <div className="empty-state"><Radio size={26} /><h3>No collected report yet</h3><p>Run the collector to see real data, or explicitly explore the demo.</p><button className="button primary" onClick={() => setDemo(true)}>Explore demo <ArrowRight size={14} /></button></div> : filtered.length === 0 ? <div className="empty-state"><Search size={25} /><h3>{view === 'saved' ? 'Your reading list starts here' : 'A quiet corner of the radar'}</h3><p>{view === 'saved' ? 'Bookmark a signal to keep it here for later.' : 'No eligible results match these filters. Videos need more than 1,000 views; check Overview for collection status and source failures.'}</p><button className="button secondary" onClick={() => { setQuery(''); setTopic('all'); setPlatform('all'); setSignal('all'); setSize('all'); if (view === 'saved') navigate('discover'); }}>{view === 'saved' ? 'Discover signals' : 'Clear filters'}</button>{platform === 'reddit' && <RedditResearch links={report?.researchLinks} />}</div> : filtered.map((item, index) => <article className="signal-row" key={item.id}>
                   <div className="signal-rank">{String(index + 1).padStart(2, '0')}</div>
                   <button className="thumbnail-button" tabIndex={-1} aria-hidden="true" onClick={() => setSelected(item)}><Thumbnail src={thumbnailUrl(item)} className={`thumbnail ${item.source}`}><SourceIcon source={item.source} /></Thumbnail></button>
                   <div className="signal-main">

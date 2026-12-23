@@ -7,4 +7,4 @@ export type Item = z.infer<typeof itemSchema>;
 export type Source = Item['source'];
 export type Creator = z.infer<typeof creatorSchema>;
 export type CreatorCollection = z.infer<typeof creatorCollectionSchema>;
-export type View = 'overview' | 'discover' | 'creators' | 'saved' | 'weekly' | 'ads' | 'sources';
+export type View = 'overview' | 'discover' | 'working' | 'creators' | 'saved' | 'weekly' | 'ads' | 'sources';

@@ -191,11 +191,20 @@ TikTok's library shows a captcha and Google's was not verified, so both stay lin
   (channels in Creators only). `2×` or more is a breakout; a breakout from a channel
   under 100K subscribers is a hidden gem. Very high ratios often reflect paid promotion.
 - **Views per day**: views over the approximate age. Not a measured growth rate.
+- **What's working**: each post against the median of its own platform (views, points,
+  or likes plus comments; at least five posts), grouped by topic, title hook and title
+  length. Substack and Medium expose no metrics and are left out. Correlation only.
+- **Viral now / All-time**: `2×` that platform median, published in the last 14 days or
+  over six months ago. Items without a date (TikTok) match neither.
+- **Creator size**: under 10K, 10K–100K or 100K+ subscribers; only known YouTube creators.
+- **Weekly strategist**: copies a prompt with those patterns and linked proof posts for
+  a 5-day plan in your own AI tool.
 - **Analyze idea / Copy AI prompt**: rule-based title pattern and a prompt for your own
   AI tool. The app calls no model.
 
 The MCP server (`npm run mcp` or `node scripts/mcp.mjs`) also exposes `find_outliers`,
-which reads the published snapshot. Thumbnails load directly from platform CDNs
+and `weekly_strategy`,
+which read the published snapshot. Thumbnails load directly from platform CDNs
 (allowlisted hosts); signed Meta, LinkedIn and TikTok image URLs can expire.
 
 A failed platform is reported in the UI and as a workflow warning; the run fails only

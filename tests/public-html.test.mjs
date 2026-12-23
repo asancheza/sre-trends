@@ -9,7 +9,7 @@ import { collectYouTubeCreators, medianRecentViews, publicCountLowerBound } from
 import { allowedImageUrl } from '../lib/image-url.mjs';
 import { collectAds } from '../lib/ad-libraries.mjs';
 import { instagramPostFromMeta, threadsPost } from '../lib/social.mjs';
-import { itemSignals, topOutliers, viewsPerDay } from '../lib/insights.mjs';
+import { itemSignals, matchesCreatorSize, matchesSignal, relativeScores, topOutliers, viewsPerDay, workingPatterns } from '../lib/insights.mjs';
 
 const channelId = `UC${'a'.repeat(22)}`;
 const video = (id = 'abcdefghijk', views = '1,234 views') => ({
@@ -84,6 +84,29 @@ test('outliers compare against the channel median and velocity reads abbreviated
   assert.equal(itemSignals({ ...item('a', 3000, '1d ago'), source: 'tiktok' }, [creator]).outlier, null);
   const top = topOutliers({ items: [item('a', 1500, '1d ago'), item('b', 2500, '1d ago'), item('c', 9000, '1d ago')], creators: [creator] }, { topic: 'Kubernetes' });
   assert.deepEqual(top.map((entry) => entry.outlier), [9, 2.5]);
+});
+
+test('posts are scored within their platform and small or unmeasured groups are left out', () => {
+  const post = (source, id, metrics, title = 'Why pods die') => ({
+    id: `${source}${id}`, source, title, url: 'https://example.com', topics: ['kubernetes'], publishedLabel: null,
+    publishedAt: '2026-12-01T00:00:00.000Z', collectedAt: '2026-12-23T00:00:00.000Z',
+    metrics: { views: null, points: null, likes: null, comments: null, ...metrics },
+  });
+  const items = [
+    ...[100, 100, 100, 100, 500].map((views, index) => post('youtube', index, { views })),
+    ...[1, 2, 3].map((likes) => post('x', likes, { likes })),
+    post('medium', 1, {}),
+  ];
+  const scores = relativeScores(items);
+  assert.equal(scores.get('youtube4'), 5);
+  assert.equal(scores.size, 5);
+  assert.equal(workingPatterns(items).topics[0].count, 5);
+  assert.equal(workingPatterns(items).topics[0].example.id, 'youtube4');
+  assert.equal(matchesSignal(items[4], 'viral', undefined, 5), false);
+  assert.equal(matchesSignal({ ...items[4], publishedAt: '2026-12-20T00:00:00.000Z' }, 'viral', undefined, 5), true);
+  assert.equal(matchesSignal({ ...items[4], publishedAt: '2026-01-01T00:00:00.000Z' }, 'classic', undefined, 5), true);
+  assert.equal(matchesCreatorSize('small', undefined), false);
+  assert.equal(matchesCreatorSize('mid', { subscribersLowerBound: 10_000 }), true);
 });
 
 test('YouTube parses inert embedded JSON, deduplicates and preserves unavailable values', () => {
