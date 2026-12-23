@@ -4,11 +4,13 @@ import { assignedJson, parseYouTubeHtml, parseTikTokHtml, redditPostFromAttribut
 import { manualReportSchema } from '../lib/manual-schema.mjs';
 import { browserDiscover, fetchPublicHtml } from '../lib/browser-discovery.mjs';
 import { mergeCollectedItems } from '../lib/merge-discovery.mjs';
+import { collectYouTubeCreators, publicCountLowerBound } from '../lib/youtube-creators.mjs';
 
+const channelId = `UC${'a'.repeat(22)}`;
 const video = (id = 'abcdefghijk', views = '1,234 views') => ({
   videoRenderer: {
     videoId: id, title: { runs: [{ text: 'SRE { demo } "quoted"' }] },
-    ownerText: { runs: [{ text: 'Channel' }] },
+    ownerText: { runs: [{ text: 'Channel', navigationEndpoint: { browseEndpoint: { browseId: channelId } } }] },
     viewCountText: { simpleText: views }, publishedTimeText: { simpleText: '2 days ago' },
   },
 });
@@ -25,12 +27,70 @@ test('YouTube parses inert embedded JSON, deduplicates and preserves unavailable
   const exact = items.find((item) => item.id === 'youtube:abcdefghijk');
   assert.equal(exact.title, 'SRE { demo } "quoted"');
   assert.equal(exact.metrics.views, 1234);
+  assert.equal(exact.creatorId, channelId);
   assert.equal(exact.publishedAt, null);
   assert.equal(exact.publishedLabel, '2 days ago');
   assert.equal(items.find((item) => item.id === 'youtube:lmnopqrstuv').metrics.views, null);
   assert.throws(() => assignedJson('var ytInitialData = {"broken":', 'var ytInitialData ='), /incomplete/);
   assert.throws(() => parseYouTubeHtml('<html>Log in</html>'), /expected embedded data/);
   assert.throws(() => parseYouTubeHtml(html({ contents: [] })), /no video results/);
+});
+
+test('public rounded counts establish conservative thresholds without inventing exact counts', () => {
+  assert.equal(publicCountLowerBound('2.67K subscribers'), 2665);
+  assert.equal(publicCountLowerBound('2.67 thousand subscribers, 21 videos'), 2665);
+  assert.equal(publicCountLowerBound('1,000 subscribers'), 1000);
+  assert.equal(publicCountLowerBound('1K subscribers'), 500);
+  assert.equal(publicCountLowerBound('1.001K views'), 1001);
+  assert.equal(publicCountLowerBound('1.2M views'), 1150000);
+  assert.equal(publicCountLowerBound('Subscribers hidden'), null);
+});
+
+test('creator collection preserves Popular order, excludes ambiguous counts and exposes partial failures', async () => {
+  const ids = ['a', 'b', 'c'].map((letter) => `UC${letter.repeat(22)}`);
+  const items = ids.map((creatorId, index) => ({
+    id: `youtube:${String(index).padStart(11, '0')}`, creatorId, topics: ['software engineer career'],
+  }));
+  const videos = Array.from({ length: 7 }, (_, index) => ({
+    title: `Fixture video ${index}`, url: `https://www.youtube.com/watch?v=${String(index).padStart(11, '0')}`,
+    viewsLabel: index === 1 ? '1K views' : '12,345 views', publishedLabel: '2 years ago',
+  }));
+  const result = await collectYouTubeCreators(items, {
+    limit: 3,
+    render: async (url) => {
+      if (url.includes(ids[2])) throw new Error('Public page returned HTTP 403.');
+      return {
+        id: url.includes(ids[0]) ? ids[0] : ids[1], name: 'Fixture creator', popular: true,
+        subscriberLabel: url.includes(ids[0]) ? '2.67K subscribers' : '1K subscribers',
+        videos: [
+          { ...videos[0], title: 'Credential-bearing URL', url: 'https://user:password@www.youtube.com/watch?v=abcdefghijk' },
+          videos[0], ...videos, { ...videos[0], url: 'https://evil.example/watch?v=abcdefghijk' },
+        ],
+      };
+    },
+  });
+  assert.equal(result.creatorCollection.status, 'partial');
+  assert.equal(result.creatorCollection.skipped.length, 1);
+  assert.match(result.creatorCollection.errors[0].message, /403/);
+  assert.equal(result.creators.length, 1);
+  assert.equal(result.creators[0].topVideos.length, 5);
+  assert.deepEqual(result.creators[0].topVideos.map((item) => item.title),
+    ['Fixture video 0', 'Fixture video 2', 'Fixture video 3', 'Fixture video 4', 'Fixture video 5']);
+  assert.deepEqual(result.creators[0].sourceVideoIds, [items[0].id]);
+  assert.equal(result.creators[0].subscriberLabel, '2.67K subscribers');
+  assert.ok(result.creators[0].topVideos.every((item) => item.viewsLowerBound > 1000));
+});
+
+test('creator collection rejects unverified Popular tabs and mismatched channel identities', async () => {
+  for (const raw of [{ id: channelId, popular: false }, { id: `UC${'b'.repeat(22)}`, popular: true }]) {
+    const result = await collectYouTubeCreators([{ id: 'youtube:abcdefghijk', creatorId: channelId }], {
+      limit: 1, render: async () => ({ name: 'Unverified creator', ...raw }),
+    });
+    assert.equal(result.creators.length, 0);
+    assert.equal(result.creatorCollection.status, 'error');
+    assert.equal(result.creatorCollection.errors.length, 1);
+    assert.match(result.creatorCollection.errors[0].message, /identity|Popular/);
+  }
 });
 
 test('Reddit extracts metadata, normalizes timestamps, rejects ads and foreign links', () => {

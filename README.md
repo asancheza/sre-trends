@@ -116,6 +116,33 @@ in either view. Both views share the imported results while the app remains open
 Reload or **Clear import** removes imported data. Importing does not upload data
 or write to browser storage; explicitly bookmarked items are saved in the existing
 browser-local reading list.
+
+### Creators and related videos
+
+The **Creators** view discovers YouTube channels from the collected videos'
+public channel IDs. The manual workflow checks up to ten candidate channel pages,
+including any configured seed URLs, and opens their ordinary public **Popular**
+tab. It retains up to five qualifying videos per eligible creator across the
+channel's full history, independently of the discovery search's date window.
+The default seed includes `https://www.youtube.com/@st.moreau/videos`.
+The signal detail panel links to other videos from the same verified channel's
+collected top five; the current video is excluded from that related list.
+
+Channels must establish **more than 1,000 subscribers** and their videos **more
+than 1,000 views**. Public display counts can be rounded: the collector preserves
+those labels and uses conservative lower bounds to qualify them, never pretending
+they are exact counts. Hidden or ambiguous counts are excluded. Popular ordering
+comes from the public tab, not a claim of platform-wide virality or recent growth.
+These are bounded page samples, not exhaustive channel archives.
+
+Use `--creator-limit 0` to disable this step, or `--creator-limit 1` for a smaller
+run; the maximum is ten. `--creator-seeds` accepts up to three comma-separated
+public YouTube channel URLs. Excluded channels and extraction failures are
+visible in Overview. Creator metadata shares the manual snapshot's 24-hour
+display lifetime and is not committed to Git. UI JSON exports retain the original
+API report fields and include a separate `browserCollection` for browser results
+and creators; demo exports never include the real browser collection.
+
 Saved, fully rendered Reddit `.html` pages can also be imported; scripts and
 page markup are never attached to the live document.
 

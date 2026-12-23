@@ -65,7 +65,7 @@ test('YouTube combines searches and fetches exact statistics, preserving missing
       }
       assert.equal(url.searchParams.get('id'), 'v1');
       return json({ items: [{
-        id: 'v1', snippet: { title: 'A practical demo', publishedAt: '2026-12-20T12:00:00Z', channelTitle: 'SRE channel' },
+        id: 'v1', snippet: { title: 'A practical demo', publishedAt: '2026-12-20T12:00:00Z', channelTitle: 'SRE channel', channelId: `UC${'a'.repeat(22)}` },
         statistics: { viewCount: '12345', commentCount: '18' },
       }] });
     },
@@ -75,6 +75,7 @@ test('YouTube combines searches and fetches exact statistics, preserving missing
   assert.equal(report.items.length, 1);
   assert.equal(report.items[0].metrics.views, 12345);
   assert.equal(report.items[0].metrics.likes, null);
+  assert.equal(report.items[0].creatorId, `UC${'a'.repeat(22)}`);
   assert.deepEqual(report.items[0].topics, ['kubernetes', 'observability']);
 });
 

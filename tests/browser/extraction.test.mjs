@@ -1,8 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { redditAttributesFromPage } from '../../lib/browser-discovery.mjs';
 import { redditPostFromAttributes } from '../../lib/public-html.mjs';
+import { youtubeCreatorPageFromDom } from '../../lib/youtube-creators.mjs';
+
+const creatorId = `UC${'f'.repeat(22)}`;
+
+test('creator DOM extraction preserves public labels, channel identity and the selected Popular tab', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<ytd-browse><yt-page-header-renderer><span aria-label="2.67 thousand subscribers, 21 videos">2.67K</span><p>Channel biography is not collected.</p></yt-page-header-renderer><button role="tab" aria-label="Popular" aria-selected="true">Popular</button><yt-lockup-view-model><a class="ytLockupMetadataViewModelTitle" href="https://www.youtube.com/watch?v=abcdefghijk">Fixture creator video</a><span aria-label="362 thousand views">362K</span><span aria-label="3 weeks ago">3w ago</span></yt-lockup-view-model></ytd-browse>`);
+    await page.evaluate((id) => {
+      document.querySelector('ytd-browse').data = { metadata: { channelMetadataRenderer: { externalId: id, title: 'Fixture creator' } } };
+    }, creatorId);
+    const result = await page.evaluate(youtubeCreatorPageFromDom);
+    assert.equal(result.id, creatorId);
+    assert.equal(result.popular, true);
+    assert.equal(result.subscriberLabel, '2.67 thousand subscribers, 21 videos');
+    assert.equal(result.videos[0].viewsLabel, '362 thousand views');
+    assert.equal(JSON.stringify(result).includes('biography'), false);
+  } finally { await browser.close(); }
+});
 
 test('Chromium extracts Reddit post metadata from rendered DOM without collecting body text or ads', async () => {
   const browser = await chromium.launch({ headless: true });
@@ -36,10 +57,26 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
       items: [{
         id: 'youtube:abcdefghijk', source: 'youtube', title: 'Fixture published video',
         author: 'Fixture channel', url: 'https://www.youtube.com/watch?v=abcdefghijk',
+        creatorId,
         publishedAt: null, publishedLabel: '2 days ago',
         topics: ['site reliability engineering', 'devops tools', 'cncf', 'kubecon', 'devsecops'],
         metrics: { views: 12345, likes: null, comments: null, shares: null, points: null },
       }],
+      creators: [{
+        id: creatorId, name: 'Fixture creator', url: `https://www.youtube.com/channel/${creatorId}`,
+        subscriberLabel: '2.67K subscribers', subscribersLowerBound: 2665,
+        sourceVideoIds: ['youtube:abcdefghijk'], topics: ['site reliability engineering'],
+        collectedAt: new Date().toISOString(), method: 'chromium', basis: 'youtube-popular',
+        topVideos: Array.from({ length: 5 }, (_, index) => {
+          const id = index === 0 ? 'abcdefghijk' : String(index).padStart(11, '0');
+          return {
+            id: `youtube:${id}`, title: `Creator popular video ${index}`,
+            url: `https://www.youtube.com/watch?v=${id}`,
+            viewsLabel: '2.5K views', viewsLowerBound: 2450, publishedLabel: '2 years ago',
+          };
+        }),
+      }],
+      creatorCollection: { status: 'ok', checked: 1, limit: 10, errors: [], skipped: [], message: 'Fixture public Popular collection.' },
     } }));
     let importedImageRequests = 0;
     await page.route('**/should-not-load-imported-image', async (route) => {
@@ -52,6 +89,10 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
     assert.ok((await page.getByRole('group', { name: 'Filter by platform' }).boundingBox()).y < 80);
     assert.equal(await page.getByRole('button', { name: 'Reload collected report' }).isVisible(), true);
     assert.equal(await page.getByRole('button', { name: 'Export report', exact: true }).isVisible(), true);
+    const exportReady = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export report', exact: true }).click();
+    const exported = JSON.parse(await readFile(await (await exportReady).path(), 'utf8'));
+    assert.equal(exported.browserCollection.creators[0].id, creatorId);
     assert.equal(await page.getByRole('button', { name: 'Empty fixture topic', exact: true }).count(), 0);
     await page.locator('.feed-tabs button').filter({ hasText: 'YouTube' }).click();
     assert.equal(await page.locator('.topic-filters button').count(), 6);
@@ -66,6 +107,18 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
     assert.equal(await page.locator('.topic-filters .selected').innerText(), 'All topics');
     assert.equal(await page.getByRole('button', { name: 'CNCF', exact: true }).count(), 0);
     assert.ok(await page.locator('.signal-row').count() > 0);
+    await page.getByRole('button', { name: /^Creators \d/ }).click();
+    assert.equal(await page.locator('.creator-card').count(), 1);
+    assert.equal(await page.locator('.creator-card .creator-videos>a').count(), 5);
+    await page.getByLabel('Search creators').fill('Missing creator');
+    assert.equal(await page.locator('.creator-card').count(), 0);
+    await page.getByRole('button', { name: /^Discover \d/ }).click();
+    await page.locator('.signal-title').filter({ hasText: 'Fixture published video' }).click();
+    assert.equal(await page.getByRole('region', { name: 'More from this creator' }).isVisible(), true);
+    assert.equal(await page.locator('.related-creator .creator-videos>a').count(), 4);
+    await page.getByRole('button', { name: 'Explore Creators', exact: true }).click();
+    assert.equal(await page.getByRole('dialog').count(), 0);
+    assert.equal(await page.locator('.creator-card').count(), 1);
     await page.getByRole('button', { name: 'Overview', exact: true }).click();
     assert.equal(await page.locator('.overview .stat').count(), 4);
     assert.equal(await page.getByRole('region', { name: 'Snapshot metadata' }).isVisible(), true);
@@ -102,5 +155,9 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.getByRole('button', { name: 'Try demo' }).click();
     assert.equal(await page.locator('.manual-discovery').count(), 0);
+    const demoExportReady = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export report', exact: true }).click();
+    const demoExport = JSON.parse(await readFile(await (await demoExportReady).path(), 'utf8'));
+    assert.equal(demoExport.browserCollection, null);
   } finally { await browser.close(); }
 });

@@ -20,6 +20,14 @@ on:
         description: Minimum video views (1001 or more; does not apply to Reddit)
         default: '1001'
         required: true
+      creator_limit:
+        description: Maximum YouTube creator pages to check (0-10; each retains up to five popular videos)
+        default: '10'
+        required: true
+      creator_seeds:
+        description: Optional public YouTube channel URLs (comma-separated, up to three)
+        default: https://www.youtube.com/@st.moreau/videos
+        required: false
       sources:
         description: Platforms
         type: choice
@@ -46,7 +54,7 @@ permissions:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -65,7 +73,9 @@ jobs:
           PER_TOPIC: ${{ inputs.per_topic }}
           LIMIT: ${{ inputs.limit }}
           MIN_VIEWS: ${{ inputs.min_views }}
-        run: npm run discover:browser -- --query "$SEARCH_QUERY" --sources "$SOURCES" --communities "$COMMUNITIES" --days "$DAYS" --per-topic "$PER_TOPIC" --limit "$LIMIT" --min-views "$MIN_VIEWS"
+          CREATOR_LIMIT: ${{ inputs.creator_limit }}
+          CREATOR_SEEDS: ${{ inputs.creator_seeds }}
+        run: npm run discover:browser -- --query "$SEARCH_QUERY" --sources "$SOURCES" --communities "$COMMUNITIES" --days "$DAYS" --per-topic "$PER_TOPIC" --limit "$LIMIT" --min-views "$MIN_VIEWS" --creator-limit "$CREATOR_LIMIT" --creator-seeds "$CREATOR_SEEDS"
       - name: Downloadable results and source failures
         if: always()
         uses: actions/upload-artifact@v4

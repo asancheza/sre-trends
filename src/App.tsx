@@ -4,7 +4,7 @@ import {
   AudioLines, Bookmark, Check, ChevronDown, CircleHelp,
   Command, Compass, Copy, Download, ExternalLink, FileText, Github,
   Globe2, Layers3, Menu, MessageCircle, MoreHorizontal, Radio,
-  RefreshCw, Search, Settings2, ShieldCheck, Sparkles, Target, X, Zap,
+  RefreshCw, Search, Settings2, ShieldCheck, Sparkles, Target, Users, X, Zap,
 } from 'lucide-react';
 import { reportSchema } from '../lib/schema.mjs';
 import { redditResearchLinks } from '../lib/research.mjs';
@@ -13,6 +13,7 @@ import { mergeCollectedItems } from '../lib/merge-discovery.mjs';
 import { createDemo } from './demo';
 import Home from './Home';
 import ManualDiscovery, { type ManualReport } from './ManualDiscovery';
+import Creators, { CreatorVideos } from './Creators';
 import type { Item, Report, Source, View } from './types';
 
 const sourceIds = ['youtube', 'x', 'hackernews', 'reddit', 'tiktok'] as const;
@@ -56,7 +57,7 @@ function App() {
   const [reload, setReload] = useState(0);
   const [view, setView] = useState<View>(() => {
     const route = location.hash.split('/')[2];
-    return route === 'overview' || route === 'weekly' || route === 'ads' || route === 'sources' || route === 'saved' ? route : 'discover';
+    return route === 'overview' || route === 'creators' || route === 'weekly' || route === 'ads' || route === 'sources' || route === 'saved' ? route : 'discover';
   });
   const [platform, setPlatform] = useState<Source | 'all'>('all');
   const [topic, setTopic] = useState('all');
@@ -186,7 +187,7 @@ function App() {
   }
   function download() {
     if (!report) return;
-    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ ...report, browserCollection: browserReport }, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
     link.download = `sre-trends-${report.mode}-${report.generatedAt.slice(0, 10)}.json`;
@@ -204,6 +205,9 @@ function App() {
   }
 
   const browserReport = demo ? null : manualReport || publishedManual;
+  const creators = browserReport?.creators || [];
+  const selectedCreator = selected?.source === 'youtube' ? creators.find((creator) =>
+    creator.id === selected.creatorId || creator.sourceVideoIds.includes(selected.id)) : undefined;
   const collected = useMemo(() => mergeCollectedItems(report, browserReport), [report, browserReport]);
   const topics = useMemo(() => [...new Set([...(report?.topics || []), ...collected.flatMap((item) => item.topics)])], [report, collected]);
   const facetItems = useMemo(() => (view === 'saved' ? saved : collected)
@@ -238,7 +242,7 @@ function App() {
   const stale = report && Date.now() - Date.parse(report.generatedAt) > 8 * 86_400_000;
   const latestCollection = [report?.generatedAt, browserReport?.generatedAt]
     .filter((date): date is string => !!date).toSorted((a, b) => Date.parse(b) - Date.parse(a))[0];
-  const pageTitle = { overview: 'Overview', discover: 'Discover', saved: 'Reading list', weekly: 'Weekly digest', ads: 'Ad libraries', sources: 'Sources & setup' }[view];
+  const pageTitle = { overview: 'Overview', discover: 'Discover', creators: 'Creators', saved: 'Reading list', weekly: 'Weekly digest', ads: 'Ad libraries', sources: 'Sources & setup' }[view];
 
   return <div className="app-shell">
     {mobileNav && <button className="nav-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
@@ -255,6 +259,7 @@ function App() {
       <nav aria-label="Main navigation">
         <NavButton active={view === 'overview'} onClick={() => navigate('overview')} icon={<Activity size={17} />} label="Overview" />
         <NavButton active={view === 'discover'} onClick={() => navigate('discover')} icon={<Compass size={17} />} label="Discover" count={collected.length} />
+        <NavButton active={view === 'creators'} onClick={() => navigate('creators')} icon={<Users size={17} />} label="Creators" count={creators.length} />
         <NavButton active={view === 'saved'} onClick={() => navigate('saved')} icon={<Bookmark size={16} />} label="Reading list" count={saved.length} />
         <NavButton active={view === 'weekly'} onClick={() => navigate('weekly')} icon={<FileText size={16} />} label="Weekly digest" badge="W" />
         <NavButton active={view === 'ads'} onClick={() => navigate('ads')} icon={<Target size={17} />} label="Ad libraries" badge="NEW" />
@@ -299,7 +304,7 @@ function App() {
 
         {view === 'discover' ? <h1 className="sr-only">Discover</h1> : <section className="page-heading">
           <div><div className="eyebrow"><span className="tiny-orbit" /> THE RELIABILITY RADAR</div><h1>{pageTitle}<span className="heading-dot">.</span></h1>
-            <p>{view === 'overview' ? 'Collection health, source coverage and the topics in your radar.' : view === 'saved' ? 'Good ideas deserve a second read. Saved locally in this browser.' : view === 'weekly' ? 'A week of signals. One place to catch up.' : view === 'ads' ? 'Study the creative. Question the performance claims.' : 'Know where your signals come from. And what they can tell you.'}</p>
+            <p>{view === 'overview' ? 'Collection health, source coverage and the topics in your radar.' : view === 'creators' ? 'Meet the channels behind your signals. Explore their most-viewed videos.' : view === 'saved' ? 'Good ideas deserve a second read. Saved locally in this browser.' : view === 'weekly' ? 'A week of signals. One place to catch up.' : view === 'ads' ? 'Study the creative. Question the performance claims.' : 'Know where your signals come from. And what they can tell you.'}</p>
           </div>
           <button className="button secondary export-button" disabled={!report} onClick={download}><Download size={14} />Export report</button>
         </section>}
@@ -323,7 +328,8 @@ function App() {
             <a className="text-link" href="https://github.com/asancheza/sre-trends/actions" target="_blank" rel="noreferrer">View workflow runs <ArrowUpRight size={12} /></a>
           </section>
           {!demo && <ManualDiscovery report={manualReport || publishedManual} onChange={setManualReport} published={!manualReport && !!publishedManual} publishedError={manualError} showItems={false} />}
-        </section> : view === 'discover' || view === 'saved' ? <>
+        </section> : view === 'creators' ? <Creators creators={creators} collection={browserReport?.creatorCollection} demo={demo} topicName={(name) => topicNames[name] || name} onOverview={() => navigate('overview')} />
+          : view === 'discover' || view === 'saved' ? <>
           <div className="content-grid feed-only">
             <section className="feed-column" aria-label="Content feed">
               <div className="feed-header">
@@ -386,6 +392,12 @@ function App() {
         <div className="detail-tags">{selected.topics.map((name) => <span className="topic-tag" key={name}>{topicNames[name] || name}</span>)}</div>
         <div className="detail-metrics">{Object.entries(selected.metrics).filter(([, value]) => value !== null).map(([name, value]) => <div key={name}><strong>{number.format(value!)}</strong><span>{name}</span></div>)}</div>
         <div className="evidence-box"><ShieldCheck size={17} /><div><strong>The evidence, not the hype</strong><p>{selected.evidence}</p><small>Measured {new Date(selected.collectedAt).toLocaleString('en')}. Metrics may have changed.</small></div></div>
+        {selectedCreator && <section className="related-creator" aria-label="More from this creator">
+          <h3>More from {selectedCreator.name}</h3>
+          <p>From this channel's historical Popular top five, excluding the current video. Counts may be rounded.</p>
+          <CreatorVideos creator={selectedCreator} excludeId={selected.id} />
+          <button className="text-link" onClick={() => { setSelected(null); navigate('creators'); }}>Explore Creators <ArrowUpRight size={12} /></button>
+        </section>}
         <div className="detail-buttons">{!selected.id.startsWith('demo:') && <a className="button primary" href={selected.url} target="_blank" rel="noreferrer">Open original <ExternalLink size={14} /></a>}<button className="button secondary" onClick={() => toggleSaved(selected)}><Bookmark size={14} />{savedIds.has(selected.id) ? 'Remove from reading list' : 'Save for later'}</button><button className="button secondary" onClick={() => copyBrief(selected)}><Copy size={14} />Copy content brief</button>{selected.discussionUrl !== selected.url && <a className="text-link" href={selected.discussionUrl} target="_blank" rel="noreferrer">Read the discussion <ArrowUpRight size={13} /></a>}</div>
         <p className="detail-disclaimer">Briefs are templates for original work, not AI-generated analysis. No source transcripts or full articles are reproduced.</p>
       </aside>

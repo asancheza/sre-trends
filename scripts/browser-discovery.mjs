@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { browserDiscover } from '../lib/browser-discovery.mjs';
 import { z } from 'zod';
 import { manualSourceSchema } from '../lib/manual-schema.mjs';
+import { youtubeChannelUrlSchema } from '../lib/creator-schema.mjs';
 
 try {
   const { values } = parseArgs({ options: {
@@ -13,6 +14,8 @@ try {
     limit: { type: 'string', default: '200' },
     'per-topic': { type: 'string', default: '20' },
     'min-views': { type: 'string', default: '1001' },
+    'creator-limit': { type: 'string', default: '10' },
+    'creator-seeds': { type: 'string', default: 'https://www.youtube.com/@st.moreau/videos' },
   } });
   const options = z.object({
     query: z.string().trim().min(2).max(600).refine((value) => {
@@ -26,17 +29,23 @@ try {
     limit: z.coerce.number().int().min(1).max(200),
     perTopic: z.coerce.number().int().min(1).max(25),
     minViews: z.coerce.number().int().min(1001),
+    creatorLimit: z.coerce.number().int().min(0).max(10),
+    creatorSeeds: z.array(youtubeChannelUrlSchema).max(3),
   }).parse({
     ...values, sources: values.sources.split(',').map((value) => value.trim()),
     communities: values.communities.split(',').map((value) => value.trim()),
     perTopic: values['per-topic'], minViews: values['min-views'],
+    creatorLimit: values['creator-limit'],
+    creatorSeeds: values['creator-seeds'].split(',').map((value) => value.trim()).filter(Boolean),
   });
   const report = await browserDiscover(options);
   await mkdir(new URL('../reports/manual/', import.meta.url), { recursive: true });
   await writeFile(new URL('../reports/manual/latest.json', import.meta.url), `${JSON.stringify(report, null, 2)}\n`);
   for (const source of report.sources) console.log(`${source.id}: ${source.status} (${source.count}) — ${source.message}`);
+  if (report.creatorCollection) console.log(`creators: ${report.creatorCollection.status} (${report.creators.length}) — ${report.creatorCollection.message}`);
   console.log('Saved reports/manual/latest.json. The Actions workflow publishes it to Discover and Weekly without committing scraped data to Git. Local files can also be imported.');
-  if (report.sources.some((source) => source.status !== 'ok')) process.exitCode = 1;
+  if (report.sources.some((source) => source.status !== 'ok') ||
+      report.creatorCollection && report.creatorCollection.status !== 'ok') process.exitCode = 1;
 } catch (error) {
   console.error(error instanceof Error ? error.message : 'Manual browser discovery failed.');
   process.exitCode = 1;

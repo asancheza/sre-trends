@@ -68,6 +68,12 @@ export default function ManualDiscovery({ report, onChange, published = false, p
     {!report ? <p className="manual-help">Run the manual workflow to collect and publish results here automatically. You can also import its JSON or saved Reddit HTML for this browser session. Imported files are not uploaded or saved in browser storage.</p> : <>
       <p className="manual-help">{report.query} · Collected {new Date(report.generatedAt).toLocaleString('en')} · {report.items.length} {published ? 'published' : 'imported'} candidates. {published ? 'Published snapshots are shown for up to 24 hours.' : 'Reloading clears this import.'} Ads and X are not supported by this scraper.</p>
       <div className="manual-source-status">{report.sources.map((entry) => <details key={entry.id}><summary>{names[entry.id]} · {entry.status === 'error' ? 'Extraction failed' : `${entry.status === 'partial' ? 'Partial · ' : ''}${entry.count} items`} · {entry.method}</summary><p>{entry.message}</p></details>)}</div>
+      {report.creatorCollection && <div className="manual-source-status"><details>
+        <summary>Creators · {report.creators.length} channels · {report.creatorCollection.status}</summary>
+        <p>{report.creatorCollection.message}</p>
+        {report.creatorCollection.errors.map((entry) => <p key={entry.url}>Failed: <a href={entry.url} target="_blank" rel="noreferrer">{entry.url}</a> · {entry.message}</p>)}
+        {report.creatorCollection.skipped.map((entry) => <p key={entry.url}>Excluded: <a href={entry.url} target="_blank" rel="noreferrer">{entry.url}</a> · {entry.message}</p>)}
+      </details></div>}
       {showItems && <><div className="manual-filters" role="group" aria-label="Filter imported results">
         <button className={source === 'all' ? 'selected' : ''} onClick={() => setSource('all')}>All results</button>
         {report.sources.map((entry) => <button key={entry.id} className={source === entry.id ? 'selected' : ''} onClick={() => setSource(entry.id)}>{names[entry.id]}</button>)}

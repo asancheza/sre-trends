@@ -1,5 +1,30 @@
 @font-face{font-family:Inter;src:url('/fonts/InterVariable.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.sidebar{overflow-y:auto}
+.creators-toolbar,.creator-collection-state{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.creators-toolbar .search-field{max-width:440px;flex:1;min-width:180px}
+.creators-toolbar>span,.creator-collection-state,.creators-explanation{font-size:10px;color:#92939e;line-height:1.9}
+.creators-explanation{max-width:860px;margin:18px 0}
+.creator-collection-state{margin-bottom:20px}
+.creators-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.creator-card{border:1px solid #2a2b32;border-radius:8px;background:#151619;padding:22px;min-width:0}
+.creator-heading{display:flex;align-items:center;gap:12px}
+.creator-avatar{width:38px;height:38px;display:grid;place-items:center;flex-shrink:0;border-radius:9px;background:#2c273b;color:#b5a2de}
+.creator-heading h2{font-size:15px;margin:0 0 6px}
+.creator-heading h2 a{display:inline-flex;align-items:center;gap:7px;overflow-wrap:anywhere}
+.creator-heading p{font-size:10px;color:#92939e;margin:0}
+.creator-topics{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+.creator-topics>span:last-child:not(.topic-tag){font-size:10px;color:#92939e}
+.creator-card>h3,.related-creator h3{font-size:11px;font-weight:500;margin:20px 0 8px}
+.creator-videos>a{display:block;border-top:1px solid #2a2b32;padding:13px 0}
+.creator-videos strong{display:block;font-size:11px;line-height:1.8;font-weight:500;overflow-wrap:anywhere}
+.creator-videos strong>svg{margin-left:7px;vertical-align:middle}
+.creator-videos span,.creator-videos>p,.creator-footnote,.related-creator>p{display:block;font-size:9px;color:#92939e;line-height:1.9}
+.creator-videos span{margin-top:5px}
+.creator-footnote{margin-bottom:0}
+.related-creator{border:1px solid #403853;border-radius:7px;padding:16px;margin:22px 0}
+.related-creator h3{margin-top:0}
+@media(max-width:940px){.creators-grid{grid-template-columns:minmax(0,1fr)}}
 .page-context{display:flex;align-items:center;gap:10px;font-size:11px;color:#92939e}
 .content-grid.feed-only{grid-template-columns:minmax(0,1fr)}
 .feed-header{display:flex;align-items:flex-start;gap:14px;min-width:0}
