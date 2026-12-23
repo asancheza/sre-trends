@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assignedJson, parseYouTubeHtml, parseTikTokHtml, redditPostFromAttributes, rankManualItems } from '../lib/public-html.mjs';
+import { assignedJson, parseYouTubeHtml, redditPostFromAttributes, rankManualItems } from '../lib/public-html.mjs';
+import { parseTikTokEmbed } from '../lib/feeds.mjs';
 import { manualReportSchema } from '../lib/manual-schema.mjs';
 import { browserDiscover, fetchPublicHtml } from '../lib/browser-discovery.mjs';
 import { mergeCollectedItems } from '../lib/merge-discovery.mjs';
@@ -81,6 +82,16 @@ test('creator collection preserves Popular order, excludes ambiguous counts and 
   assert.ok(result.creators[0].topVideos.every((item) => item.viewsLowerBound > 1000));
 });
 
+test('the creator limit is shared across topics, most-viewed channels first', async () => {
+  const ids = ['a', 'b', 'c'].map((letter) => `UC${letter.repeat(22)}`);
+  const item = (creatorId, topic, views) => ({ creatorId, topics: [topic], metrics: { views } });
+  const requested = [];
+  await collectYouTubeCreators([
+    item(ids[0], 'sre', 5000), item(ids[1], 'sre', 9000), item(ids[2], 'cncf', 2000),
+  ], { limit: 2, render: async (url) => { requested.push(url.split('/')[4]); return {}; } });
+  assert.deepEqual(requested, [ids[1], ids[2]]);
+});
+
 test('creator collection rejects unverified Popular tabs and mismatched channel identities', async () => {
   for (const raw of [{ id: channelId, popular: false }, { id: `UC${'b'.repeat(22)}`, popular: true }]) {
     const result = await collectYouTubeCreators([{ id: 'youtube:abcdefghijk', creatorId: channelId }], {
@@ -106,16 +117,53 @@ test('Reddit extracts metadata, normalizes timestamps, rejects ads and foreign l
   assert.equal(redditPostFromAttributes(reddit({ score: 'hidden', 'comment-count': null })).metrics.points, null);
 });
 
-test('TikTok reads structured public metadata and reports missing search data', () => {
-  const content = `<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__">${JSON.stringify({
-    search: [{ id: '123456789', desc: 'SRE demo', video: {}, author: { uniqueId: 'sre.engineer' },
-      createTime: 1797768000, stats: { playCount: 12345, diggCount: 80, commentCount: 4 } }],
-  })}</script>`;
-  const [item] = parseTikTokHtml(content);
-  assert.equal(item.metrics.views, 12345);
-  assert.equal(item.metrics.shares, null);
-  assert.equal(item.url, 'https://www.tiktok.com/@sre.engineer/video/123456789');
-  assert.throws(() => parseTikTokHtml('<html>Log in</html>'), /no structured public video results/);
+const embed = (tag, videoList) => `<script id="__FRONTITY_CONNECT_STATE__" type="application/json">${
+  JSON.stringify({ source: { data: { [`/embed/tag/${tag}`]: { videoList } } } })}</script>`;
+const clip = (id, desc, playCount = 5000) => ({ id, desc, playCount, authorUniqueId: 'sre.engineer' });
+
+test('TikTok hashtag embeds keep views, have no date and drop unrelated #sre clips', () => {
+  const items = parseTikTokEmbed(embed('sre', [clip('1', '#sre #kubernetes tips'), clip('2', '#sre sunset')]), 'sre');
+  assert.deepEqual(items.map((item) => item.url), ['https://www.tiktok.com/@sre.engineer/video/1']);
+  assert.equal(items[0].metrics.views, 5000);
+  assert.equal(items[0].publishedAt, null);
+  assert.throws(() => parseTikTokEmbed('<html>Log in</html>', 'sre'), /embedded data/);
+});
+
+const feed = (...entries) => `<?xml version="1.0"?><rss><channel>${entries.map(([title, link, date]) =>
+  `<item><title><![CDATA[${title}]]></title><link>${link}</link><pubDate>${date}</pubDate></item>`).join('')}</channel></rss>`;
+
+test('RSS articles are windowed, unscored by engagement, ordered by date and reach the feed', async () => {
+  const report = await browserDiscover({
+    query: 'kubernetes', sources: ['medium'], communities: ['sre'], days: 7, limit: 10,
+  }, {
+    now: new Date('2026-12-22T12:00:00Z'),
+    fetchImpl: async () => new Response(feed(
+      ['Older & useful', 'https://blog.example/older?source=rss', 'Fri, 18 Dec 2026 10:00:00 GMT'],
+      ['Newest', 'https://medium.com/p/newest', 'Mon, 21 Dec 2026 10:00:00 GMT'],
+      ['Stale', 'https://medium.com/p/stale', 'Tue, 01 Dec 2026 10:00:00 GMT'],
+      ['Unsafe', 'javascript:alert(1)', 'Mon, 21 Dec 2026 10:00:00 GMT'],
+    ), { headers: { 'Content-Type': 'text/xml' } }),
+  });
+  assert.equal(report.sources[0].status, 'ok');
+  const collected = mergeCollectedItems(null, report);
+  assert.deepEqual(collected.map((item) => item.title), ['Newest', 'Older & useful']);
+  assert.equal(collected[1].url, 'https://blog.example/older');
+  assert.match(collected[0].evidence, /publish date only/);
+  assert.equal(collected[0].metrics.views, null);
+});
+
+test('a failed feed is visible without discarding the others', async () => {
+  const report = await browserDiscover({
+    query: 'kubernetes', sources: ['substack'], communities: ['sre'], days: 7, limit: 10,
+  }, {
+    now: new Date('2026-12-22T12:00:00Z'),
+    fetchImpl: async (url) => url.includes('latent') ? new Response('', { status: 403 })
+      : new Response(feed(['Post', 'https://blog.example/post', 'Mon, 21 Dec 2026 10:00:00 GMT']),
+        { headers: { 'Content-Type': 'application/xml' } }),
+  });
+  assert.equal(report.sources[0].status, 'partial');
+  assert.match(report.sources[0].message, /latent.*403/);
+  assert.equal(report.items.length, 1);
 });
 
 test('manual ranking keeps missing views below known zero views and preserves negative Reddit scores', () => {

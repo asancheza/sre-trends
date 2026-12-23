@@ -21,8 +21,8 @@ on:
         default: '1001'
         required: true
       creator_limit:
-        description: Maximum YouTube creator pages to check (0-10; each retains up to five popular videos)
-        default: '10'
+        description: Maximum YouTube creator pages to check (0-50; each retains up to five popular videos)
+        default: '40'
         required: true
       creator_seeds:
         description: Optional public YouTube channel URLs (comma-separated, up to three)
@@ -32,18 +32,21 @@ on:
         description: Platforms
         type: choice
         options:
-          - youtube,reddit,tiktok
+          - youtube,reddit,tiktok,substack,medium
           - youtube,reddit
           - youtube
           - reddit
           - tiktok
-        default: youtube,reddit,tiktok
+          - substack
+          - medium
+          - substack,medium
+        default: youtube,reddit,tiktok,substack,medium
       communities:
         description: Reddit communities (up to three, comma-separated)
         default: sre,devops,kubernetes
         required: true
       days:
-        description: Requested window (Reddit uses week or month; YouTube uses an after date; TikTok is unfiltered)
+        description: Requested window (Reddit uses week or month; YouTube uses an after date; Substack/Medium filter by publish date; TikTok is unfiltered)
         type: choice
         options: ['7', '30']
         default: '7'
@@ -54,7 +57,7 @@ permissions:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

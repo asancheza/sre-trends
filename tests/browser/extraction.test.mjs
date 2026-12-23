@@ -109,6 +109,8 @@ test('compact Discover, Overview and Weekly preserve shared results and safe imp
     assert.ok(await page.locator('.signal-row').count() > 0);
     await page.getByRole('button', { name: /^Creators \d/ }).click();
     assert.equal(await page.locator('.creator-card').count(), 1);
+    assert.equal(await page.locator('.creator-card .creator-videos>a').count(), 3);
+    await page.getByRole('button', { name: 'Show 2 more' }).click();
     assert.equal(await page.locator('.creator-card .creator-videos>a').count(), 5);
     await page.getByLabel('Search creators').fill('Missing creator');
     assert.equal(await page.locator('.creator-card').count(), 0);

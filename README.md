@@ -18,7 +18,9 @@ hash routes so refreshes work on static GitHub Pages without server rewrites.
 | YouTube | Topic searches ordered by views, then video statistics | `YOUTUBE_API_KEY` with YouTube Data API v3 enabled |
 | X | Recent matching posts and available public metrics | `X_BEARER_TOKEN` with recent-search access; API reads may be billable |
 | Reddit | Manual weekly-top links for r/sre, r/devops and r/kubernetes | No posts or metrics imported; no API credential required for links |
-| LinkedIn, Instagram, TikTok | Clearly labeled manual research links | Platform sign-in or separate API approval may be required |
+| Substack, Medium | RSS titles and links from selected publications and topic tags (manual workflow) | No credential; no engagement metrics |
+| TikTok | Public hashtag embeds with view counts (manual workflow, experimental) | No credential |
+| LinkedIn, Instagram | Clearly labeled manual research links | Platform sign-in or separate API approval may be required |
 | Ads | Official Meta, Google, LinkedIn and TikTok library links | Research only; no ads or performance metrics are imported |
 
 YouTube and X remain visibly **not configured** until credentials are supplied.
@@ -76,8 +78,9 @@ See the [Reddit Data API rules](https://support.reddithelp.com/hc/en-us/articles
 
 ### Manual discovery without API keys
 
-The **Manual browser discovery** Actions workflow downloads YouTube search HTML
-and uses ordinary headless Chromium for Reddit and TikTok. Run it manually with
+The **Manual browser discovery** Actions workflow downloads YouTube search HTML,
+TikTok hashtag embeds and Substack/Medium RSS, and uses ordinary headless Chromium
+for Reddit. Run it manually with
 up to twenty-four comma-separated topics, platforms, up to three Reddit communities
 and a requested window. The default topics include cloud, AI engineering and LLM
 engineering alongside SRE, Kubernetes, observability, platform engineering,
@@ -90,10 +93,18 @@ with their matching topics preserved and up to 200 items retained per platform.
 YouTube and TikTok videos must have **more than 1,000 known views** (minimum 1,001).
 Exactly 1,000 views, fewer views and unavailable counts are excluded. The minimum
 can be raised through the workflow input; it does not apply to Reddit points.
-YouTube falls back to Chromium when its HTML cannot be parsed. TikTok is
-experimental and frequently requires login; failures remain visible. There is
+YouTube falls back to Chromium when its HTML cannot be parsed. There is
 no stealth mode, CAPTCHA solving, cookie import, proxy rotation or login bypass.
 This is not a universal scraper, and it does not collect X or ad-library results.
+
+Substack items come from the RSS feeds listed in `lib/feeds.mjs`, and Medium items
+from topic-tag RSS (about ten latest per tag). Both are filtered to the requested
+window and ordered by publish date; they carry no engagement metrics. TikTok uses
+the public `tiktok.com/embed/tag/<tag>` pages. That data format is undocumented:
+samples are not necessarily recent, have no publish date and may stop working.
+The `#sre` tag is additionally filtered for technical terms. Platform terms may
+restrict automated collection; review them before reusing this collector.
+X has no public-page collector: it needs the official API (`X_BEARER_TOKEN`).
 
 After each manual run, **Deploy Pages** publishes the available results in
 the normal platform tabs in **Discover** and source sections in **Weekly digest**.
@@ -120,9 +131,9 @@ browser-local reading list.
 ### Creators and related videos
 
 The **Creators** view discovers YouTube channels from the collected videos'
-public channel IDs. The manual workflow checks up to ten candidate channel pages,
-including any configured seed URLs, and opens their ordinary public **Popular**
-tab. It retains up to five qualifying videos per eligible creator across the
+public channel IDs. The manual workflow checks up to 40 candidate channel pages
+(configured seed URLs first, then the most-viewed channel of each topic in turn),
+and opens their ordinary public **Popular** tab. It retains up to five qualifying videos per eligible creator across the
 channel's full history, independently of the discovery search's date window.
 The default seed includes `https://www.youtube.com/@st.moreau/videos`.
 The signal detail panel links to other videos from the same verified channel's
@@ -136,7 +147,7 @@ comes from the public tab, not a claim of platform-wide virality or recent growt
 These are bounded page samples, not exhaustive channel archives.
 
 Use `--creator-limit 0` to disable this step, or `--creator-limit 1` for a smaller
-run; the maximum is ten. `--creator-seeds` accepts up to three comma-separated
+run; the maximum is 50. `--creator-seeds` accepts up to three comma-separated
 public YouTube channel URLs. Excluded channels and extraction failures are
 visible in Overview. Creator metadata shares the manual snapshot's 24-hour
 display lifetime and is not committed to Git. UI JSON exports retain the original
@@ -151,13 +162,13 @@ not full post bodies or videos. Relative publication labels stay relative and
 missing counts remain null. YouTube search requests an `after:` date, but relative
 or unavailable dates are not treated as verified timestamps. Reddit uses week or
 month community top posts rather than keyword matching; TikTok has no date filter.
-Ordering is by available views or Reddit points within a bounded source sample,
+Ordering is by available views or Reddit points (publish date for Substack and Medium) within a bounded source sample,
 not global traffic, growth, ad conversions or ROAS.
 
 Sources & setup separates platforms from providers: official APIs, public HTML /
-Chromium, and unconfigured future providers. Apify actors are **not integrated** or
+Chromium, RSS, hashtag embeds, and unconfigured future providers. Apify actors are **not integrated** or
 run; they require a verified actor mapping, token and approved spending limit.
-Substack / Medium feeds are **not connected**. Ad libraries are listed in the
+Ad libraries are listed in the
 source catalog as research-only; competitors' clicks and conversions are not
 assumed public, and reach or impressions must not be relabeled as clicks.
 
@@ -176,7 +187,7 @@ Local equivalent:
 
 ```sh
 npx playwright install chromium
-npm run discover:browser -- --query "cloud engineering,ai engineering,kubernetes" --sources youtube,reddit,tiktok --communities sre --days 30 --per-topic 20 --limit 200 --min-views 1001
+npm run discover:browser -- --query "cloud engineering,ai engineering,kubernetes" --sources youtube,reddit,tiktok,substack,medium --communities sre --days 30 --per-topic 20 --limit 200 --min-views 1001
 ```
 
 The original weekly API collection remains separate. GitHub Pages displays

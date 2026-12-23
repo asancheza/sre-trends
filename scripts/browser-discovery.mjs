@@ -8,13 +8,13 @@ import { youtubeChannelUrlSchema } from '../lib/creator-schema.mjs';
 try {
   const { values } = parseArgs({ options: {
     query: { type: 'string', default: 'site reliability engineering,kubernetes,observability,platform engineering,cloud engineering,ai engineering,llm engineering,cloud costs,software engineer career,staff engineer career,system design interview,sre tools,devops tools,kubernetes troubleshooting,terraform tutorial,opentelemetry tutorial,cncf,kubecon,devsecops' },
-    sources: { type: 'string', default: 'youtube,reddit,tiktok' },
+    sources: { type: 'string', default: 'youtube,reddit,tiktok,substack,medium' },
     communities: { type: 'string', default: 'sre,devops,kubernetes' },
     days: { type: 'string', default: '7' },
     limit: { type: 'string', default: '200' },
     'per-topic': { type: 'string', default: '20' },
     'min-views': { type: 'string', default: '1001' },
-    'creator-limit': { type: 'string', default: '10' },
+    'creator-limit': { type: 'string', default: '40' },
     'creator-seeds': { type: 'string', default: 'https://www.youtube.com/@st.moreau/videos' },
   } });
   const options = z.object({
@@ -22,14 +22,14 @@ try {
       const topics = value.split(',').map((topic) => topic.trim());
       return topics.length <= 24 && topics.every((topic) => topic.length >= 2 && topic.length <= 64);
     }, 'Use one to twenty-four comma-separated topics, each 2–64 characters'),
-    sources: z.array(manualSourceSchema).min(1).max(3)
+    sources: z.array(manualSourceSchema).min(1).max(5)
       .refine((sources) => new Set(sources).size === sources.length, 'Sources must be unique'),
     communities: z.array(z.string().regex(/^[a-zA-Z0-9_]{2,30}$/)).min(1).max(3),
     days: z.coerce.number().int().min(1).max(30),
     limit: z.coerce.number().int().min(1).max(200),
     perTopic: z.coerce.number().int().min(1).max(25),
     minViews: z.coerce.number().int().min(1001),
-    creatorLimit: z.coerce.number().int().min(0).max(10),
+    creatorLimit: z.coerce.number().int().min(0).max(50),
     creatorSeeds: z.array(youtubeChannelUrlSchema).max(3),
   }).parse({
     ...values, sources: values.sources.split(',').map((value) => value.trim()),

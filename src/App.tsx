@@ -16,8 +16,8 @@ import ManualDiscovery, { type ManualReport } from './ManualDiscovery';
 import Creators, { CreatorVideos } from './Creators';
 import type { Item, Report, Source, View } from './types';
 
-const sourceIds = ['youtube', 'x', 'hackernews', 'reddit', 'tiktok'] as const;
-const sourceNames: Record<Source, string> = { youtube: 'YouTube', x: 'X', hackernews: 'Hacker News', reddit: 'Reddit', tiktok: 'TikTok' };
+const sourceIds = ['youtube', 'x', 'hackernews', 'reddit', 'tiktok', 'substack', 'medium'] as const;
+const sourceNames: Record<Source, string> = { youtube: 'YouTube', x: 'X', hackernews: 'Hacker News', reddit: 'Reddit', tiktok: 'TikTok', substack: 'Substack', medium: 'Medium' };
 const topicNames: Record<string, string> = {
   'site reliability': 'Reliability', 'site reliability engineering': 'Site Reliability Engineering',
   kubernetes: 'Kubernetes', observability: 'Observability',
@@ -30,7 +30,7 @@ const topicNames: Record<string, string> = {
   'kubernetes troubleshooting': 'Kubernetes troubleshooting',
   'terraform tutorial': 'Terraform tutorials', 'opentelemetry tutorial': 'OpenTelemetry tutorials',
   cncf: 'CNCF', kubecon: 'KubeCon',
-  devsecops: 'DevSecOps',
+  devsecops: 'DevSecOps', devops: 'DevOps',
 };
 const number = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 const displayCount = (value: number | null) => value === null ? '—' : number.format(value);
@@ -43,7 +43,7 @@ function age(date: string | null, label?: string | null) {
 
 function SourceIcon({ source, small = false }: { source: Source; small?: boolean }) {
   return <span aria-label={sourceNames[source]} className={`source-icon ${source} ${small ? 'small' : ''}`}>
-    {source === 'youtube' ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 7.1a2.8 2.8 0 0 0-2-2C17.8 4.6 12 4.6 12 4.6s-5.8 0-7.5.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .5 4.9 2.8 2.8 0 0 0 2 2c1.7.5 7.5.5 7.5.5s5.8 0 7.5-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.5-4.9ZM10 15.2V8.8l5.5 3.2-5.5 3.2Z"/></svg> : source === 'x' ? '𝕏' : source === 'reddit' ? <MessageCircle size={14} /> : source === 'tiktok' ? '♪' : 'Y'}
+    {source === 'youtube' ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 7.1a2.8 2.8 0 0 0-2-2C17.8 4.6 12 4.6 12 4.6s-5.8 0-7.5.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .5 4.9 2.8 2.8 0 0 0 2 2c1.7.5 7.5.5 7.5.5s5.8 0 7.5-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.5-4.9ZM10 15.2V8.8l5.5 3.2-5.5 3.2Z"/></svg> : source === 'x' ? '𝕏' : source === 'reddit' ? <MessageCircle size={14} /> : source === 'tiktok' ? '♪' : source === 'substack' ? 'S' : source === 'medium' ? 'M' : 'Y'}
   </span>;
 }
 
@@ -264,7 +264,7 @@ function App() {
         <NavButton active={view === 'weekly'} onClick={() => navigate('weekly')} icon={<FileText size={16} />} label="Weekly digest" badge="W" />
         <NavButton active={view === 'ads'} onClick={() => navigate('ads')} icon={<Target size={17} />} label="Ad libraries" badge="NEW" />
       </nav>
-      <div className="nav-caption sources-caption">YOUR SOURCES <span>{available}/5</span></div>
+      <div className="nav-caption sources-caption">YOUR SOURCES <span>{available}/{sourceIds.length}</span></div>
       <div className="sidebar-sources">
         {sourceIds.map((source) => <button key={source} onClick={() => { navigate('discover'); setPlatform(source); }}>
           <SourceIcon source={source} small /><span>{sourceNames[source]}</span>
@@ -355,7 +355,7 @@ function App() {
                   <div className="signal-main">
                     <div className="signal-meta"><SourceIcon source={item.source} small /><span>{sourceNames[item.source]}</span><span className="meta-dot">·</span><span className="signal-author">{item.author}</span><span className="meta-dot">·</span><time dateTime={item.publishedAt || undefined}>{age(item.publishedAt, item.publishedLabel)}</time>{item.id.startsWith('demo:') && <span className="mini-demo">DEMO</span>}</div>
                     <button className="signal-title" onClick={() => setSelected(item)}>{item.title}<ArrowUpRight size={14} /></button>
-                    <div className="signal-footer"><span className={`topic-tag topic-${item.topics[0]?.replace(/\s/g, '-')}`}>{topicNames[item.topics[0]] || item.topics[0] || 'SRE'}</span><span className="signal-metric"><Activity size={12} />{displayCount(item.source === 'youtube' || item.source === 'tiktok' ? item.metrics.views : item.source === 'hackernews' || item.source === 'reddit' ? item.metrics.points : item.metrics.likes)} <span>{item.source === 'youtube' || item.source === 'tiktok' ? 'views' : item.source === 'hackernews' || item.source === 'reddit' ? 'points' : 'likes'}</span></span>{item.metrics.comments !== null && <span className="signal-metric"><MessageCircle size={12} />{number.format(item.metrics.comments)}</span>}</div>
+                    <div className="signal-footer"><span className={`topic-tag topic-${item.topics[0]?.replace(/\s/g, '-')}`}>{topicNames[item.topics[0]] || item.topics[0] || 'SRE'}</span>{item.source === 'substack' || item.source === 'medium' ? <span className="signal-metric">No public metrics</span> : <span className="signal-metric"><Activity size={12} />{displayCount(item.source === 'youtube' || item.source === 'tiktok' ? item.metrics.views : item.source === 'hackernews' || item.source === 'reddit' ? item.metrics.points : item.metrics.likes)} <span>{item.source === 'youtube' || item.source === 'tiktok' ? 'views' : item.source === 'hackernews' || item.source === 'reddit' ? 'points' : 'likes'}</span></span>}{item.metrics.comments !== null && <span className="signal-metric"><MessageCircle size={12} />{number.format(item.metrics.comments)}</span>}</div>
                   </div>
                   <div className="row-actions"><span className={`rank-badge ${item.rank === 1 ? 'top-rank' : ''}`} title={item.evidence}>{item.rank === 1 ? <Zap size={11} /> : <Activity size={11} />}#{item.rank}<small>in source</small></span><button className={`icon-button bookmark-button ${savedIds.has(item.id) ? 'bookmarked' : ''}`} aria-label={`${savedIds.has(item.id) ? 'Unsave' : 'Save'} ${item.title}`} onClick={() => toggleSaved(item)}><Bookmark size={15} fill={savedIds.has(item.id) ? 'currentColor' : 'none'} /></button></div>
                 </article>)}
@@ -368,7 +368,7 @@ function App() {
           <div className="digest-document">
             <div className="document-kicker"><FileText size={16} /> THE WEEKLY SIGNAL <span>{report ? displayDate(report.generatedAt) : 'Not collected'}</span></div>
             <h2>A little perspective<br />on a noisy industry.</h2>
-            <p className="document-intro">The most popular items in our bounded SRE sample. Curated by transparent rules, linked to the original source.</p>
+            <p className="document-intro">Top items by public metrics in our bounded sample; Substack and Medium are listed newest first. Linked to the original source.</p>
             <div className="digest-meta"><span><Radio size={14} />{collected.length} signals</span><span><Globe2 size={14} />{available} sources</span><span><ShieldCheck size={14} />{demo ? 'Demo data' : report?.status || 'No report'}</span></div>
             <RedditResearch links={report?.researchLinks} />
             {sourceSummaries.map((source) => <section className="digest-source" key={source.id}><h3><SourceIcon source={source.id} small />{source.label}<span>{source.count} signals</span></h3><p>{source.message}</p>{collected.filter((item) => item.source === source.id).slice(0, 5).map((item) => <button className="digest-item" key={item.id} onClick={() => setSelected(item)}><span>{String(item.rank).padStart(2, '0')}</span><strong>{item.title}</strong><ArrowUpRight size={15} /></button>)}</section>)}
@@ -436,9 +436,11 @@ function SourceCatalog() {
     <div className="manual-heading"><div><h2><Globe2 size={16} />Platforms and collection methods</h2><p>A platform can have more than one collector. The active method is recorded in each item's evidence.</p></div></div>
     <div className="manual-source-status">
       <details><summary>Official APIs · YouTube, X, Hacker News</summary><p>Configured below. API results are preferred when eligible results exist. YouTube videos must have more than 1,000 known views.</p></details>
-      <details><summary>Public HTML / Chromium · YouTube, Reddit, TikTok</summary><p>The manual workflow publishes available results into normal source tabs. Reddit can be blocked on Actions, and TikTok may require login. Errors remain visible; no login checks are bypassed.</p></details>
+      <details><summary>Public HTML / Chromium · YouTube, Reddit</summary><p>The manual workflow publishes available results into normal source tabs. Reddit can be blocked on Actions. Errors remain visible; no login checks are bypassed.</p></details>
+      <details><summary>RSS · Substack, Medium</summary><p>Selected Substack publications and Medium topic tags. Titles, authors, dates and links only, newest first. RSS has no engagement metrics, so no popularity is claimed.</p></details>
+      <details><summary>Hashtag embeds · TikTok (experimental)</summary><p>Public embed pages for topic hashtags, with view counts. Samples are not necessarily recent, have no publish date and may stop working without notice.</p></details>
+      <details><summary>X · Official API only</summary><p>Needs an X bearer token. No public scraper is connected: the tested alternatives either lack metrics or do not permit republication.</p></details>
       <details><summary>Apify actors · Not integrated</summary><p>An actor can be another provider for a platform, but no actor or token is connected here. Integration needs a verified actor input/output mapping, an account token and an approved spending limit. No paid actors have been run.</p></details>
-      <details><summary>Substack / Medium · Not connected</summary><p>RSS or public-page metadata can supply article titles and links once feeds are configured. Read counts are generally unavailable; missing engagement must not become a fabricated viral score.</p></details>
       <details><summary>Ad libraries · Research only</summary><p>Libraries are sources too, but competitors' clicks, CTR and conversions are generally private. Available public reach or impressions must be labeled as such. Actual clicks require access to your own ad account. No ad data has been imported.</p><AdLibraries /></details>
     </div>
   </section>;
