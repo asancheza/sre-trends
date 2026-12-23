@@ -15,19 +15,20 @@ import Home from './Home';
 import ManualDiscovery, { type ManualReport } from './ManualDiscovery';
 import Creators, { CreatorVideos } from './Creators';
 import Working from './Working';
+import HnThread from './HnThread';
 import AdFeed from './Ads';
 import Thumbnail, { playerUrl, thumbnailUrl } from './Thumbnail';
 import { contentBrief, creatorFor, formatMultiplier, itemSignals, matchesCreatorSize, matchesSignal, relativeScores, titlePattern, weeklyStrategyBrief } from '../lib/insights.mjs';
 import type { Item, Report, Source, View } from './types';
 
-const sourceIds = ['youtube', 'x', 'hackernews', 'reddit', 'tiktok', 'instagram', 'threads', 'substack', 'medium'] as const;
-const sourceNames: Record<Source, string> = { youtube: 'YouTube', x: 'X', hackernews: 'Hacker News', reddit: 'Reddit', tiktok: 'TikTok', instagram: 'Instagram', threads: 'Threads', substack: 'Substack', medium: 'Medium' };
+const sourceIds = ['youtube', 'x', 'hackernews', 'reddit', 'tiktok', 'instagram', 'threads', 'substack', 'medium', 'techcrunch', 'devto'] as const;
+const sourceNames: Record<Source, string> = { youtube: 'YouTube', x: 'X', hackernews: 'Hacker News', reddit: 'Reddit', tiktok: 'TikTok', instagram: 'Instagram', threads: 'Threads', substack: 'Substack', medium: 'Medium', techcrunch: 'TechCrunch', devto: 'dev.to' };
 const topicNames: Record<string, string> = {
   'site reliability': 'Reliability', 'site reliability engineering': 'Site Reliability Engineering',
   kubernetes: 'Kubernetes', observability: 'Observability',
   'incident management': 'Incidents', 'platform engineering': 'Platform engineering',
   'cloud costs': 'Cloud costs', opentelemetry: 'OpenTelemetry',
-  'cloud engineering': 'Cloud engineering', 'ai engineering': 'AI engineering', 'llm engineering': 'LLM engineering',
+  'cloud engineering': 'Cloud engineering', cybersecurity: 'Cybersecurity', 'ai engineering': 'AI engineering', 'llm engineering': 'LLM engineering',
   'software engineer career': 'Developer careers', 'staff engineer career': 'Staff engineering',
   'system design interview': 'System design interviews',
   'sre tools': 'SRE tools', 'devops tools': 'DevOps tools',
@@ -47,7 +48,7 @@ function age(date: string | null, label?: string | null) {
 
 function SourceIcon({ source, small = false }: { source: Source; small?: boolean }) {
   return <span aria-label={sourceNames[source]} className={`source-icon ${source} ${small ? 'small' : ''}`}>
-    {source === 'youtube' ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 7.1a2.8 2.8 0 0 0-2-2C17.8 4.6 12 4.6 12 4.6s-5.8 0-7.5.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .5 4.9 2.8 2.8 0 0 0 2 2c1.7.5 7.5.5 7.5.5s5.8 0 7.5-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.5-4.9ZM10 15.2V8.8l5.5 3.2-5.5 3.2Z"/></svg> : source === 'x' ? '𝕏' : source === 'reddit' ? <MessageCircle size={14} /> : source === 'tiktok' ? '♪' : source === 'substack' ? 'S' : source === 'medium' ? 'M' : source === 'instagram' ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg> : source === 'threads' ? '@' : 'Y'}
+    {source === 'youtube' ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 7.1a2.8 2.8 0 0 0-2-2C17.8 4.6 12 4.6 12 4.6s-5.8 0-7.5.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .5 4.9 2.8 2.8 0 0 0 2 2c1.7.5 7.5.5 7.5.5s5.8 0 7.5-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.5-4.9ZM10 15.2V8.8l5.5 3.2-5.5 3.2Z"/></svg> : source === 'x' ? '𝕏' : source === 'reddit' ? <MessageCircle size={14} /> : source === 'tiktok' ? '♪' : source === 'substack' ? 'S' : source === 'medium' ? 'M' : source === 'instagram' ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg> : source === 'threads' ? '@' : source === 'techcrunch' ? 'TC' : source === 'devto' ? 'DEV' : 'Y'}
   </span>;
 }
 
@@ -66,7 +67,7 @@ function App() {
   const [platform, setPlatform] = useState<Source | 'all'>('all');
   const [topic, setTopic] = useState('all');
   const [query, setQuery] = useState('');
-  const [sort, setSort] = useState('score');
+  const [sort, setSort] = useState('viral');
   const [signal, setSignal] = useState('all');
   const [size, setSize] = useState('all');
   const [selected, setSelected] = useState<Item | null>(null);
@@ -234,7 +235,8 @@ function App() {
     if (topic !== 'all' && !filterTopics.includes(topic)) setTopic('all');
   }, [topic, filterTopics]);
   const filtered = useMemo(() => {
-    const value = (item: Item) => (sort === 'outlier' ? signals.get(item.id)?.outlier : signals.get(item.id)?.velocity) ?? -1;
+    const value = (item: Item) => (sort === 'viral' ? scores.get(item.id)
+      : sort === 'outlier' ? signals.get(item.id)?.outlier : signals.get(item.id)?.velocity) ?? -1;
     return facetItems.filter((item) =>
       (topic === 'all' || item.topics.includes(topic)) &&
       matchesSignal(item, signal, signals.get(item.id), scores.get(item.id) ?? 0) &&
@@ -373,7 +375,7 @@ function App() {
                 <div className="search-field"><Search size={15} /><input ref={searchRef} aria-label="Search signals" placeholder="Search signals, creators, topics..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>⌘ K</kbd></div>
                 <label className="sort-control"><Zap size={13} /><select aria-label="Filter by signal" value={signal} onChange={(event) => setSignal(event.target.value)}><option value="all">All signals</option><option value="breakouts">Breakouts (2× channel)</option><option value="gems">Hidden gems</option><option value="viral">Viral now (2×, last 14 days)</option><option value="classic">All-time (2×, over 6 months)</option></select></label>
                 <label className="sort-control"><Users size={13} /><select aria-label="Filter by creator size" title="YouTube creators with known subscriber counts" value={size} onChange={(event) => setSize(event.target.value)}><option value="all">Any creator size</option><option value="small">Under 10K subs</option><option value="mid">10K–100K subs</option><option value="large">100K+ subs</option></select></label>
-                <label className="sort-control"><ArrowDownUp size={13} /><select aria-label="Sort signals" value={sort} onChange={(event) => setSort(event.target.value)}><option value="score">Sample rank</option><option value="outlier">Outlier score</option><option value="velocity">Views per day</option><option value="newest">Newest first</option></select></label>
+                <label className="sort-control"><ArrowDownUp size={13} /><select aria-label="Sort signals" value={sort} onChange={(event) => setSort(event.target.value)}><option value="viral">Viral first</option><option value="score">Sample rank</option><option value="outlier">Outlier score</option><option value="velocity">Views per day</option><option value="newest">Newest first</option></select></label>
               </div>
               <div className="topic-filters" aria-label="Filter by topic"><button className={topic === 'all' ? 'selected' : ''} onClick={() => setTopic('all')}>All topics</button>{filterTopics.map((name) => <button className={topic === name ? 'selected' : ''} key={name} onClick={() => setTopic(name)}>{topicNames[name] || name}</button>)}</div>
               <div className="feed-section-label"><span><span className="status-dot purple" />{view === 'saved' ? 'YOUR READING LIST' : 'ON YOUR RADAR'}<small>{filtered.length} signals</small></span><span title={report?.ranking}><ShieldCheck size={12} /> Source-backed metrics</span></div>
@@ -396,7 +398,7 @@ function App() {
         </> : view === 'weekly' ? <section className="digest-layout">
           <div className="digest-document">
             <div className="document-kicker"><FileText size={16} /> THE WEEKLY SIGNAL <span>{report ? displayDate(report.generatedAt) : 'Not collected'}</span></div>
-            <p className="document-intro">Top items by public metrics in our bounded sample; Substack and Medium are listed newest first. Linked to the original source.</p>
+            <p className="document-intro">Top items by public metrics in our bounded sample; Substack, Medium and TechCrunch are listed newest first. Linked to the original source.</p>
             <div className="digest-meta"><span><Radio size={14} />{collected.length} signals</span><span><Globe2 size={14} />{available} sources</span><span><ShieldCheck size={14} />{demo ? 'Demo data' : report?.status || 'No report'}</span></div>
             <RedditResearch links={report?.researchLinks} />
             {sourceSummaries.map((source) => <section className="digest-source" key={source.id}><h3><SourceIcon source={source.id} small />{source.label}<span>{source.count} signals</span></h3><p>{source.message}</p>{collected.filter((item) => item.source === source.id).slice(0, 5).map((item) => <button className="digest-item" key={item.id} onClick={() => setSelected(item)}><span>{String(item.rank).padStart(2, '0')}</span><strong>{item.title}</strong><ArrowUpRight size={15} /></button>)}</section>)}
@@ -419,7 +421,8 @@ function App() {
         {playerUrl(selected)
           ? <iframe key={selected.id} className={`detail-player ${selected.source}`} src={playerUrl(selected)} title={`Player: ${selected.title}`} allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
           : thumbnailUrl(selected) && <Thumbnail src={thumbnailUrl(selected)} className={`detail-image ${selected.source}`} />}
-        {selected.excerpt && <p className="detail-excerpt">{selected.excerpt}</p>}
+        {selected.excerpt && selected.source !== 'hackernews' && <p className="detail-excerpt">{selected.excerpt}</p>}
+        {selected.source === 'hackernews' && /^hackernews:\d+$/.test(selected.id) && <HnThread key={selected.id} id={selected.id.slice('hackernews:'.length)} />}
         <div className="detail-tags">{selected.topics.map((name) => <span className="topic-tag" key={name}>{topicNames[name] || name}</span>)}</div>
         <div className="detail-metrics">{Object.entries(selected.metrics).filter(([, value]) => value !== null).map(([name, value]) => <div key={name}><strong>{number.format(value!)}</strong><span>{name}</span></div>)}</div>
         <div className="evidence-box"><ShieldCheck size={17} /><div><strong>The evidence, not the hype</strong><p>{selected.evidence}</p><small>Measured {new Date(selected.collectedAt).toLocaleString('en')}. Metrics may have changed.</small></div></div>
@@ -438,7 +441,7 @@ function App() {
           <button className="text-link" onClick={() => { setSelected(null); navigate('creators'); }}>Explore Creators <ArrowUpRight size={12} /></button>
         </section>}
         <div className="detail-buttons">{!selected.id.startsWith('demo:') && <a className="button primary" href={selected.url} target="_blank" rel="noreferrer">Open original <ExternalLink size={14} /></a>}<button className="button secondary" onClick={() => toggleSaved(selected)}><Bookmark size={14} />{savedIds.has(selected.id) ? 'Remove from reading list' : 'Save for later'}</button><button className="button secondary" onClick={() => copyBrief(selected)}><Copy size={14} />Copy AI prompt</button>{selected.discussionUrl !== selected.url && <a className="text-link" href={selected.discussionUrl} target="_blank" rel="noreferrer">Read the discussion <ArrowUpRight size={13} /></a>}</div>
-        <p className="detail-disclaimer">Prompts and title patterns are templates and simple rules, not AI-generated analysis. No source transcripts or full articles are reproduced.</p>
+        <p className="detail-disclaimer">Prompts and title patterns are templates and simple rules, not AI-generated analysis. No source transcripts or external articles are reproduced; Hacker News threads load live from its public API.</p>
       </aside>
     </div>}
     {toast && <div className="toast" role="status"><Check size={15} />{toast}<button className="icon-button" onClick={() => setToast('')} aria-label="Dismiss notification"><X size={13} /></button></div>}
@@ -483,8 +486,9 @@ function SourceCatalog() {
     <div className="manual-heading"><div><h2><Globe2 size={16} />Platforms and collection methods</h2><p>A platform can have more than one collector. The active method is recorded in each item's evidence.</p></div></div>
     <div className="manual-source-status">
       <details><summary>Official APIs · YouTube, X, Hacker News</summary><p>Configured below. API results are preferred when eligible results exist. YouTube videos must have more than 1,000 known views.</p></details>
-      <details><summary>Public HTML / Chromium · YouTube, Reddit</summary><p>The manual workflow publishes available results into normal source tabs. Reddit can be blocked on Actions. Errors remain visible; no login checks are bypassed.</p></details>
-      <details><summary>RSS · Substack, Medium</summary><p>Selected Substack publications and Medium topic tags. Titles, authors, dates and links only, newest first. RSS has no engagement metrics, so no popularity is claimed.</p></details>
+      <details><summary>Public HTML / Chromium · YouTube, Reddit</summary><p>The manual workflow publishes available results into normal source tabs. When Reddit blocks collection, titles and links come from the Google News index, without votes or comments. Errors remain visible; no login checks are bypassed.</p></details>
+      <details><summary>Official API · dev.to</summary><p>The most-reacted articles of the requested window for DevOps, Kubernetes, SRE, cloud and platform tags, with public reactions and comments.</p></details>
+      <details><summary>RSS · Substack, Medium, TechCrunch</summary><p>Selected Substack publications, Medium topic tags and TechCrunch tags. Titles, authors, dates and links only, newest first. RSS has no engagement metrics, so no popularity is claimed.</p></details>
       <details><summary>Hashtag embeds · TikTok (experimental)</summary><p>Public embed pages for topic hashtags, with view counts. Samples are not necessarily recent, have no publish date and may stop working without notice.</p></details>
       <details><summary>Instagram, Threads · Public pages (experimental)</summary><p>Public Instagram popular pages and Threads search for a few topic tags, read without any account. Small samples that may stop working; platform terms restrict automated collection.</p></details>
       <details><summary>X · Official API only</summary><p>Needs an X bearer token. No public scraper is connected: the tested alternatives either lack metrics or do not permit republication.</p></details>
@@ -501,7 +505,7 @@ function RedditResearch({ links }: { links?: Report['researchLinks'] }) {
     <p>Explore this week’s top community discussions on Reddit.</p>
     {entries.filter((link) => link.platform === 'Reddit').map((link) => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label}<ArrowUpRight size={12} /></a>)}
     {['sre', 'devops', 'kubernetes'].map((community) => <a key={community} href={`https://news.google.com/search?q=${encodeURIComponent(`site:reddit.com/r/${community} when:30d`)}&hl=en-US&gl=US&ceid=US:en`} target="_blank" rel="noreferrer">Search r/{community} on Google News<ArrowUpRight size={12} /></a>)}
-    <small>No Reddit data is imported or ranked here. Automated access requires Reddit approval, OAuth and deletion-aware retention.</small>
+    <small>Reddit votes and comments are not collected. Full API access requires Reddit approval, OAuth and deletion-aware retention.</small>
   </section>;
 }
 

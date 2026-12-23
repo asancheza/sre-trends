@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assignedJson, parseYouTubeHtml, redditPostFromAttributes, rankManualItems } from '../lib/public-html.mjs';
-import { parseTikTokEmbed } from '../lib/feeds.mjs';
-import { manualReportSchema } from '../lib/manual-schema.mjs';
+import { parseTikTokEmbed, parseRedditIndex, parseDevto } from '../lib/feeds.mjs';
+import { manualReportSchema, manualItemSchema } from '../lib/manual-schema.mjs';
 import { browserDiscover, fetchPublicHtml } from '../lib/browser-discovery.mjs';
 import { mergeCollectedItems } from '../lib/merge-discovery.mjs';
 import { collectYouTubeCreators, medianRecentViews, publicCountLowerBound } from '../lib/youtube-creators.mjs';
@@ -10,7 +10,7 @@ import { allowedImageUrl } from '../lib/image-url.mjs';
 import { collectAds } from '../lib/ad-libraries.mjs';
 import { instagramPostFromMeta, threadsPost } from '../lib/social.mjs';
 import { cleanTitle, isRelevant } from '../lib/relevance.mjs';
-import { itemSignals, matchesCreatorSize, matchesSignal, relativeScores, topOutliers, viewsPerDay, workingPatterns } from '../lib/insights.mjs';
+import { itemSignals, matchesCreatorSize, matchesSignal, relativeScores, topOutliers, viewsPerDay, workingPatterns, hookType, structureType, withinPeriod } from '../lib/insights.mjs';
 
 const channelId = `UC${'a'.repeat(22)}`;
 const video = (id = 'abcdefghijk', views = '1,234 views') => ({
@@ -113,12 +113,50 @@ test('posts are scored within their platform and small or unmeasured groups are 
   assert.equal(scores.get('youtube4'), 5);
   assert.equal(scores.size, 5);
   assert.equal(workingPatterns(items).topics[0].count, 5);
-  assert.equal(workingPatterns(items).topics[0].example.id, 'youtube4');
+  assert.equal(workingPatterns(items).topics[0].examples[0].id, 'youtube4');
   assert.equal(matchesSignal(items[4], 'viral', undefined, 5), false);
   assert.equal(matchesSignal({ ...items[4], publishedAt: '2026-12-20T00:00:00.000Z' }, 'viral', undefined, 5), true);
   assert.equal(matchesSignal({ ...items[4], publishedAt: '2026-01-01T00:00:00.000Z' }, 'classic', undefined, 5), true);
   assert.equal(matchesCreatorSize('small', undefined), false);
   assert.equal(matchesCreatorSize('mid', { subscribersLowerBound: 10_000 }), true);
+});
+
+test('titles are classified and periods exclude undated posts', () => {
+  assert.equal(hookType('I cut our AWS bill by 40%'), 'Specific result');
+  assert.equal(hookType('The truth about on-call'), 'Curiosity gap');
+  assert.equal(structureType('Kubernetes vs Nomad'), 'Comparison');
+  const dated = { collectedAt: '2026-12-23T00:00:00.000Z', publishedAt: '2026-12-10T00:00:00.000Z' };
+  assert.equal(withinPeriod(dated, '7'), false);
+  assert.equal(withinPeriod(dated, '30'), true);
+  assert.equal(withinPeriod({ publishedLabel: null }, '30'), false);
+  assert.equal(withinPeriod({ publishedLabel: null }, 'all'), true);
+});
+
+test('the Reddit index fallback keeps dated posts and never invents votes', () => {
+  const posts = parseRedditIndex(feed(
+    ['How do you run on-call? - Reddit', 'https://news.google.com/rss/articles/AAA?oc=5', 'Mon, 21 Dec 2026 10:00:00 GMT'],
+    ['sre - Reddit', 'https://news.google.com/rss/articles/BBB', 'Mon, 21 Dec 2026 10:00:00 GMT'],
+  ), 'sre');
+  assert.equal(posts.length, 1);
+  assert.equal(posts[0].title, 'How do you run on-call?');
+  assert.equal(posts[0].author, 'r/sre');
+  assert.equal(posts[0].metrics.points, null);
+  assert.equal(manualItemSchema.safeParse(posts[0]).success, true);
+});
+
+test('dev.to articles keep public reactions and rank by engagement', () => {
+  const entry = (id, reactions, url = `https://dev.to/a/${id}`) => ({
+    id, title: `Post ${id}`, url, public_reactions_count: reactions, comments_count: 1,
+    published_at: '2026-12-20T00:00:00Z', user: { name: 'Ana' },
+  });
+  const posts = parseDevto(JSON.stringify([entry(1, 5), entry(2, 90), entry(3, 500, 'https://evil.example/x')]));
+  assert.deepEqual(rankManualItems(posts, 5).map((post) => post.id), ['devto:2', 'devto:1']);
+  assert.equal(manualItemSchema.safeParse(posts[0]).success, true);
+  const collected = mergeCollectedItems(null, {
+    query: 'devops', generatedAt: '2026-12-22T00:00:00.000Z', items: posts,
+    sources: [{ id: 'devto', method: 'api', status: 'ok', message: '', count: 2 }],
+  });
+  assert.equal(collected.length, 2);
 });
 
 test('YouTube parses inert embedded JSON, deduplicates and preserves unavailable values', () => {
@@ -287,6 +325,7 @@ test('browser collection uses HTML without Chromium when available and exposes p
   }, {
     now: new Date('2026-12-22T12:00:00Z'),
     fetchImpl: async (url) => {
+      if (String(url).startsWith('https://news.google.com/')) return new Response('', { status: 403 });
       assert.match(url.searchParams.get('search_query'), /after:2026-12-15/);
       return new Response(html({ results: [video()] }), { headers: { 'Content-Type': 'text/html' } });
     },
@@ -302,7 +341,7 @@ test('browser collection uses HTML without Chromium when available and exposes p
   assert.equal(report.sources[0].method, 'html');
   assert.equal(report.sources[0].status, 'ok');
   assert.equal(report.sources[1].status, 'error');
-  assert.match(report.sources[1].message, /403/);
+  assert.match(report.sources[1].message, /Google News index returned no posts/);
   assert.equal(report.items.length, 1);
   assert.equal(browserClosed, true);
   assert.equal(manualReportSchema.safeParse(report).success, true);

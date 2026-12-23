@@ -17,8 +17,9 @@ hash routes so refreshes work on static GitHub Pages without server rewrites.
 | Hacker News | Recent stories, points, comments, source links | Public Algolia API |
 | YouTube | Topic searches ordered by views, then video statistics | `YOUTUBE_API_KEY` with YouTube Data API v3 enabled |
 | X | Recent matching posts and available public metrics | `X_BEARER_TOKEN` with recent-search access; API reads may be billable |
-| Reddit | Manual weekly-top links for r/sre, r/devops and r/kubernetes | No posts or metrics imported; no API credential required for links |
-| Substack, Medium | RSS titles and links from selected publications and topic tags (manual workflow) | No credential; no engagement metrics |
+| Reddit | Top posts for r/sre, r/devops and r/kubernetes; titles from the Google News index when blocked (manual workflow) | No credential; no votes or comments from the index |
+| Substack, Medium, TechCrunch | RSS titles and links from selected publications and topic tags (manual workflow) | No credential; no engagement metrics |
+| dev.to | Most-reacted articles of the window by tag, with reactions and comments (manual workflow) | Public API, no credential |
 | TikTok | Public hashtag embeds with view counts (manual workflow, experimental) | No credential |
 | Instagram, Threads | Public popular and search pages, ranked by likes (manual workflow, experimental) | No credential |
 | LinkedIn, Instagram | Clearly labeled manual research links | Platform sign-in or separate API approval may be required |
@@ -77,10 +78,15 @@ stored copies. Immutable public weekly snapshots cannot meet that deletion
 requirement without a different storage and retention design.
 See the [Reddit Data API rules](https://support.reddithelp.com/hc/en-us/articles/16160319875092-Reddit-Data-API-Wiki).
 
+The manual workflow below tries Reddit's public pages and, when they are blocked,
+falls back to the Google News RSS index: title, date and a Google News link, with no
+votes or comments. This is provisional; that feed's terms limit it to personal,
+non-commercial use.
+
 ### Manual discovery without API keys
 
 The **Manual browser discovery** Actions workflow downloads YouTube search HTML,
-TikTok hashtag embeds and Substack/Medium RSS, and uses ordinary headless Chromium
+TikTok hashtag embeds and Substack/Medium/TechCrunch RSS, and uses ordinary headless Chromium
 for Reddit. Run it manually with
 up to twenty-four comma-separated topics, platforms, up to three Reddit communities
 and a requested window. The default topics include cloud, AI engineering and LLM
@@ -195,8 +201,13 @@ TikTok's library shows a captcha and Google's was not verified, so both stay lin
   under 100K subscribers is a hidden gem. Very high ratios often reflect paid promotion.
 - **Views per day**: views over the approximate age. Not a measured growth rate.
 - **What's working**: each post against the median of its own platform (views, points,
-  or likes plus comments; at least five posts), grouped by topic, title hook and title
-  length. Substack and Medium expose no metrics and are left out. Correlation only.
+  or likes plus comments), grouped by topic, title hook and structure (at least three
+  posts) for the last 7 days, 30 days or all time. The headline is the best hook and
+  topic pair with at least five posts. Posts without metrics (Substack, Medium,
+  TechCrunch, Reddit index results) are left out. Correlation only.
+- **Viral first** (default feed order): each post against its platform median. Sources
+  without metrics, including Medium (its popularity pages block automated access),
+  sort last.
 - **Viral now / All-time**: `2×` that platform median, published in the last 14 days or
   over six months ago. Items without a date (TikTok) match neither.
 - **Creator size**: under 10K, 10K–100K or 100K+ subscribers; only known YouTube creators.
