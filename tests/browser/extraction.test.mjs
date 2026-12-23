@@ -5,6 +5,7 @@ import { chromium } from 'playwright';
 import { redditAttributesFromPage } from '../../lib/browser-discovery.mjs';
 import { redditPostFromAttributes } from '../../lib/public-html.mjs';
 import { youtubeCreatorPageFromDom } from '../../lib/youtube-creators.mjs';
+import { linkedInAdsFromDom } from '../../lib/ad-libraries.mjs';
 
 const creatorId = `UC${'f'.repeat(22)}`;
 
@@ -36,6 +37,17 @@ test('Chromium extracts Reddit post metadata from rendered DOM without collectin
     assert.equal(items[0].title, 'Fixture title & example');
     assert.equal(items[0].metrics.points, 12);
     assert.equal(JSON.stringify(items).includes('Body must not'), false);
+  } finally { await browser.close(); }
+});
+
+test('LinkedIn ad extraction reads lazy-loaded creatives below the fold', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<div class="base-ad-preview-card" aria-label="Fixture, Single Image Ad, View details">
+      <img class="ad-preview__dynamic-dimensions-image" data-delayed-url="https://media.licdn.com/lazy.jpg"></div>`);
+    const [ad] = await page.evaluate(linkedInAdsFromDom);
+    assert.equal(ad.imageUrl, 'https://media.licdn.com/lazy.jpg');
   } finally { await browser.close(); }
 });
 

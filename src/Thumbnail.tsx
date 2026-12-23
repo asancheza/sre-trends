@@ -5,6 +5,13 @@ export function thumbnailUrl(item: { id: string; source: string; imageUrl?: stri
     ? `https://i.ytimg.com/vi/${item.id.slice(8)}/mqdefault.jpg` : undefined);
 }
 
+export function playerUrl(item: { id: string; source: string }) {
+  const [, youtube] = item.id.match(/^youtube:([\w-]{11})$/) || [];
+  if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube}`;
+  const [, tiktok] = item.id.match(/^tiktok:(\d+)$/) || [];
+  if (tiktok) return `https://www.tiktok.com/player/v1/${tiktok}`;
+}
+
 export default function Thumbnail({ src, className = 'thumbnail', children }: { src?: string; className?: string; children?: React.ReactNode }) {
   const [failed, setFailed] = useState('');
   return <span className={className} aria-hidden="true">

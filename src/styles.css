@@ -64,9 +64,12 @@
 .thumbnail.substack{background:linear-gradient(140deg,#3a2a1f,#17181c)}
 .thumbnail.reddit{background:linear-gradient(140deg,#382418,#17181c)}
 .thumbnail>.source-icon,.thumbnail>.source-icon>svg{width:22px;height:22px}
-.thumbnail img,.detail-image img,.ad-image img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbnail,.detail-image,.ad-image{position:relative}.thumbnail img,.detail-image img,.ad-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .detail-image{display:block;aspect-ratio:16/9;overflow:hidden;border-radius:8px;margin-bottom:16px;background:#191a1f}
 .detail-image.tiktok{max-width:220px;aspect-ratio:9/16}
+.detail-player{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin-bottom:16px;background:#000}
+.detail-player.tiktok{max-width:300px;aspect-ratio:9/16}
+.ad-image img{object-fit:contain}.ad-image{aspect-ratio:1/1}
 .signal-badge{display:inline-flex;align-items:center;gap:3px;border:1px solid #33343d;border-radius:4px;padding:1px 5px;font-size:9px;color:#aeafbb;white-space:nowrap}
 .signal-badge.breakout{border-color:#4c7a5a;color:#8fd6a4}
 .signal-badge.gem{border-color:#5a4c8a;color:#bbaeff}

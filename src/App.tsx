@@ -15,7 +15,7 @@ import Home from './Home';
 import ManualDiscovery, { type ManualReport } from './ManualDiscovery';
 import Creators, { CreatorVideos } from './Creators';
 import AdFeed from './Ads';
-import Thumbnail, { thumbnailUrl } from './Thumbnail';
+import Thumbnail, { playerUrl, thumbnailUrl } from './Thumbnail';
 import { contentBrief, creatorFor, formatMultiplier, itemSignals, titlePattern } from '../lib/insights.mjs';
 import type { Item, Report, Source, View } from './types';
 
@@ -400,7 +400,9 @@ function App() {
         <div className="detail-source"><SourceIcon source={selected.source} /><div><strong>{sourceNames[selected.source]}</strong><span>{selected.author} · {selected.publishedAt ? displayDate(selected.publishedAt) : age(null, selected.publishedLabel)}</span></div></div>
         {selected.id.startsWith('demo:') && <div className="notice demo-notice">Illustrative demo content. All metrics are fictional.</div>}
         <h2 id="detail-title">{selected.title}</h2>
-        {thumbnailUrl(selected) && <Thumbnail src={thumbnailUrl(selected)} className={`detail-image ${selected.source}`} />}
+        {playerUrl(selected)
+          ? <iframe key={selected.id} className={`detail-player ${selected.source}`} src={playerUrl(selected)} title={`Player: ${selected.title}`} allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+          : thumbnailUrl(selected) && <Thumbnail src={thumbnailUrl(selected)} className={`detail-image ${selected.source}`} />}
         {selected.excerpt && <p className="detail-excerpt">{selected.excerpt}</p>}
         <div className="detail-tags">{selected.topics.map((name) => <span className="topic-tag" key={name}>{topicNames[name] || name}</span>)}</div>
         <div className="detail-metrics">{Object.entries(selected.metrics).filter(([, value]) => value !== null).map(([name, value]) => <div key={name}><strong>{number.format(value!)}</strong><span>{name}</span></div>)}</div>
