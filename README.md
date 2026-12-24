@@ -21,7 +21,7 @@ hash routes so refreshes work on static GitHub Pages without server rewrites.
 | Substack, Medium, TechCrunch | RSS titles and links from selected publications and topic tags (manual workflow) | No credential; no engagement metrics |
 | GitHub | Trending repositories of the week (all, Go, HCL, Shell, Python, Rust, C++, Dockerfile) with new stars, filtered by infrastructure, cloud, SRE and LLM terms (manual workflow) | Public page, no credential |
 | dev.to | Most-reacted articles of the window by tag, with reactions and comments (manual workflow) | Public API, no credential |
-| X (no token) | Popular posts of selected accounts from the public profile widget, mostly not recent and rate limited (manual workflow, experimental) | No credential |
+| X (no token) | Popular posts of selected accounts from the public profile widget, mostly not recent and rate limited (manual workflow, experimental). If CI is rate limited, the committed copy from `npm run snapshot:x` is used | No credential |
 | TikTok | Public hashtag embeds with view counts (manual workflow, experimental) | No credential |
 | Instagram, Threads | Public popular and search pages, ranked by likes (manual workflow, experimental) | No credential |
 | LinkedIn, Instagram | Clearly labeled manual research links | Platform sign-in or separate API approval may be required |

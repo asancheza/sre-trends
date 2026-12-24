@@ -90,6 +90,20 @@ test('X profile widget keeps original posts with public counts', () => {
   assert.throws(() => parseXTimeline('<html>Rate limit exceeded</html>'), /no timeline/);
 });
 
+test('a rate-limited X widget falls back to the snapshot after a single request', async () => {
+  const post = { id: 'x:1', source: 'x', title: 'Deleting alerts and sleeping better', author: '@b0rk', url: 'https://x.com/b0rk/status/1',
+    publishedAt: '2025-11-12T21:08:00.000Z', publishedLabel: null, metrics: { views: null, likes: 202, comments: 3, shares: 76, points: null } };
+  let requests = 0;
+  const report = await browserDiscover({ query: 'sre', sources: ['x'], communities: ['sre'], days: 7, limit: 10 }, {
+    fetchImpl: async () => { requests += 1; return new Response('', { status: 429 }); },
+    xSnapshot: { capturedAt: '2026-12-23T00:00:00.000Z', accounts: { b0rk: [post] } },
+  });
+  assert.equal(requests, 1);
+  assert.equal(report.items.length, 1);
+  assert.equal(report.sources[0].status, 'partial');
+  assert.match(report.sources[0].message, /snapshot taken 2026-12-23/);
+});
+
 test('ad details keep safe destination links, audience and demographic shares', () => {
   const meta = parseDetail('meta', {
     text: 'Age\n18-65+ years old\nGender\nAll\nFrance\tCountry\tIncluded\nFrance\n25-34\nMale\n3,000\nGermany\n35-44\nFemale\n1,000',
