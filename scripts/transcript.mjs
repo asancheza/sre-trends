@@ -18,10 +18,23 @@ const save = async (result) => {
   await writeFile(out, JSON.stringify({ videoId: id, fetchedAt: new Date().toISOString(), ...result }));
 };
 
+// Long videos can take much longer to render, especially on CI runners.
+async function readTranscript() {
+  for (let attempt = 1; ; attempt += 1) {
+    const page = await browser.newPage({ locale: 'en-US' });
+    try {
+      return await readSegments(page, `https://www.youtube.com/watch?v=${id}`, attempt * 3);
+    } catch (error) {
+      if (attempt === 2) throw error;
+    } finally {
+      await page.close();
+    }
+  }
+}
+
 const browser = await chromium.launch({ headless: true });
 try {
-  const page = await browser.newPage({ locale: 'en-US' });
-  const segments = (await readSegments(page, `https://www.youtube.com/watch?v=${id}`))
+  const segments = (await readTranscript())
     .map(({ time, text }) => ({ time: time.trim(), text: text.replace(/\s+/g, ' ').trim() }));
   if (out) await save({ segments });
   else for (const { time, text } of segments) console.log(`${time}\t${text}`);
