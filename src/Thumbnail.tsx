@@ -7,7 +7,7 @@ export function thumbnailUrl(item: { id: string; source: string; imageUrl?: stri
 
 export function playerUrl(item: { id: string; source: string }) {
   const [, youtube] = item.id.match(/^youtube:([\w-]{11})$/) || [];
-  if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube}`;
+  if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube}?cc_load_policy=1`;
   const [, tiktok] = item.id.match(/^tiktok:(\d+)$/) || [];
   if (tiktok) return `https://www.tiktok.com/player/v1/${tiktok}`;
   const [, reel] = item.id.match(/^instagram:([\w-]+)$/) || [];

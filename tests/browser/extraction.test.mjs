@@ -51,6 +51,46 @@ test('LinkedIn ad extraction reads lazy-loaded creatives below the fold', async 
   } finally { await browser.close(); }
 });
 
+test('transcript starts the private workflow and shows the saved text', {
+  skip: !process.env.UI_BASE_URL,
+}, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    const calls = [];
+    let started = false;
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    await page.route('**/data/manual-latest.json', (route) => route.fulfill({ json: {
+      version: 1, mode: 'manual-discovery', generatedAt: new Date().toISOString(), query: 'Fixture query', windowDays: 7,
+      sources: [{ id: 'youtube', method: 'html', status: 'ok', message: 'Fixture data.', count: 1 }],
+      items: [{
+        id: 'youtube:abcdefghijk', source: 'youtube', title: 'Fixture transcript video', author: 'Fixture channel',
+        url: 'https://www.youtube.com/watch?v=abcdefghijk', publishedAt: null, publishedLabel: '2 days ago', topics: ['sre tools'],
+        metrics: { views: 12345, likes: null, comments: null, shares: null, points: null },
+      }],
+    } }));
+    await page.route('https://api.github.com/**', async (route) => {
+      const request = route.request();
+      if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+      calls.push({ method: request.method(), auth: request.headers().authorization, body: request.postData() });
+      if (request.method() === 'POST') { started = true; return route.fulfill({ status: 204, headers }); }
+      return started
+        ? route.fulfill({ headers, json: { fetchedAt: '2026-01-01T00:00:00Z', segments: [{ time: '0:01', text: 'Fixture line <img src=x>' }] } })
+        : route.fulfill({ status: 404, headers });
+    });
+    await page.goto(`${process.env.UI_BASE_URL}/#/app`);
+    await page.locator('.feed-tabs button').filter({ hasText: 'YouTube' }).click();
+    await page.getByRole('button', { name: /Fixture transcript video/ }).first().click();
+    await page.getByLabel('GitHub token').fill('fixture-token');
+    await page.getByRole('button', { name: 'View transcript' }).click();
+    await page.getByText('Fixture line <img src=x>').waitFor({ timeout: 30_000 });
+    const sent = calls.find((call) => call.method === 'POST');
+    assert.equal(sent.auth, 'Bearer fixture-token');
+    assert.match(sent.body, /"video_id":"[\w-]{11}"/);
+    assert.equal(await page.locator('.transcript-output img').count(), 0);
+  } finally { await browser.close(); }
+});
+
 test('script writer sends the key only to the chosen provider and shows the reply as text', {
   skip: !process.env.UI_BASE_URL,
 }, async () => {

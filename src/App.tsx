@@ -18,6 +18,7 @@ import Working from './Working';
 import HnThread from './HnThread';
 import AdFeed from './Ads';
 import ScriptWriter from './ScriptWriter';
+import Transcript from './Transcript';
 import Thumbnail, { playerUrl, thumbnailUrl } from './Thumbnail';
 import { contentBrief, creatorFor, formatMultiplier, itemSignals, matchesCreatorSize, matchesSignal, relativeScores, titlePattern, weeklyStrategyBrief } from '../lib/insights.mjs';
 import type { Item, Report, Source, View } from './types';
@@ -209,16 +210,6 @@ function App() {
       setToast('AI prompt copied. No AI generation was performed.');
     } catch {
       setToast('Clipboard access failed. Open the source to create a brief manually.');
-    }
-  }
-
-  async function copyTranscriptCommand(videoId: string) {
-    const command = `npm run transcript -- "https://www.youtube.com/watch?v=${videoId}"`;
-    try {
-      await navigator.clipboard.writeText(command);
-      setToast('Command copied. Run it in a terminal inside the sre-trends folder.');
-    } catch {
-      setToast(`Clipboard access failed. Run: ${command}`);
     }
   }
 
@@ -433,6 +424,7 @@ function App() {
         {playerUrl(selected)
           ? <iframe key={selected.id} className={`detail-player ${selected.source}`} src={playerUrl(selected)} title={`Player: ${selected.title}`} allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
           : thumbnailUrl(selected) && <Thumbnail src={thumbnailUrl(selected)} className={`detail-image ${selected.source}`} />}
+        {/^youtube:[\w-]{11}$/.test(selected.id) && <Transcript key={`transcript:${selected.id}`} videoId={selected.id.slice('youtube:'.length)} />}
         {selected.excerpt && selected.source !== 'hackernews' && <p className="detail-excerpt">{selected.excerpt}</p>}
         {selected.source === 'hackernews' && /^hackernews:\d+$/.test(selected.id) && <HnThread key={selected.id} id={selected.id.slice('hackernews:'.length)} />}
         <div className="detail-tags">{selected.topics.map((name) => <span className="topic-tag" key={name}>{topicNames[name] || name}</span>)}</div>
@@ -455,8 +447,8 @@ function App() {
           <button className="text-link" onClick={() => { setSelected(null); navigate('creators'); }}>Explore Creators <ArrowUpRight size={12} /></button>
         </section>}
         {!selected.id.startsWith('demo:') && <ScriptWriter key={`script:${selected.id}`} brief={contentBrief(selected, creators)} />}
-        <div className="detail-buttons">{!selected.id.startsWith('demo:') && <a className="button primary" href={selected.url} target="_blank" rel="noreferrer">Open original <ExternalLink size={14} /></a>}<button className="button secondary" onClick={() => toggleSaved(selected)}><Bookmark size={14} />{savedIds.has(selected.id) ? 'Remove from reading list' : 'Save for later'}</button><button className="button secondary" onClick={() => copyBrief(selected)}><Copy size={14} />Copy AI prompt</button>{/^youtube:[\w-]{11}$/.test(selected.id) && <button className="button secondary" onClick={() => copyTranscriptCommand(selected.id.slice('youtube:'.length))}><Copy size={14} />Copy transcript command</button>}{selected.discussionUrl !== selected.url && <a className="text-link" href={selected.discussionUrl} target="_blank" rel="noreferrer">Read the discussion <ArrowUpRight size={13} /></a>}</div>
-        <p className="detail-disclaimer">Prompts and title patterns are templates and simple rules; only the script writer uses AI, with your key. Only the opening seconds of a video transcript are quoted, and no external articles are reproduced; Hacker News threads load live from its public API.</p>
+        <div className="detail-buttons">{!selected.id.startsWith('demo:') && <a className="button primary" href={selected.url} target="_blank" rel="noreferrer">Open original <ExternalLink size={14} /></a>}<button className="button secondary" onClick={() => toggleSaved(selected)}><Bookmark size={14} />{savedIds.has(selected.id) ? 'Remove from reading list' : 'Save for later'}</button><button className="button secondary" onClick={() => copyBrief(selected)}><Copy size={14} />Copy AI prompt</button>{selected.discussionUrl !== selected.url && <a className="text-link" href={selected.discussionUrl} target="_blank" rel="noreferrer">Read the discussion <ArrowUpRight size={13} /></a>}</div>
+        <p className="detail-disclaimer">Prompts and title patterns are templates and simple rules; only the script writer uses AI, with your key. Only the opening seconds of video transcripts are published; full transcripts are read privately with your token, and no external articles are reproduced; Hacker News threads load live from its public API.</p>
       </aside>
     </div>}
     {toast && <div className="toast" role="status"><Check size={15} />{toast}<button className="icon-button" onClick={() => setToast('')} aria-label="Dismiss notification"><X size={13} /></button></div>}
