@@ -228,6 +228,8 @@ TikTok's library shows a captcha and Google's was not verified, so both stay lin
 - **Rising this week**: average daily increase of views, points or likes against the
   oldest collection of the past seven days, at least 12 hours older. The history lives
   in the `signal-history` Actions artifact. New items and GitHub repositories have none.
+- **Full transcript of one video**: `npm run transcript -- "<YouTube URL>"` prints it in
+  your terminal for personal research. It is not stored or published.
 - **Spoken openings**: the first 30 seconds (up to 280 characters) of the public
   transcript of the 25 most viewed YouTube videos (`--hook-limit`, 0 disables). Full
   transcripts are not stored. Videos without a transcript, or a blocked page, have none.

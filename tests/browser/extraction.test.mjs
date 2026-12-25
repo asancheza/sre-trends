@@ -72,6 +72,10 @@ test('script writer sends the key only to the chosen provider and shows the repl
     await page.getByRole('button', { name: 'Connect', exact: true }).click();
     await page.getByRole('button', { name: 'Write script' }).click();
     await page.getByText('Fixture script <img src=x>').waitFor();
+    const players = await page.locator('.detail-player').count();
+    await page.getByRole('button', { name: 'Copy AI prompt' }).click();
+    await page.locator('.detail-disclaimer').waitFor();
+    assert.equal(await page.locator('.detail-player').count(), players, 'redrawing the panel must not duplicate the player');
     const sent = calls.filter((call) => call.body);
     assert.equal(sent[0].key, 'fixture-key');
     assert.match(sent[0].body, /fixture-model[\s\S]*Reference title/);
