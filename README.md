@@ -110,7 +110,8 @@ Substack items come from the RSS feeds listed in `lib/feeds.mjs`, and Medium ite
 from topic-tag RSS (about ten latest per tag). Both are filtered to the requested
 window and ordered by publish date; they carry no engagement metrics. TikTok uses
 the public `tiktok.com/embed/tag/<tag>` pages. That data format is undocumented:
-samples are not necessarily recent, have no publish date and may stop working.
+samples are not necessarily recent and may stop working. Their publish date is
+derived from the video ID, an undocumented encoding.
 The `#sre` tag is additionally filtered for technical terms. Platform terms may
 restrict automated collection; review them before reusing this collector.
 Instagram (`instagram.com/popular/<tag>`) and Threads search are read with headless
@@ -218,12 +219,24 @@ TikTok's library shows a captcha and Google's was not verified, so both stay lin
   without metrics, including Medium (its popularity pages block automated access),
   sort last.
 - **Viral now / All-time**: `2×` that platform median, published in the last 14 days or
-  over six months ago. Items without a date (TikTok) match neither.
+  over six months ago. Items without a date match neither.
 - **Creator size**: under 10K, 10K–100K or 100K+ subscribers; only known YouTube creators.
 - **Weekly strategist**: copies a prompt with those patterns and linked proof posts for
   a 5-day plan in your own AI tool.
 - **Analyze idea / Copy AI prompt**: rule-based title pattern and a prompt for your own
-  AI tool. The app calls no model.
+  AI tool.
+- **Rising this week**: average daily increase of views, points or likes against the
+  oldest collection of the past seven days, at least 12 hours older. The history lives
+  in the `signal-history` Actions artifact. New items and GitHub repositories have none.
+- **Spoken openings**: the first 30 seconds (up to 280 characters) of the public
+  transcript of the 25 most viewed YouTube videos (`--hook-limit`, 0 disables). Full
+  transcripts are not stored. Videos without a transcript, or a blocked page, have none.
+- **Write a script with AI**: optional, with your own Anthropic or OpenAI API key. The
+  key stays in the tab's `sessionStorage` and requests go from your browser to the
+  provider, at your cost. Nothing else in the app calls a model.
+- **Weekly digest**: the **Weekly digest** workflow opens a GitHub issue every Monday
+  with the fastest growing signals, or the most viewed ones until there is history.
+  Add a `SLACK_WEBHOOK_URL` repository secret to also post it to Slack.
 
 The MCP server (`npm run mcp` or `node scripts/mcp.mjs`) also exposes `find_outliers`,
 and `weekly_strategy`,

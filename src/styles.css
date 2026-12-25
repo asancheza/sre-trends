@@ -112,6 +112,13 @@
 .idea-box dl{margin:0;font-size:11px;line-height:1.7}
 .idea-box dt{color:#8b8d99}
 .idea-box dd{margin:0 0 6px;color:#c9cad3}
+.spoken-hook small{display:block;color:#8b8d99}
+.script-writer p{font-size:11px;color:#8b8d99;margin:0 0 8px}
+.script-fields{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.script-fields input,.script-fields select{background:#151619;color:#c9cad3;border:1px solid #33343d;border-radius:6px;padding:7px 8px;font-size:11px;min-width:0;max-width:100%}
+.script-fields input{flex:1}
+.script-writer .script-error{color:#e59a9a;margin-top:8px}
+.script-output{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:12px;line-height:1.6;color:#c9cad3;border-top:1px solid #33343d;padding-top:10px}
 .ads-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:24px}
 .ad-card{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:#141517;min-width:0}
 .ad-card:hover{border-color:#4a4570}

@@ -7,5 +7,6 @@ dist/
 .DS_Store
 coverage/
 reports/manual/
+reports/history/
 public/data/manual-latest.json
 docs/data/manual-latest.json

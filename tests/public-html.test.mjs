@@ -335,11 +335,13 @@ const embed = (tag, videoList) => `<script id="__FRONTITY_CONNECT_STATE__" type=
   JSON.stringify({ source: { data: { [`/embed/tag/${tag}`]: { videoList } } } })}</script>`;
 const clip = (id, desc, playCount = 5000) => ({ id, desc, playCount, authorUniqueId: 'sre.engineer' });
 
-test('TikTok hashtag embeds keep views, have no date and drop unrelated #sre clips', () => {
+test('TikTok hashtag embeds keep views, date from the video ID and drop unrelated #sre clips', () => {
   const items = parseTikTokEmbed(embed('sre', [clip('1', '#sre #kubernetes tips'), clip('2', '#sre sunset')]), 'sre');
   assert.deepEqual(items.map((item) => item.url), ['https://www.tiktok.com/@sre.engineer/video/1']);
   assert.equal(items[0].metrics.views, 5000);
   assert.equal(items[0].publishedAt, null);
+  const id = String(BigInt(Date.parse('2024-05-01T12:00:00Z') / 1000) << 32n);
+  assert.equal(parseTikTokEmbed(embed('sre', [clip(id, '#sre #devops')]), 'sre')[0].publishedAt, '2024-05-01T12:00:00.000Z');
   assert.throws(() => parseTikTokEmbed('<html>Log in</html>', 'sre'), /embedded data/);
 });
 

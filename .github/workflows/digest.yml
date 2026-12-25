@@ -1,0 +1,43 @@
+name: Weekly digest
+
+on:
+  schedule:
+    # Mondays, after the daily discovery run has finished.
+    - cron: '23 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Download the latest collection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=manual-discovery-latest&per_page=30" \
+            --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].id')
+          test "$id" != null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > artifact.zip
+          mkdir -p reports/manual && unzip -o -q artifact.zip -d reports/manual
+      - name: Write the digest
+        id: digest
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: node scripts/digest.mjs
+      - name: Open the digest issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.digest.outputs.title }}
+        run: gh issue create --title "$TITLE" --body-file reports/manual/digest.md

@@ -67,11 +67,12 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -100,6 +101,43 @@ jobs:
           else
             npm run discover:browser -- --query "$SEARCH_QUERY" --sources "$SOURCES" --communities "$COMMUNITIES" --days "$DAYS" --per-topic "$PER_TOPIC" --limit "$LIMIT" --min-views "$MIN_VIEWS" --creator-limit "$CREATOR_LIMIT" --creator-seeds "$CREATOR_SEEDS" --ad-queries "$AD_QUERIES"
           fi
+      - name: Restore metric history
+        id: history
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          download() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > artifact.zip && unzip -o -q artifact.zip -d "$2"
+            rm -f artifact.zip
+          }
+          list() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$1&per_page=30" \
+              --jq '.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main") | .id'
+          }
+          mkdir -p reports/history/seed
+          latest=$(list signal-history | head -n 1)
+          if [ -n "$latest" ]; then
+            download "$latest" reports/history
+          else
+            for id in $(list manual-discovery-latest | head -n 6); do
+              download "$id" "reports/history/seed/$id"
+              mv "reports/history/seed/$id/latest.json" "reports/history/seed/$id.json"
+              rmdir "reports/history/seed/$id"
+            done
+          fi
+      - name: Compare with earlier runs
+        continue-on-error: true
+        run: node scripts/add-growth.mjs
+      # A failed restore must not replace the saved history with a single run.
+      - name: Keep metric history
+        if: steps.history.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: signal-history
+          path: reports/history/history.json
+          retention-days: 90
+          if-no-files-found: warn
       - name: Downloadable results and source failures
         if: always()
         uses: actions/upload-artifact@v4

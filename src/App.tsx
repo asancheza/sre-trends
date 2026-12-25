@@ -17,6 +17,7 @@ import Creators, { CreatorVideos } from './Creators';
 import Working from './Working';
 import HnThread from './HnThread';
 import AdFeed from './Ads';
+import ScriptWriter from './ScriptWriter';
 import Thumbnail, { playerUrl, thumbnailUrl } from './Thumbnail';
 import { contentBrief, creatorFor, formatMultiplier, itemSignals, matchesCreatorSize, matchesSignal, relativeScores, titlePattern, weeklyStrategyBrief } from '../lib/insights.mjs';
 import type { Item, Report, Source, View } from './types';
@@ -147,7 +148,7 @@ function App() {
       }
       if (event.key === 'Escape') { setSelected(null); setMobileNav(false); }
       if (event.key === 'Tab' && selected && detailRef.current) {
-        const elements = detailRef.current.querySelectorAll<HTMLElement>('button, a[href]');
+        const elements = detailRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input, select');
         const first = elements[0];
         const last = elements[elements.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
@@ -236,6 +237,7 @@ function App() {
   }, [topic, filterTopics]);
   const filtered = useMemo(() => {
     const value = (item: Item) => (sort === 'viral' ? scores.get(item.id)
+      : sort === 'rising' ? item.growth?.perDay
       : sort === 'outlier' ? signals.get(item.id)?.outlier : signals.get(item.id)?.velocity) ?? -1;
     return facetItems.filter((item) =>
       (topic === 'all' || item.topics.includes(topic)) &&
@@ -375,7 +377,7 @@ function App() {
                 <div className="search-field"><Search size={15} /><input ref={searchRef} aria-label="Search signals" placeholder="Search signals, creators, topics..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>⌘ K</kbd></div>
                 <label className="sort-control"><Zap size={13} /><select aria-label="Filter by signal" value={signal} onChange={(event) => setSignal(event.target.value)}><option value="all">All signals</option><option value="breakouts">Breakouts (2× channel)</option><option value="gems">Hidden gems</option><option value="viral">Viral now (2×, last 14 days)</option><option value="classic">All-time (2×, over 6 months)</option></select></label>
                 <label className="sort-control"><Users size={13} /><select aria-label="Filter by creator size" title="YouTube creators with known subscriber counts" value={size} onChange={(event) => setSize(event.target.value)}><option value="all">Any creator size</option><option value="small">Under 10K subs</option><option value="mid">10K–100K subs</option><option value="large">100K+ subs</option></select></label>
-                <label className="sort-control"><ArrowDownUp size={13} /><select aria-label="Sort signals" value={sort} onChange={(event) => setSort(event.target.value)}><option value="viral">Viral first</option><option value="score">Sample rank</option><option value="outlier">Outlier score</option><option value="velocity">Views per day</option><option value="newest">Newest first</option></select></label>
+                <label className="sort-control"><ArrowDownUp size={13} /><select aria-label="Sort signals" value={sort} onChange={(event) => setSort(event.target.value)}><option value="viral">Viral first</option><option value="rising">Rising this week</option><option value="score">Sample rank</option><option value="outlier">Outlier score</option><option value="velocity">Views per day</option><option value="newest">Newest first</option></select></label>
               </div>
               <div className="topic-filters" aria-label="Filter by topic"><button className={topic === 'all' ? 'selected' : ''} onClick={() => setTopic('all')}>All topics</button>{filterTopics.map((name) => <button className={topic === name ? 'selected' : ''} key={name} onClick={() => setTopic(name)}>{topicNames[name] || name}</button>)}</div>
               <div className="feed-section-label"><span><span className="status-dot purple" />{view === 'saved' ? 'YOUR READING LIST' : 'ON YOUR RADAR'}<small>{filtered.length} signals</small></span><span title={report?.ranking}><ShieldCheck size={12} /> Source-backed metrics</span></div>
@@ -386,7 +388,7 @@ function App() {
                   <div className="signal-main">
                     <div className="signal-meta"><SourceIcon source={item.source} small /><span>{sourceNames[item.source]}</span><span className="meta-dot">·</span><span className="signal-author">{item.author}</span><span className="meta-dot">·</span><time dateTime={item.publishedAt || undefined}>{age(item.publishedAt, item.publishedLabel)}</time>{item.id.startsWith('demo:') && <span className="mini-demo">DEMO</span>}</div>
                     <button className="signal-title" onClick={() => setSelected(item)}>{item.title}<ArrowUpRight size={14} /></button>
-                    <div className="signal-footer"><span className={`topic-tag topic-${item.topics[0]?.replace(/\s/g, '-')}`}>{topicNames[item.topics[0]] || item.topics[0] || 'SRE'}</span>{item.source === 'substack' || item.source === 'medium' ? <span className="signal-metric">No public metrics</span> : <span className="signal-metric"><Activity size={12} />{displayCount(item.source === 'youtube' || item.source === 'tiktok' ? item.metrics.views : item.source === 'hackernews' || item.source === 'reddit' || item.source === 'github' ? item.metrics.points : item.metrics.likes)} <span>{item.source === 'youtube' || item.source === 'tiktok' ? 'views' : item.source === 'hackernews' || item.source === 'reddit' ? 'points' : item.source === 'github' ? 'stars this week' : 'likes'}</span></span>}{item.metrics.comments !== null && <span className="signal-metric"><MessageCircle size={12} />{number.format(item.metrics.comments)}</span>}<SignalBadges signals={signals.get(item.id)} /></div>
+                    <div className="signal-footer"><span className={`topic-tag topic-${item.topics[0]?.replace(/\s/g, '-')}`}>{topicNames[item.topics[0]] || item.topics[0] || 'SRE'}</span>{item.source === 'substack' || item.source === 'medium' ? <span className="signal-metric">No public metrics</span> : <span className="signal-metric"><Activity size={12} />{displayCount(item.source === 'youtube' || item.source === 'tiktok' ? item.metrics.views : item.source === 'hackernews' || item.source === 'reddit' || item.source === 'github' ? item.metrics.points : item.metrics.likes)} <span>{item.source === 'youtube' || item.source === 'tiktok' ? 'views' : item.source === 'hackernews' || item.source === 'reddit' ? 'points' : item.source === 'github' ? 'stars this week' : 'likes'}</span></span>}{item.metrics.comments !== null && <span className="signal-metric"><MessageCircle size={12} />{number.format(item.metrics.comments)}</span>}<GrowthBadge growth={item.growth} /><SignalBadges signals={signals.get(item.id)} /></div>
                   </div>
                   <div className="row-actions"><span className={`rank-badge ${item.rank === 1 ? 'top-rank' : ''}`} title={item.evidence}>{item.rank === 1 ? <Zap size={11} /> : <Activity size={11} />}#{item.rank}<small>in source</small></span><button className={`icon-button bookmark-button ${savedIds.has(item.id) ? 'bookmarked' : ''}`} aria-label={`${savedIds.has(item.id) ? 'Unsave' : 'Save'} ${item.title}`} onClick={() => toggleSaved(item)}><Bookmark size={15} fill={savedIds.has(item.id) ? 'currentColor' : 'none'} /></button></div>
                 </article>)}
@@ -431,6 +433,8 @@ function App() {
           <dl>
             {selectedSignals?.outlier != null && <><dt>Outlier</dt><dd>{formatMultiplier(selectedSignals.outlier)} the median recent video of this channel ({number.format(selectedCreator!.medianViews!)} views).{selectedSignals.outlier >= 100 && ' Ratios this high often reflect paid promotion, so treat the topic with caution.'}</dd></>}
             {selectedSignals?.velocity != null && <><dt>Velocity</dt><dd>About {number.format(selectedSignals.velocity)} views per day since publication (estimate).</dd></>}
+            {selected.growth && <><dt>Growth</dt><dd>+{number.format(selected.growth.perDay)} per day over the last {selected.growth.days} days{selected.growth.percent !== null && ` (+${selected.growth.percent}%)`}, measured between collections.</dd></>}
+            {selected.hook && <><dt>Spoken opening</dt><dd className="spoken-hook">“{selected.hook}” <small>First seconds of the public transcript, which may be auto-generated.</small></dd></>}
             <dt>Title pattern</dt><dd>{titlePattern(selected.title).name}. {titlePattern(selected.title).angle}</dd>
           </dl>
         </section>
@@ -440,12 +444,18 @@ function App() {
           <CreatorVideos creator={selectedCreator} excludeId={selected.id} />
           <button className="text-link" onClick={() => { setSelected(null); navigate('creators'); }}>Explore Creators <ArrowUpRight size={12} /></button>
         </section>}
+        {!selected.id.startsWith('demo:') && <ScriptWriter key={selected.id} brief={contentBrief(selected, creators)} />}
         <div className="detail-buttons">{!selected.id.startsWith('demo:') && <a className="button primary" href={selected.url} target="_blank" rel="noreferrer">Open original <ExternalLink size={14} /></a>}<button className="button secondary" onClick={() => toggleSaved(selected)}><Bookmark size={14} />{savedIds.has(selected.id) ? 'Remove from reading list' : 'Save for later'}</button><button className="button secondary" onClick={() => copyBrief(selected)}><Copy size={14} />Copy AI prompt</button>{selected.discussionUrl !== selected.url && <a className="text-link" href={selected.discussionUrl} target="_blank" rel="noreferrer">Read the discussion <ArrowUpRight size={13} /></a>}</div>
-        <p className="detail-disclaimer">Prompts and title patterns are templates and simple rules, not AI-generated analysis. No source transcripts or external articles are reproduced; Hacker News threads load live from its public API.</p>
+        <p className="detail-disclaimer">Prompts and title patterns are templates and simple rules; only the script writer uses AI, with your key. Only the opening seconds of a video transcript are quoted, and no external articles are reproduced; Hacker News threads load live from its public API.</p>
       </aside>
     </div>}
     {toast && <div className="toast" role="status"><Check size={15} />{toast}<button className="icon-button" onClick={() => setToast('')} aria-label="Dismiss notification"><X size={13} /></button></div>}
   </div>;
+}
+
+function GrowthBadge({ growth }: { growth: Item['growth'] }) {
+  if (!growth) return null;
+  return <span className="signal-badge breakout" title={`Average daily increase between collections ${growth.days} days apart`}>+{number.format(growth.perDay)}/day measured</span>;
 }
 
 function SignalBadges({ signals }: { signals?: ReturnType<typeof itemSignals> }) {
@@ -490,7 +500,7 @@ function SourceCatalog() {
       <details><summary>Official API · dev.to</summary><p>The most-reacted articles of the requested window for DevOps, Kubernetes, SRE, cloud and platform tags, with public reactions and comments.</p></details>
       <details><summary>Public page · GitHub Trending</summary><p>Repositories trending this week (all languages, Go, HCL, Shell, Python, Rust, C++ and Dockerfile), ranked by new stars and filtered to infrastructure, cloud, SRE and LLM terms. A keyword filter can miss or misread projects.</p></details>
       <details><summary>RSS · Substack, Medium, TechCrunch</summary><p>Selected Substack publications, Medium topic tags and TechCrunch tags. Titles, authors, dates and links only, newest first. RSS has no engagement metrics, so no popularity is claimed.</p></details>
-      <details><summary>Hashtag embeds · TikTok (experimental)</summary><p>Public embed pages for topic hashtags, with view counts. Samples are not necessarily recent, have no publish date and may stop working without notice.</p></details>
+      <details><summary>Hashtag embeds · TikTok (experimental)</summary><p>Public embed pages for topic hashtags, with view counts. Samples are not necessarily recent, publish dates are derived from video IDs, and the embeds may stop working without notice.</p></details>
       <details><summary>Instagram, Threads · Public pages (experimental)</summary><p>Public Instagram popular pages and Threads search for a few topic tags, read without any account. Small samples that may stop working; platform terms restrict automated collection.</p></details>
       <details><summary>X · Official API only</summary><p>Needs an X bearer token. No public scraper is connected: the tested alternatives either lack metrics or do not permit republication.</p></details>
       <details><summary>Apify actors · Not integrated</summary><p>An actor can be another provider for a platform, but no actor or token is connected here. Integration needs a verified actor input/output mapping, an account token and an approved spending limit. No paid actors have been run.</p></details>

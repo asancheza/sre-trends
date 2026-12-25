@@ -58,6 +58,7 @@ export default function Working({ items, topicName, onSelect, onCopy, onMenu }: 
       <Column key={`t${period}`} title="Topics" rows={patterns.topics} label={topicName} onSelect={onSelect} />
       <Column key={`h${period}`} title="Hooks" rows={patterns.hooks} onSelect={onSelect} />
       <Column key={`s${period}`} title="Structures" rows={patterns.structures} onSelect={onSelect} />
+      {items.some((item) => item.hook) && <Column key={`o${period}`} title="Spoken openings" rows={patterns.spoken} onSelect={onSelect} />}
     </div>
 
     {!!ideas.length && <section className="working-ideas" aria-label="Ideas">
@@ -69,6 +70,6 @@ export default function Working({ items, topicName, onSelect, onCopy, onMenu }: 
       </li>)}</ul>
     </section>}
 
-    <p className="working-note">1.0× is the median post of its platform, over {patterns.rated} posts with public metrics. Groups need {MIN_POSTS} posts; click a row to see examples. Posts without a date (TikTok) only appear in All time. Hooks and structures are classified from titles by simple rules, in a small public sample, not your own analytics.</p>
+    <p className="working-note">1.0× is the median post of its platform, over {patterns.rated} posts with public metrics. Groups need {MIN_POSTS} posts; click a row to see examples. Posts without a date only appear in All time. Hooks and structures are classified from titles, and spoken openings from the first sentence of YouTube transcripts, by simple rules, in a small public sample, not your own analytics.</p>
   </div>;
 }

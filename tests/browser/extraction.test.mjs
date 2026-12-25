@@ -51,6 +51,35 @@ test('LinkedIn ad extraction reads lazy-loaded creatives below the fold', async 
   } finally { await browser.close(); }
 });
 
+test('script writer sends the key only to the chosen provider and shows the reply as text', {
+  skip: !process.env.UI_BASE_URL,
+}, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    const calls = [];
+    await page.route('**/data/manual-latest.json', (route) => route.fulfill({ status: 404 }));
+    await page.route('https://api.anthropic.com/**', async (route) => {
+      const request = route.request();
+      calls.push({ url: request.url(), key: request.headers()['x-api-key'], body: request.postData() });
+      await route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: request.url().endsWith('/models')
+        ? { data: [{ id: 'fixture-model' }] }
+        : { content: [{ type: 'text', text: 'Fixture script <img src=x>' }] } });
+    });
+    await page.goto(`${process.env.UI_BASE_URL}/#/app`);
+    await page.locator('.signal-title').first().click();
+    await page.getByLabel('API key').fill('fixture-key');
+    await page.getByRole('button', { name: 'Connect', exact: true }).click();
+    await page.getByRole('button', { name: 'Write script' }).click();
+    await page.getByText('Fixture script <img src=x>').waitFor();
+    const sent = calls.filter((call) => call.body);
+    assert.equal(sent[0].key, 'fixture-key');
+    assert.match(sent[0].body, /fixture-model[\s\S]*Reference title/);
+    assert.equal(await page.evaluate(() => JSON.stringify(localStorage).includes('fixture-key')), false);
+    assert.equal(await page.locator('.script-output img').count(), 0);
+  } finally { await browser.close(); }
+});
+
 test('compact Discover, Overview and Weekly preserve shared results and safe imports', {
   skip: !process.env.UI_BASE_URL,
 }, async () => {

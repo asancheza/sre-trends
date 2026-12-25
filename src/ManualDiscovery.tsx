@@ -85,7 +85,7 @@ export default function ManualDiscovery({ report, onChange, published = false, p
         <a href={item.url} target="_blank" rel="noreferrer">{item.title}<ArrowUpRight size={13} /></a>
         <div className="manual-item-metrics">{Object.entries(item.metrics).filter(([, value]) => value !== null).map(([name, value]) => <span key={name}>{count.format(value!)} {name}</span>)}{Object.values(item.metrics).every((value) => value === null) && <span>Public metrics unavailable</span>}</div>
       </article>)}</div></>}
-      <small className="manual-help">Imported data is not independently verified. Items are ordered within each source by available views or Reddit points (Substack, Medium, TechCrunch and Reddit index results by publish date), not conversions, growth or guaranteed virality. A requested time window is not verified for relative or missing dates; TikTok hashtags have no date filter.</small>
+      <small className="manual-help">Imported data is not independently verified. Items are ordered within each source by available views or Reddit points (Substack, Medium, TechCrunch and Reddit index results by publish date), not conversions, growth or guaranteed virality. A requested time window is not verified for relative or missing dates; TikTok hashtags have no date filter and their dates are derived from video IDs.</small>
     </>}
   </section>;
 }
