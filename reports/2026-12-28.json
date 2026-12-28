@@ -1,0 +1,1033 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-28T19:00:09.586Z",
+  "windowDays": 7,
+  "topics": [
+    "site reliability",
+    "kubernetes",
+    "observability",
+    "platform engineering",
+    "cloud costs",
+    "cloud engineering",
+    "ai engineering",
+    "llm engineering"
+  ],
+  "status": "partial",
+  "mode": "live",
+  "ranking": "Within-source sample percentile. YouTube: views; X: likes + replies + reposts + quotes; Hacker News: points. Scores are not comparable traffic measurements, growth rates, or proof of virality.",
+  "researchLinks": [
+    {
+      "platform": "Reddit",
+      "label": "r/sre · weekly top",
+      "url": "https://www.reddit.com/r/sre/top/?t=week",
+      "note": "Manual research link. No Reddit posts, votes, or comments were collected."
+    },
+    {
+      "platform": "Reddit",
+      "label": "r/devops · weekly top",
+      "url": "https://www.reddit.com/r/devops/top/?t=week",
+      "note": "Manual research link. No Reddit posts, votes, or comments were collected."
+    },
+    {
+      "platform": "Reddit",
+      "label": "r/kubernetes · weekly top",
+      "url": "https://www.reddit.com/r/kubernetes/top/?t=week",
+      "note": "Manual research link. No Reddit posts, votes, or comments were collected."
+    }
+  ],
+  "sources": [
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "status": "not_configured",
+      "message": "Set YOUTUBE_API_KEY as a repository Actions secret to enable this source.",
+      "count": 0,
+      "windowDays": 7,
+      "requests": 0
+    },
+    {
+      "id": "x",
+      "label": "X",
+      "status": "not_configured",
+      "message": "Set X_BEARER_TOKEN as a repository Actions secret to enable this source.",
+      "count": 0,
+      "windowDays": 7,
+      "requests": 0
+    },
+    {
+      "id": "hackernews",
+      "label": "Hacker News",
+      "status": "ok",
+      "message": "40 matching items sampled; 40 retained. Bounded search, not exhaustive.",
+      "count": 40,
+      "windowDays": 7,
+      "requests": 8
+    }
+  ],
+  "items": [
+    {
+      "id": "hackernews:51039208",
+      "source": "hackernews",
+      "title": "Ask HN: Is leasing Apple Studio M5 Ultra 256GB RAM the best AI subscription?",
+      "excerpt": "",
+      "author": "tabs_and_coffee",
+      "url": "https://news.ycombinator.com/item?id=51039208",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51039208",
+      "publishedAt": "2026-12-24T15:58:39Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "cloud costs"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 132,
+        "shares": null,
+        "points": 137
+      },
+      "score": 100,
+      "rank": 1,
+      "evidence": "#1 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51028620",
+      "source": "hackernews",
+      "title": "Perplexity for Engineering",
+      "excerpt": "",
+      "author": "gmays",
+      "url": "https://www.perplexity.ai/hub/blog/introducing-perplexity-for-engineering",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51028620",
+      "publishedAt": "2026-12-23T20:41:53Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 40,
+        "shares": null,
+        "points": 98
+      },
+      "score": 97,
+      "rank": 2,
+      "evidence": "#2 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51088098",
+      "source": "hackernews",
+      "title": "Ask HN: What's your optimistic take on software engineering going forward?",
+      "excerpt": "",
+      "author": "entropicboot",
+      "url": "https://news.ycombinator.com/item?id=51088098",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51088098",
+      "publishedAt": "2026-12-28T14:30:45Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 86,
+        "shares": null,
+        "points": 30
+      },
+      "score": 95,
+      "rank": 3,
+      "evidence": "#3 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51005825",
+      "source": "hackernews",
+      "title": "Ask HN: Is 2027 end of software engineering?",
+      "excerpt": "",
+      "author": "throwaw12",
+      "url": "https://news.ycombinator.com/item?id=51005825",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51005825",
+      "publishedAt": "2026-12-22T12:43:01Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 21,
+        "shares": null,
+        "points": 21
+      },
+      "score": 92,
+      "rank": 4,
+      "evidence": "#4 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51081274",
+      "source": "hackernews",
+      "title": "Show HN: Multiplayer ADE for Teams Alignment",
+      "excerpt": "",
+      "author": "raghav0610",
+      "url": "https://chord.xerus.ai/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51081274",
+      "publishedAt": "2026-12-28T03:23:34Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 3,
+        "shares": null,
+        "points": 16
+      },
+      "score": 90,
+      "rank": 5,
+      "evidence": "#5 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51057259",
+      "source": "hackernews",
+      "title": "Ask HN: Non-AI YouTube creators focused on engineering, science, history, etc.",
+      "excerpt": "",
+      "author": "rumham",
+      "url": "https://news.ycombinator.com/item?id=51057259",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51057259",
+      "publishedAt": "2026-12-26T04:04:27Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 1,
+        "shares": null,
+        "points": 7
+      },
+      "score": 87,
+      "rank": 6,
+      "evidence": "#6 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51038182",
+      "source": "hackernews",
+      "title": "I'm 17 and never liked coding. Thanks to AI, I have a job as an engineer",
+      "excerpt": "",
+      "author": "Parker_Fawcett",
+      "url": "https://www.businessinsider.com/high-school-teenager-career-ai-coding-engineering-2026-12",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51038182",
+      "publishedAt": "2026-12-24T14:34:59Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 6,
+        "shares": null,
+        "points": 5
+      },
+      "score": 79,
+      "rank": 7,
+      "evidence": "#7 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51012662",
+      "source": "hackernews",
+      "title": "Show HN: omina: A Hosting service for selfhosted apps",
+      "excerpt": "",
+      "author": "mstruebing",
+      "url": "https://omina.sh/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51012662",
+      "publishedAt": "2026-12-22T20:16:02Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "kubernetes"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 1,
+        "shares": null,
+        "points": 5
+      },
+      "score": 79,
+      "rank": 8,
+      "evidence": "#8 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51000157",
+      "source": "hackernews",
+      "title": "Ask HN: What does Anthropic think the world will be like post-singularity?",
+      "excerpt": "",
+      "author": "atleastoptimal",
+      "url": "https://news.ycombinator.com/item?id=51000157",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51000157",
+      "publishedAt": "2026-12-22T01:03:30Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 8,
+        "shares": null,
+        "points": 5
+      },
+      "score": 79,
+      "rank": 9,
+      "evidence": "#9 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51072321",
+      "source": "hackernews",
+      "title": "Nothing in engineering is deterministic anymore",
+      "excerpt": "",
+      "author": "MorpheusFIJI",
+      "url": "https://news.ycombinator.com/item?id=51072321",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51072321",
+      "publishedAt": "2026-12-27T10:10:55Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 7,
+        "shares": null,
+        "points": 4
+      },
+      "score": 72,
+      "rank": 10,
+      "evidence": "#10 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51058513",
+      "source": "hackernews",
+      "title": "Show HN: Serious Games Week – poker, chess, Go, bridge, Ultimate, racing, flight",
+      "excerpt": "",
+      "author": "fifteenth",
+      "url": "https://github.com/sim-museum/serious-games-week",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51058513",
+      "publishedAt": "2026-12-26T07:37:35Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering",
+        "llm engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 4
+      },
+      "score": 72,
+      "rank": 11,
+      "evidence": "#11 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51035908",
+      "source": "hackernews",
+      "title": "Show HN: Strom – A lightweight DAG execution engine for Kotlin coroutines",
+      "excerpt": "",
+      "author": "fafl",
+      "url": "https://github.com/strom-kt/strom",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51035908",
+      "publishedAt": "2026-12-24T10:51:00Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "observability"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 4
+      },
+      "score": 72,
+      "rank": 12,
+      "evidence": "#12 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51083017",
+      "source": "hackernews",
+      "title": "Is it still worth spending years learning something when AI learns it faster?",
+      "excerpt": "",
+      "author": "renanuya",
+      "url": "https://news.ycombinator.com/item?id=51083017",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51083017",
+      "publishedAt": "2026-12-28T07:00:34Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 5,
+        "shares": null,
+        "points": 3
+      },
+      "score": 59,
+      "rank": 13,
+      "evidence": "#13 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51028929",
+      "source": "hackernews",
+      "title": "Loglane.dev: Open-source, OpenTelemetry‑native observability",
+      "excerpt": "",
+      "author": "luispa",
+      "url": "https://loglane.dev/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51028929",
+      "publishedAt": "2026-12-23T21:09:43Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "observability"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 3
+      },
+      "score": 59,
+      "rank": 14,
+      "evidence": "#14 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51028026",
+      "source": "hackernews",
+      "title": "Ask HN: Why not synchronize security updates?",
+      "excerpt": "",
+      "author": "DoctorOetker",
+      "url": "https://news.ycombinator.com/item?id=51028026",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51028026",
+      "publishedAt": "2026-12-23T19:52:53Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "llm engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 1,
+        "shares": null,
+        "points": 3
+      },
+      "score": 59,
+      "rank": 15,
+      "evidence": "#15 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51014371",
+      "source": "hackernews",
+      "title": "Observability Pipelines Benchmarks",
+      "excerpt": "",
+      "author": "ozifresh",
+      "url": "https://github.com/edgedelta/pipeline-performance-bench",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51014371",
+      "publishedAt": "2026-12-22T21:56:12Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "observability"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 3
+      },
+      "score": 59,
+      "rank": 16,
+      "evidence": "#16 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51014305",
+      "source": "hackernews",
+      "title": "Show HN: Scam Shield – a Chrome scam detector running on built-in Gemini Nano",
+      "excerpt": "",
+      "author": "scamshieldappai",
+      "url": "https://scamshieldapp.ai/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51014305",
+      "publishedAt": "2026-12-22T21:50:47Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 1,
+        "shares": null,
+        "points": 3
+      },
+      "score": 59,
+      "rank": 17,
+      "evidence": "#17 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51080572",
+      "source": "hackernews",
+      "title": "Ask HN: Forward AI Deploy Engineer. How to Get Ready?",
+      "excerpt": "",
+      "author": "s_u_d_o",
+      "url": "https://news.ycombinator.com/item?id=51080572",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51080572",
+      "publishedAt": "2026-12-28T02:00:00Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 1,
+        "shares": null,
+        "points": 2
+      },
+      "score": 36,
+      "rank": 18,
+      "evidence": "#18 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51067049",
+      "source": "hackernews",
+      "title": "Ask HN: How are you managing your anxiety around cyber incidents",
+      "excerpt": "",
+      "author": "alphapug68",
+      "url": "https://news.ycombinator.com/item?id=51067049",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51067049",
+      "publishedAt": "2026-12-26T21:41:36Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "observability"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 3,
+        "shares": null,
+        "points": 2
+      },
+      "score": 36,
+      "rank": 19,
+      "evidence": "#19 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51065358",
+      "source": "hackernews",
+      "title": "Ask HN: Feedback on Flowtru – Modular AI micro-tool hub for non-technical users?",
+      "excerpt": "",
+      "author": "enesiadams",
+      "url": "https://news.ycombinator.com/item?id=51065358",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51065358",
+      "publishedAt": "2026-12-26T19:18:49Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 2
+      },
+      "score": 36,
+      "rank": 20,
+      "evidence": "#20 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51063539",
+      "source": "hackernews",
+      "title": "Where should Vagrant boxes go when Vagrant Cloud shuts down?",
+      "excerpt": "",
+      "author": "MakisH",
+      "url": "https://kuberneteslab.dev/en/blog/vagrant-box-migration/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51063539",
+      "publishedAt": "2026-12-26T17:02:40Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "kubernetes"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 2
+      },
+      "score": 36,
+      "rank": 21,
+      "evidence": "#21 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51060203",
+      "source": "hackernews",
+      "title": "Show HN: Trying to replicate how engineers work with Decispher",
+      "excerpt": "",
+      "author": "iamalizaidi",
+      "url": "https://news.ycombinator.com/item?id=51060203",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51060203",
+      "publishedAt": "2026-12-26T12:07:42Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering",
+        "llm engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 2
+      },
+      "score": 36,
+      "rank": 22,
+      "evidence": "#22 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51056995",
+      "source": "hackernews",
+      "title": "Ask HN: Where does your tech stack fall short in LLM-driven development?",
+      "excerpt": "",
+      "author": "CreativeWithIt",
+      "url": "https://news.ycombinator.com/item?id=51056995",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51056995",
+      "publishedAt": "2026-12-26T03:23:50Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering",
+        "llm engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 2
+      },
+      "score": 36,
+      "rank": 23,
+      "evidence": "#23 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51024868",
+      "source": "hackernews",
+      "title": "Show HN: Sproozi run and move agents between local and K8s",
+      "excerpt": "",
+      "author": "andrewmccall",
+      "url": "https://github.com/andrewmccall/sproozi",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51024868",
+      "publishedAt": "2026-12-23T16:04:39Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "kubernetes"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 2
+      },
+      "score": 36,
+      "rank": 24,
+      "evidence": "#24 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51024776",
+      "source": "hackernews",
+      "title": "Show HN: Community Cloud – Kubernetes for running your own cloud across sites",
+      "excerpt": "",
+      "author": "CitizenKane",
+      "url": "https://community-cloud.technology/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51024776",
+      "publishedAt": "2026-12-23T15:57:40Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "kubernetes"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 2
+      },
+      "score": 36,
+      "rank": 25,
+      "evidence": "#25 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51007748",
+      "source": "hackernews",
+      "title": "Hardened Kubernetes Cluster Based on Leap Micro and RKE2",
+      "excerpt": "",
+      "author": "bovberr99",
+      "url": "https://github.com/bashilias/hkc",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51007748",
+      "publishedAt": "2026-12-22T15:06:14Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "kubernetes"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 2
+      },
+      "score": 36,
+      "rank": 26,
+      "evidence": "#26 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51089748",
+      "source": "hackernews",
+      "title": "Show HN: I built an MCP that finds jobs before Google and LinkedIn",
+      "excerpt": "",
+      "author": "beeneeb",
+      "url": "https://github.com/elearningplugins/briansjobsearch-mcp",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51089748",
+      "publishedAt": "2026-12-28T16:13:32Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 27,
+      "evidence": "#27 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51076369",
+      "source": "hackernews",
+      "title": "Ask HN: What tech newsletters do you recommend?",
+      "excerpt": "",
+      "author": "edisonywh",
+      "url": "https://news.ycombinator.com/item?id=51076369",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51076369",
+      "publishedAt": "2026-12-27T17:55:48Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 28,
+      "evidence": "#28 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51072916",
+      "source": "hackernews",
+      "title": "Ask HN: How have the software engineering interviews changed in the last year?",
+      "excerpt": "",
+      "author": "monster_group",
+      "url": "https://news.ycombinator.com/item?id=51072916",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51072916",
+      "publishedAt": "2026-12-27T11:58:25Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 1,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 29,
+      "evidence": "#29 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51061778",
+      "source": "hackernews",
+      "title": "Build vs. Buy for AI SRE: Trade Offs to Consider",
+      "excerpt": "",
+      "author": "kirtivr",
+      "url": "https://fixbugs.ai/blog/build-vs-buy-ai-engineering-velocity",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51061778",
+      "publishedAt": "2026-12-26T15:01:39Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 30,
+      "evidence": "#30 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51041382",
+      "source": "hackernews",
+      "title": "I'm an engineering student designing a chip with AI and zero fab experience",
+      "excerpt": "",
+      "author": "jsh090348",
+      "url": "https://news.ycombinator.com/item?id=51041382",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51041382",
+      "publishedAt": "2026-12-24T19:00:53Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 3,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 31,
+      "evidence": "#31 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51031408",
+      "source": "hackernews",
+      "title": "The Trouble with Teaching Computers Things",
+      "excerpt": "",
+      "author": "eigenBasis",
+      "url": "https://dagster.io/blog/context-engineering-for-ai-agents",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51031408",
+      "publishedAt": "2026-12-24T00:51:46Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 32,
+      "evidence": "#32 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51021759",
+      "source": "hackernews",
+      "title": "AI and device reverse engineering: porting a PLC exploit in 8.5 hours",
+      "excerpt": "",
+      "author": "subaelyo",
+      "url": "https://hadrian.io/blog/ai-device-reverse-engineering-firmware-2027",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51021759",
+      "publishedAt": "2026-12-23T11:51:09Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 33,
+      "evidence": "#33 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51021640",
+      "source": "hackernews",
+      "title": "New Year Deals 2027 – A curated collection of software, AI and hosting deals",
+      "excerpt": "",
+      "author": "vincentkest",
+      "url": "https://news.ycombinator.com/item?id=51021640",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51021640",
+      "publishedAt": "2026-12-23T11:39:29Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "cloud costs"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 34,
+      "evidence": "#34 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51020814",
+      "source": "hackernews",
+      "title": "Evaluating engineering performance in the age of AI",
+      "excerpt": "",
+      "author": "BOOSTERHIDROGEN",
+      "url": "https://lethain.com/eval-eng-perf-2026/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51020814",
+      "publishedAt": "2026-12-23T09:58:15Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 35,
+      "evidence": "#35 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51015182",
+      "source": "hackernews",
+      "title": "LLM & Quantization",
+      "excerpt": "",
+      "author": "liuliu",
+      "url": "https://engineering.drawthings.ai/p/llm-and-quantization",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51015182",
+      "publishedAt": "2026-12-22T22:47:08Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering",
+        "llm engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 36,
+      "evidence": "#36 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51009908",
+      "source": "hackernews",
+      "title": "Want to snoop on what your agent is doing?",
+      "excerpt": "",
+      "author": "SamInTheShell",
+      "url": "https://hyperkube.org/repos/container-observability-lab",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51009908",
+      "publishedAt": "2026-12-22T17:18:26Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "observability"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 1,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 37,
+      "evidence": "#37 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51007643",
+      "source": "hackernews",
+      "title": "Show HN: Bezier, AI agent for hardware engineering and CAD",
+      "excerpt": "",
+      "author": "smhmd",
+      "url": "https://bezier.build/",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51007643",
+      "publishedAt": "2026-12-22T14:59:35Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 38,
+      "evidence": "#38 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:51006555",
+      "source": "hackernews",
+      "title": "Perplexity for Engineering",
+      "excerpt": "",
+      "author": "DGAP",
+      "url": "https://www.perplexity.ai/hub/solutions/engineering",
+      "discussionUrl": "https://news.ycombinator.com/item?id=51006555",
+      "publishedAt": "2026-12-22T13:43:48Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "ai engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 39,
+      "evidence": "#39 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    },
+    {
+      "id": "hackernews:50996465",
+      "source": "hackernews",
+      "title": "Prompting Claude Opus 5.6",
+      "excerpt": "",
+      "author": "futurecat",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6",
+      "discussionUrl": "https://news.ycombinator.com/item?id=50996465",
+      "publishedAt": "2026-12-21T20:10:36Z",
+      "collectedAt": "2026-12-28T19:00:09.586Z",
+      "topics": [
+        "platform engineering"
+      ],
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": 0,
+        "shares": null,
+        "points": 1
+      },
+      "score": 0,
+      "rank": 40,
+      "evidence": "#40 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # sre-trends / Weekly signal
 
-Collected: 2026-12-22T22:28:47.330Z · Window: 7 days · Status: **partial**
+Collected: 2026-12-28T19:00:09.586Z · Window: 7 days · Status: **partial**
 
 Within-source sample percentile. YouTube: views; X: likes + replies + reposts + quotes; Hacker News: points. Scores are not comparable traffic measurements, growth rates, or proof of virality.
 
@@ -30,127 +30,247 @@ These links open Reddit itself. No Reddit posts, votes, or comments were collect
 
 ## Hacker News
 
-**ok** — 22 matching items sampled; 20 retained. Bounded search, not exhaustive.
+**ok** — 40 matching items sampled; 40 retained. Bounded search, not exhaustive.
 
-### 1. [Google releases an open-source tool that reduces coding agent token usage](https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner)
+### 1. [Ask HN: Is leasing Apple Studio M5 Ultra 256GB RAM the best AI subscription?](https://news.ycombinator.com/item?id=51039208)
 
-preethamrangu · 2026-12-19 · 33 comments · 116 points
+tabs\_and\_coffee · 2026-12-24 · 132 comments · 137 points
 
-#1 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#1 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 2. [Ask HN: Who's hiring more due to AI?](https://news.ycombinator.com/item?id=50911750)
+### 2. [Perplexity for Engineering](https://www.perplexity.ai/hub/blog/introducing-perplexity-for-engineering)
 
-nomilk · 2026-12-15 · 7 comments · 9 points
+gmays · 2026-12-23 · 40 comments · 98 points
 
-#2 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#2 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 3. [Show HN: Sentinel – OSS Authorization Platform for Microservices and AI Agents](https://narioinc.github.io/sentinel-v2/)
+### 3. [Ask HN: What's your optimistic take on software engineering going forward?](https://news.ycombinator.com/item?id=51088098)
 
-narioinc89 · 2026-12-19 · 2 comments · 7 points
+entropicboot · 2026-12-28 · 86 comments · 30 points
 
-#3 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#3 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 4. [Show HN: OpenSpans – Open-source router for AI agent traces, in Rust](https://github.com/openspans/openspans)
+### 4. [Ask HN: Is 2027 end of software engineering?](https://news.ycombinator.com/item?id=51005825)
 
-szemy2 · 2026-12-17 · 2 comments · 7 points
+throwaw12 · 2026-12-22 · 21 comments · 21 points
 
-#4 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#4 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 5. [Show HN: Self-hosted alternative to Muse and Claude Cowork](https://lilt.work/)
+### 5. [Show HN: Multiplayer ADE for Teams Alignment](https://chord.xerus.ai/)
 
-L\_i\_m\_n · 2026-12-20 · 2 comments · 6 points
+raghav0610 · 2026-12-28 · 3 comments · 16 points
 
-#5 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#5 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 6. [Show HN: Frostline – Run iOS Simulator Apps on ARM64 Linux](https://frostline.sh/)
+### 6. [Ask HN: Non-AI YouTube creators focused on engineering, science, history, etc.](https://news.ycombinator.com/item?id=51057259)
 
-CaffeineDuck · 2026-12-18 · 1 comments · 6 points
+rumham · 2026-12-26 · 1 comments · 7 points
 
-#6 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#6 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 7. [AI observability vs. evals: Why you need both (with real examples)](https://posthog.com/blog/ai-observability-vs-ai-evals)
+### 7. [I'm 17 and never liked coding. Thanks to AI, I have a job as an engineer](https://www.businessinsider.com/high-school-teenager-career-ai-coding-engineering-2026-12)
 
-eigenBasis · 2026-12-20 · 0 comments · 3 points
+Parker\_Fawcett · 2026-12-24 · 6 comments · 5 points
 
-#7 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#7 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 8. [Kubernetes CAPZ flaws (CVSS 9.9) let tenants steal namespaces' Azure credentials](https://github.com/kubernetes-sigs/cluster-api-provider-azure/security/advisories/GHSA-hxf7-fh84-qwmh)
+### 8. [Show HN: omina: A Hosting service for selfhosted apps](https://omina.sh/)
 
-wondersky · 2026-12-19 · 0 comments · 3 points
+mstruebing · 2026-12-22 · 1 comments · 5 points
 
-#8 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#8 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 9. [Shareable Kubernetes preview environments without a build](https://metalbear.com/mirrord/docs/use-cases/preview-environments/preview-environments-code-sync)
+### 9. [Ask HN: What does Anthropic think the world will be like post-singularity?](https://news.ycombinator.com/item?id=51000157)
 
-ioanarebeca · 2026-12-17 · 0 comments · 3 points
+atleastoptimal · 2026-12-22 · 8 comments · 5 points
 
-#9 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#9 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 10. [Cost Comparison of Local AI vs. Cloud](https://privateai.solutions/blog/cost-comparison-local-ai-vs-cloud/)
+### 10. [Nothing in engineering is deterministic anymore](https://news.ycombinator.com/item?id=51072321)
 
-lukehandcool · 2026-12-16 · 1 comments · 3 points
+MorpheusFIJI · 2026-12-27 · 7 comments · 4 points
 
-#10 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#10 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 11. [Show HN: omina: A Hosting service for selfhosted apps](https://omina.sh/)
+### 11. [Show HN: Serious Games Week – poker, chess, Go, bridge, Ultimate, racing, flight](https://github.com/sim-museum/serious-games-week)
 
-mstruebing · 2026-12-22 · 1 comments · 2 points
+fifteenth · 2026-12-26 · 0 comments · 4 points
 
-#11 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#11 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 12. [Hardened Kubernetes Cluster Based on Leap Micro and RKE2](https://github.com/bashilias/hkc)
+### 12. [Show HN: Strom – A lightweight DAG execution engine for Kotlin coroutines](https://github.com/strom-kt/strom)
+
+fafl · 2026-12-24 · 0 comments · 4 points
+
+#12 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 13. [Is it still worth spending years learning something when AI learns it faster?](https://news.ycombinator.com/item?id=51083017)
+
+renanuya · 2026-12-28 · 5 comments · 3 points
+
+#13 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 14. [Loglane.dev: Open-source, OpenTelemetry‑native observability](https://loglane.dev/)
+
+luispa · 2026-12-23 · 0 comments · 3 points
+
+#14 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 15. [Ask HN: Why not synchronize security updates?](https://news.ycombinator.com/item?id=51028026)
+
+DoctorOetker · 2026-12-23 · 1 comments · 3 points
+
+#15 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 16. [Observability Pipelines Benchmarks](https://github.com/edgedelta/pipeline-performance-bench)
+
+ozifresh · 2026-12-22 · 0 comments · 3 points
+
+#16 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 17. [Show HN: Scam Shield – a Chrome scam detector running on built-in Gemini Nano](https://scamshieldapp.ai/)
+
+scamshieldappai · 2026-12-22 · 1 comments · 3 points
+
+#17 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 18. [Ask HN: Forward AI Deploy Engineer. How to Get Ready?](https://news.ycombinator.com/item?id=51080572)
+
+s\_u\_d\_o · 2026-12-28 · 1 comments · 2 points
+
+#18 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 19. [Ask HN: How are you managing your anxiety around cyber incidents](https://news.ycombinator.com/item?id=51067049)
+
+alphapug68 · 2026-12-26 · 3 comments · 2 points
+
+#19 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 20. [Ask HN: Feedback on Flowtru – Modular AI micro-tool hub for non-technical users?](https://news.ycombinator.com/item?id=51065358)
+
+enesiadams · 2026-12-26 · 0 comments · 2 points
+
+#20 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 21. [Where should Vagrant boxes go when Vagrant Cloud shuts down?](https://kuberneteslab.dev/en/blog/vagrant-box-migration/)
+
+MakisH · 2026-12-26 · 0 comments · 2 points
+
+#21 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 22. [Show HN: Trying to replicate how engineers work with Decispher](https://news.ycombinator.com/item?id=51060203)
+
+iamalizaidi · 2026-12-26 · 0 comments · 2 points
+
+#22 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 23. [Ask HN: Where does your tech stack fall short in LLM-driven development?](https://news.ycombinator.com/item?id=51056995)
+
+CreativeWithIt · 2026-12-26 · 0 comments · 2 points
+
+#23 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 24. [Show HN: Sproozi run and move agents between local and K8s](https://github.com/andrewmccall/sproozi)
+
+andrewmccall · 2026-12-23 · 0 comments · 2 points
+
+#24 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 25. [Show HN: Community Cloud – Kubernetes for running your own cloud across sites](https://community-cloud.technology/)
+
+CitizenKane · 2026-12-23 · 0 comments · 2 points
+
+#25 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 26. [Hardened Kubernetes Cluster Based on Leap Micro and RKE2](https://github.com/bashilias/hkc)
 
 bovberr99 · 2026-12-22 · 0 comments · 2 points
 
-#12 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#26 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 13. [Is it over for generic observability UIs?](https://clickhouse.com/blog/is-it-over-for-generic-observability-uis)
+### 27. [Show HN: I built an MCP that finds jobs before Google and LinkedIn](https://github.com/elearningplugins/briansjobsearch-mcp)
 
-johntasalio · 2026-12-20 · 1 comments · 2 points
+beeneeb · 2026-12-28 · 0 comments · 1 points
 
-#13 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#27 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 14. [Kubernetes Pod Certificates: Mutual TLS Without a Service Mesh](https://www.okteto.com/blog/kubernetes-mutual-tls/)
+### 28. [Ask HN: What tech newsletters do you recommend?](https://news.ycombinator.com/item?id=51076369)
 
-pchico83 · 2026-12-18 · 0 comments · 2 points
+edisonywh · 2026-12-27 · 0 comments · 1 points
 
-#14 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#28 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 15. [Kubernetes v1.38: The Lotus of the Heart](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/)
+### 29. [Ask HN: How have the software engineering interviews changed in the last year?](https://news.ycombinator.com/item?id=51072916)
 
-sdko · 2026-12-16 · 0 comments · 2 points
+monster\_group · 2026-12-27 · 1 comments · 1 points
 
-#15 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#29 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 16. [Show HN: KubeMask – Debug Kubernetes selectors without sharing production YAML](https://github.com/wonderg/kubemask)
+### 30. [Build vs. Buy for AI SRE: Trade Offs to Consider](https://fixbugs.ai/blog/build-vs-buy-ai-engineering-velocity)
 
-smuggling · 2026-12-16 · 0 comments · 2 points
+kirtivr · 2026-12-26 · 0 comments · 1 points
 
-#16 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#30 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 17. [Observability Pipelines Benchmarks](https://github.com/edgedelta/pipeline-performance-bench)
+### 31. [I'm an engineering student designing a chip with AI and zero fab experience](https://news.ycombinator.com/item?id=51041382)
 
-ozifresh · 2026-12-22 · 0 comments · 1 points
+jsh090348 · 2026-12-24 · 3 comments · 1 points
 
-#17 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#31 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 18. [Want to snoop on what your agent is doing?](https://hyperkube.org/repos/container-observability-lab)
+### 32. [The Trouble with Teaching Computers Things](https://dagster.io/blog/context-engineering-for-ai-agents)
+
+eigenBasis · 2026-12-24 · 0 comments · 1 points
+
+#32 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 33. [AI and device reverse engineering: porting a PLC exploit in 8.5 hours](https://hadrian.io/blog/ai-device-reverse-engineering-firmware-2027)
+
+subaelyo · 2026-12-23 · 0 comments · 1 points
+
+#33 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 34. [New Year Deals 2027 – A curated collection of software, AI and hosting deals](https://news.ycombinator.com/item?id=51021640)
+
+vincentkest · 2026-12-23 · 0 comments · 1 points
+
+#34 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 35. [Evaluating engineering performance in the age of AI](https://lethain.com/eval-eng-perf-2026/)
+
+BOOSTERHIDROGEN · 2026-12-23 · 0 comments · 1 points
+
+#35 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 36. [LLM & Quantization](https://engineering.drawthings.ai/p/llm-and-quantization)
+
+liuliu · 2026-12-22 · 0 comments · 1 points
+
+#36 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 37. [Want to snoop on what your agent is doing?](https://hyperkube.org/repos/container-observability-lab)
 
 SamInTheShell · 2026-12-22 · 1 comments · 1 points
 
-#18 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#37 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
-### 19. [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)
+### 38. [Show HN: Bezier, AI agent for hardware engineering and CAD](https://bezier.build/)
+
+smhmd · 2026-12-22 · 0 comments · 1 points
+
+#38 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 39. [Perplexity for Engineering](https://www.perplexity.ai/hub/solutions/engineering)
+
+DGAP · 2026-12-22 · 0 comments · 1 points
+
+#39 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+
+### 40. [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)
 
 futurecat · 2026-12-21 · 0 comments · 1 points
 
-#19 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
-
-### 20. [Building Slxca/Cloud: Four Observability Tools, One Monorepo, Zero Bloat](https://cloud.slxca.com/home)
-
-sluca · 2026-12-21 · 0 comments · 1 points
-
-#20 of 22 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
+#40 of 40 collected Hacker News items. Ranked by points; not a platform-wide viral ranking. No growth measurement is available.
 
 ## Reddit / manual research
 
